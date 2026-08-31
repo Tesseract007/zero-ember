@@ -6,7 +6,7 @@ Status: V0.1. One marketing page, ready for deliberate iteration in Cursor.
 
 A home-service owner arrives after hearing from Aman, understands what Zero Ember does, and starts a conversation about a recovery audit. Roofing is the initial sales context; the website remains legible to other home-service companies.
 
-Primary action: **Request a Recovery Audit**. Every primary page link goes to `#audit`. The foundation's form prepares an email to `aman@zeroember.com`; it does not send, store, or claim receipt of a submission.
+Primary action: **Request a Recovery Audit**. Every primary page link goes to `#audit`. The audit form submits in-page through Formspree (`maeyqger`) and claims receipt only after the provider accepts the request. Direct email to `aman@zeroember.com` remains the fallback, including when JavaScript is unavailable.
 
 Positioning: recover qualified opportunities already in a company's pipeline through approved follow-up, then return interested homeowners to its sales team. Avoid guaranteed revenue, made-up performance statistics, claims of existing customers, fake testimonials, and inflated AI language.
 
@@ -19,7 +19,7 @@ One route: `/`. The header and footer use the plain-text wordmark **ZERO EMBER**
 3. **How it works** (`#how-it-works`). Three ordered steps: Identify, Re-engage, Recover. Make the approval boundary and return to the sales team explicit.
 4. **What we recover** (`#opportunities`). Unsold estimates, dormant leads, and old opportunities. Clarify that the service does not replace the CRM or sales team.
 5. **Founding pilot** (`#pilot`). Start with an agreed set of historical opportunities and establish viability before launch. Invite pilot enquiries; do not assert that pilots or customer results already exist. No public price or artificial countdown.
-6. **Audit request** (`#audit`). Name, company, work email, optional website, approximate opportunity volume, and optional message. No phone requirement, customer-record upload, or CRM access. Honest email-draft behavior and direct-email fallback.
+6. **Audit request** (`#audit`). Name, company, work email, optional website, approximate opportunity volume, and optional message. No phone requirement, customer-record upload, or CRM access. In-page Formspree submission, honest receipt copy after provider acceptance, and a direct-email fallback.
 7. **Footer.** Wordmark, positioning, email, current year, and back-to-top link. No fake social profiles, addresses, or certifications.
 
 ## Design system
@@ -43,7 +43,7 @@ The quality comes from composition, typography, and spacing. Darkness without cy
 
 At narrow widths the hero and split sections stack, with narrative content first. Desktop navigation becomes a wordmark and persistent audit link; all sections remain in the normal reading order. Form rows collapse to one column. No horizontal scrolling is intended at 320px and above.
 
-Use semantic landmarks, one H1, ordered process steps, visible field labels, required-state text, proper autocomplete, a skip link, visible focus rings, and native browser validation. The email-draft panel has live status text. Do not remove content when JavaScript or motion is unavailable.
+Use semantic landmarks, one H1, ordered process steps, visible field labels, required-state text, proper autocomplete, a skip link, visible focus rings, and native browser validation. The form has live status text for sending, success, and errors. Do not remove content when JavaScript or motion is unavailable.
 
 ## Technical architecture
 
@@ -55,8 +55,8 @@ Use the real Next.js App Router, TypeScript strict mode, Tailwind CSS 4, reposit
 - `src/components/sections/` owns page sections, each with one clear purpose.
 - `src/components/ui/` contains the actual shadcn/ui primitives, with minimal brand customization.
 - `src/components/pipeline-illustration.tsx` is the small Motion client boundary.
-- `src/components/audit-form.tsx` is the only form state boundary. It builds an encoded mailto URL and offers a copyable draft; it never performs a network submission.
-- `src/lib/site.ts` owns site identity and contact information. `src/lib/audit.ts` owns draft construction.
+- `src/components/audit-form.tsx` is the only form state boundary. It submits through `@formspree/react` to the public form ID in `src/lib/site.ts`.
+- `src/lib/site.ts` owns site identity, contact information, and the Formspree form ID. `src/lib/audit.ts` owns whitespace validity, field limits, and Formspree error copy used by the form.
 - Shared design tokens live in `src/app/globals.css`; no duplicate theme or component-specific color palette.
 - Next renders the marketing content ahead of time. No database, ORM, auth, payment system, CMS, admin, CRM sync, email API, or recovery engine.
 
@@ -66,7 +66,7 @@ Metadata uses an explicit site origin. Preview indexing is off by default. Set t
 
 The local foundation is not evidence that the recovery service has delivered results. Review the new explanatory copy with Aman before launch. Keep the existing Google Workspace MX, SPF, DKIM, and DMARC records unchanged.
 
-A future live form can replace only the draft delivery step with one narrow server endpoint or a hosted form service. It must validate server-side, protect against abuse, handle provider failure, keep credentials server-side, and claim receipt only after acceptance. Add the appropriate privacy information before collecting data server-side. This is a release decision, not an excuse to build a backend now.
+A hosted Formspree form now accepts audit enquiries. Keep credentials out of this app: the form ID is public configuration, and notification routing stays in the Formspree dashboard. Claim receipt only after Formspree accepts a submission. Do not describe provider acceptance as verified inbox delivery. Do not add a custom API route, database, SMTP service, or CRM integration for this form.
 
 ## Initial implementation order
 
@@ -76,7 +76,7 @@ A future live form can replace only the draft delivery step with one narrow serv
 4. Apply shared design tokens; remove all starter content and branding.
 5. Build header, hero, and problem; show the first meaningful preview.
 6. Add process, recovery categories, pilot, form, and footer in that order.
-7. Add honest draft behavior, metadata, reduced-motion handling, and responsive styles.
+7. Add Formspree submission, privacy notice, reduced-motion handling, and responsive styles.
 8. Run type checks, lint, and a production build. Then perform a deliberate browser review before public launch.
 9. Import the repository into Vercel for a temporary preview when ready. Review the preview before touching the custom domain.
 

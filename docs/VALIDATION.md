@@ -5,7 +5,7 @@
 - Next.js production compilation and TypeScript checking passed.
 - ESLint passed.
 - Formatting and the standalone typecheck command passed.
-- Both email-draft tests passed: reserved-character/Unicode round-trip and optional-field/header-line handling.
+- Both email-draft tests passed: reserved-character/Unicode round-trip and optional-field/header-line handling. Those draft tests were later replaced, then the unused parallel submit helper was removed. Current automated tests cover configuration, form helpers, and source markup.
 - The initial local homepage returned HTTP 200 before opening the preview.
 - The production build rendered the homepage, favicon, robots, and sitemap as static routes.
 - npm reported zero known vulnerabilities after dependency installation. This is a point-in-time package check, not a security audit.
@@ -14,7 +14,7 @@
 - Production HTML has one H1, all internal anchor targets, the contact email, no starter metadata, and the expected noindex/social metadata. Package and lockfile dependency declarations agree.
 - Calculated token contrast: body/background 16.89:1; muted text/panel 7.56:1; button text/accent 7.83:1; field border/background 3.48:1. These cover the named color pairs, not every rendered state.
 
-This foundation does not submit emails, store prospect details, contact customers, modify DNS, or connect external accounts. The only draft persistence is React memory until the page reloads; copying a draft uses the visitor's clipboard.
+This foundation originally did not submit emails or store prospect details. The audit form now submits through Formspree after JavaScript is available; Formspree processes and stores accepted submissions. Direct email remains the no-JavaScript fallback.
 
 ## Browser review (2026-08-31)
 
@@ -57,14 +57,70 @@ Format, typecheck, lint, the two draft tests, and the production build were run 
 
 This pass did not repeat the earlier keyboard, reduced-motion, 768px, 200% zoom, or dummy-form submission checks.
 
+## Formspree integration (2026-08-31)
+
+The email-draft flow was replaced with in-page Formspree submission via `@formspree/react` 3.0.0. This is a form-delivery change, not a visual redesign. The public form ID is `maeyqger` in `src/lib/site.ts`. Provider acceptance is not confirmed inbox delivery.
+
+An unused parallel submission helper (`submitAuditEnquiry` / `validateAuditDetails` / `canAttemptSubmit`) was later removed. Automated tests no longer exercise that unused path.
+
+## Formspree cleanup and verification (2026-08-31)
+
+Design, seven sections, six fields, native validation, endpoint `https://formspree.io/f/maeyqger`, and `useForm` / `handleSubmit` submission were preserved. No custom API route, database, or other backend was added. No live Formspree POST or notification email was sent.
+
+### Automated tests (`npm test`)
+
+These run in Node. They do **not** render the form, intercept the browser, or mock Formspree HTTP.
+
+- Public form ID, endpoint, and contact email in `src/lib/site.ts`.
+- Field limits and volume options shared with the form.
+- Whitespace custom-validity helper used before `handleSubmit`.
+- `describeFormspreeError` copy for 429, network uncertainty, provider rejection, and field-error summary. Success and network copy do not claim inbox delivery.
+- Form source: six named fields, honeypot, `useForm` / `handleSubmit`, mailto fallback markup, no unused submit helper.
+- Stylesheet `html:not(.js) .js-audit-form` hide rule and the layout script that adds the `js` class.
+
+### Server-rendered HTML inspection (not a JavaScript-disabled browser)
+
+`tests/fallback.test.mjs` fetches HTML when `FORM_FALLBACK_URL` is set. It checks mailto, noscript copy, the noscript hide rule, privacy wording, and that the form `action` is not the Formspree URL. It does not execute or disable JavaScript in a browser, and it does not prove computed visibility.
+
+### Intercepted browser checks (mocked Formspree responses)
+
+Headless Chrome against the local Next.js **development** server (`http://localhost:3000`). These checks were not run against `next start` or a production preview. CDP `Fetch.enable` for `*formspree.io*` ran **before** navigation. OPTIONS was answered locally; POSTs were fulfilled or failed locally. No request reached the live endpoint. Live submission, dashboard receipt, and email delivery remain unverified.
+
+Checked in the rendered form (DOM values, not helper echoes):
+
+- Empty required fields, whitespace-only name, whitespace-only company, invalid email, and invalid website produced native/custom validity and **zero** Formspree POSTs.
+- A delayed mocked acceptance showed **Sending…**, disabled the button, and kept a single POST after three clicks plus three `requestSubmit` calls.
+- That POST included `name`, `company`, `email`, `website`, `volume`, `message`, and `_gotcha` (empty), matching the DOM.
+- Mocked provider acceptance showed “Request received. We’ll review your enquiry and get back to you.” It does not mean mail arrived in `aman@zeroember.com`.
+- Field error (`role="alert"`, `aria-invalid` on email), provider rejection, HTTP 429, and network failure each showed accessible copy. Network failure uses: “We couldn’t confirm whether your request was received. Please try again, or email aman@zeroember.com.”
+- After each failure, entered values remained in the DOM. Waiting produced no extra POST. A manual retry produced a second POST.
+- No automatic retry.
+
+Idle, sending, success, and error states were reviewed at **390px** and **1440px**. Overflow was checked at **320px** (`scrollWidth` matched `clientWidth`).
+
+Those browser assertions completed (the report listed no issues). Chrome then hung during shutdown, and that verification process was terminated. That command did not exit cleanly.
+
+### JavaScript-disabled browser session (separate from HTML inspection)
+
+A second headless Chrome session disabled page scripts (`Emulation.setScriptExecutionDisabled` and `scriptEnabled=false`; the `--disable-javascript` flag alone does not disable scripts in headless Chrome) with Formspree interception still enabled. No form was submitted and no email was sent.
+
+Results: `html` class stayed `dark` (no `js` class); `.js-audit-form` computed `display: none`; “This form needs JavaScript to send a request in this page” was visible; `mailto:aman@zeroember.com` links were visible and usable; **zero** Formspree POSTs.
+
+### Skipped in this pass
+
+- Lighthouse scores on a production preview.
+- Screen-reader testing (heading/landmark order and live status announcement).
+- Live Formspree POST, Formspree inbox, and `aman@zeroember.com` inbox/spam.
+- Formspree dashboard confirmation (recipient, spam/reCAPTCHA, domain allowlist). Autoresponders were not added.
+
+Format, typecheck, lint, automated tests, and the production build were run for this pass. The intercepted browser verification command did not exit cleanly after its assertions.
+
 ## Still outstanding before launch
 
 - **Lighthouse** has not been run on a production preview. Targets remain accessibility ≥95, performance ≥90, and no serious accessibility findings. These are targets, not measured scores.
 - **Screen-reader testing** has not been performed (heading/landmark order and live status announcement).
-- An **actual JavaScript-disabled browser session** has not been run. Marketing content and the direct-email fallback were confirmed only in the server-rendered HTML.
-- **Live form delivery** is not implemented. The page still prepares a local email draft only; it does not send, store, or confirm receipt.
-- The prepared draft has not been opened in a configured email client. Long mailto URLs vary by client; the visible draft remains the fallback.
-- Invalid website URL and a missing opportunity-volume choice were not exercised as separate cases after the other required fields were valid. Native `type="url"` and `required` on the select are still in place.
+- **Live form delivery** has not been verified. Mocked provider acceptance is not inbox delivery. One authorized live test remains: one dummy submit, on-page success, then Formspree inbox and `aman@zeroember.com` (including spam). Stop after that check (20 posts/minute limit).
+- Formspree dashboard confirmation is still required: notification recipient `aman@zeroember.com`, leave spam/reCAPTCHA on, and any production domain allowlist. Autoresponders were not configured.
 
 ## Release decisions
 

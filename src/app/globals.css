@@ -455,9 +455,13 @@
     margin-top: 0.5rem;
   }
   .audit-form {
+    position: relative;
     margin-top: 1.5rem;
     display: grid;
     gap: 1.5rem;
+  }
+  html:not(.js) .js-audit-form {
+    display: none;
   }
   .form-row {
     display: grid;
@@ -499,34 +503,43 @@
     border-radius: var(--radius);
     font-size: 1rem;
   }
-  .draft-status {
+  .formspree-gotcha {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .form-status {
     color: var(--primary);
     font-size: 0.8125rem;
     line-height: 1.7;
   }
-  .draft-status:not(:empty) {
-    margin-top: 1.5rem;
+  .form-status:not(:empty) {
+    margin-top: 0.25rem;
   }
-  .draft-panel {
-    background: var(--card);
-    border: 1px solid var(--border);
-    padding: 1.25rem;
-    border-radius: 0.5rem;
-    margin-top: 1rem;
+  .form-error,
+  .form-error-summary {
+    color: var(--destructive);
+    font-size: 0.8125rem;
+    line-height: 1.7;
   }
-  .draft-panel:focus {
+  .form-error-summary {
+    margin-top: 0.25rem;
+  }
+  .form-error-summary:focus,
+  .form-success:focus {
     outline: 2px solid var(--ring);
     outline-offset: 5px;
   }
-  .draft-panel h3 {
-    font-size: 1rem;
-    font-weight: 600;
-  }
-  .draft-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-top: 1rem;
+  .form-success {
+    margin-top: 1.5rem;
+    align-self: start;
+    width: 100%;
   }
   .site-footer {
     padding-top: 3.5rem;

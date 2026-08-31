@@ -1,79 +1,85 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowUpRight, Copy, Mail } from "lucide-react";
+import { useEffect, useRef, type FormEvent } from "react";
+import { useForm, ValidationError } from "@formspree/react";
+import { ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { buildAuditDraft } from "@/lib/audit";
+import {
+  applyWhitespaceValidity,
+  AUDIT_FIELD_LIMITS,
+  AUDIT_SUCCESS_MESSAGE,
+  AUDIT_VOLUME_OPTIONS,
+  describeFormspreeError,
+} from "@/lib/audit";
 import { site } from "@/lib/site";
 
 const inputClass =
   "audit-input h-12 rounded-sm bg-background px-3 text-base dark:bg-background md:text-base";
 
+type AuditFormFields = {
+  name: string;
+  company: string;
+  email: string;
+  website: string;
+  volume: string;
+  message: string;
+  _gotcha: string;
+};
+
 export function AuditForm() {
-  const [draft, setDraft] = useState<ReturnType<typeof buildAuditDraft> | null>(null);
-  const [status, setStatus] = useState("");
-  const draftPanel = useRef<HTMLDivElement>(null);
+  const [state, handleSubmit] = useForm<AuditFormFields>(site.formspree.formId);
+  const submittingRef = useRef(false);
+  const statusRef = useRef<HTMLDivElement>(null);
+  const formError = describeFormspreeError(state.errors);
 
   useEffect(() => {
-    if (draft) draftPanel.current?.focus();
-  }, [draft]);
-
-  function prepareDraft(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    for (const name of ["name", "company"]) {
-      const field = form.elements.namedItem(name) as HTMLInputElement;
-      field.setCustomValidity("");
-      if (!field.value.trim()) {
-        field.setCustomValidity("Please enter a value, not just spaces.");
-        field.reportValidity();
-        return;
-      }
+    if (state.succeeded || state.errors) {
+      statusRef.current?.focus();
     }
-    const values = new FormData(form);
-    const get = (key: string) => String(values.get(key) || "").trim();
-    setDraft(
-      buildAuditDraft(
-        {
-          name: get("name"),
-          company: get("company"),
-          email: get("email"),
-          website: get("website"),
-          volume: get("volume"),
-          message: get("message"),
-        },
-        site.email,
-      ),
+  }, [state.succeeded, state.errors]);
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    if (submittingRef.current || state.submitting) {
+      event.preventDefault();
+      return;
+    }
+    if (!applyWhitespaceValidity(event.currentTarget)) {
+      event.preventDefault();
+      return;
+    }
+    submittingRef.current = true;
+    void handleSubmit(event).finally(() => {
+      submittingRef.current = false;
+    });
+  }
+
+  if (state.succeeded) {
+    return (
+      <div ref={statusRef} tabIndex={-1} role="status" aria-live="polite" className="form-success">
+        <p className="body-copy">{AUDIT_SUCCESS_MESSAGE}</p>
+        <p className="form-help mt-4">
+          If you need to reach us directly, email{" "}
+          <a className="underline" href={`mailto:${site.email}`}>
+            {site.email}
+          </a>
+          .
+        </p>
+      </div>
     );
-    setStatus("Your draft is ready. Nothing has been sent yet.");
-  }
-
-  function clearDraft() {
-    setDraft(null);
-    setStatus("");
-  }
-
-  async function copyDraft() {
-    if (!draft) return;
-    try {
-      await navigator.clipboard.writeText(draft.text);
-      setStatus("Draft copied. Paste it into your email app and send it when ready.");
-    } catch {
-      setStatus("Copy is unavailable in this browser. Select and copy the draft below instead.");
-    }
   }
 
   return (
     <div>
       <p id="form-help" className="form-help">
-        Fields marked * are required. This prepares an email for you to review and send.
+        Fields marked * are required. Sending this form asks Zero Ember to review a recovery audit
+        enquiry.
       </p>
       <noscript>
         <p className="body-copy">
-          This draft builder needs JavaScript. You can email{" "}
+          This form needs JavaScript to send a request in this page. You can email{" "}
           <a className="underline" href={`mailto:${site.email}`}>
             {site.email}
           </a>{" "}
@@ -86,9 +92,7 @@ export function AuditForm() {
         action={`mailto:${site.email}`}
         method="post"
         encType="text/plain"
-        onSubmit={prepareDraft}
-        onChange={clearDraft}
-        onInput={clearDraft}
+        onSubmit={onSubmit}
         aria-describedby="form-help form-privacy"
       >
         <div className="form-row">
@@ -101,10 +105,20 @@ export function AuditForm() {
               name="name"
               autoComplete="name"
               required
-              maxLength={80}
+              maxLength={AUDIT_FIELD_LIMITS.name}
               placeholder="Your name"
               className={inputClass}
-              onInput={(e) => e.currentTarget.setCustomValidity("")}
+              aria-invalid={hasFieldError(state.errors, "name")}
+              aria-describedby={
+                hasFieldError(state.errors, "name") ? "audit-name-error" : undefined
+              }
+              onInput={(event) => event.currentTarget.setCustomValidity("")}
+            />
+            <ValidationError
+              id="audit-name-error"
+              field="name"
+              errors={state.errors}
+              className="form-error"
             />
           </div>
           <div className="field">
@@ -116,10 +130,20 @@ export function AuditForm() {
               name="company"
               autoComplete="organization"
               required
-              maxLength={100}
+              maxLength={AUDIT_FIELD_LIMITS.company}
               placeholder="Company name"
               className={inputClass}
-              onInput={(e) => e.currentTarget.setCustomValidity("")}
+              aria-invalid={hasFieldError(state.errors, "company")}
+              aria-describedby={
+                hasFieldError(state.errors, "company") ? "audit-company-error" : undefined
+              }
+              onInput={(event) => event.currentTarget.setCustomValidity("")}
+            />
+            <ValidationError
+              id="audit-company-error"
+              field="company"
+              errors={state.errors}
+              className="form-error"
             />
           </div>
         </div>
@@ -134,9 +158,19 @@ export function AuditForm() {
               type="email"
               autoComplete="email"
               required
-              maxLength={160}
+              maxLength={AUDIT_FIELD_LIMITS.email}
               placeholder="you@company.com"
               className={inputClass}
+              aria-invalid={hasFieldError(state.errors, "email")}
+              aria-describedby={
+                hasFieldError(state.errors, "email") ? "audit-email-error" : undefined
+              }
+            />
+            <ValidationError
+              id="audit-email-error"
+              field="email"
+              errors={state.errors}
+              className="form-error"
             />
           </div>
           <div className="field">
@@ -148,9 +182,19 @@ export function AuditForm() {
               name="website"
               type="url"
               autoComplete="url"
-              maxLength={200}
+              maxLength={AUDIT_FIELD_LIMITS.website}
               placeholder="https://yourcompany.com"
               className={inputClass}
+              aria-invalid={hasFieldError(state.errors, "website")}
+              aria-describedby={
+                hasFieldError(state.errors, "website") ? "audit-website-error" : undefined
+              }
+            />
+            <ValidationError
+              id="audit-website-error"
+              field="website"
+              errors={state.errors}
+              className="form-error"
             />
           </div>
         </div>
@@ -158,16 +202,30 @@ export function AuditForm() {
           <Label htmlFor="audit-volume" className="text-sm leading-normal">
             Approximate unsold estimates / old opportunities *
           </Label>
-          <select id="audit-volume" name="volume" required defaultValue="" className="audit-select">
+          <select
+            id="audit-volume"
+            name="volume"
+            required
+            defaultValue=""
+            className="audit-select"
+            aria-invalid={hasFieldError(state.errors, "volume")}
+            aria-describedby={
+              hasFieldError(state.errors, "volume") ? "audit-volume-error" : undefined
+            }
+          >
             <option value="" disabled>
               Select a range
             </option>
-            <option>Fewer than 50</option>
-            <option>50–200</option>
-            <option>201–500</option>
-            <option>More than 500</option>
-            <option>Not sure yet</option>
+            {AUDIT_VOLUME_OPTIONS.map((option) => (
+              <option key={option}>{option}</option>
+            ))}
           </select>
+          <ValidationError
+            id="audit-volume-error"
+            field="volume"
+            errors={state.errors}
+            className="form-error"
+          />
         </div>
         <div className="field">
           <Label htmlFor="audit-message" className="text-sm leading-normal">
@@ -176,63 +234,66 @@ export function AuditForm() {
           <Textarea
             id="audit-message"
             name="message"
-            maxLength={800}
+            maxLength={AUDIT_FIELD_LIMITS.message}
             rows={3}
             placeholder="A little context about your business or pipeline…"
             className={`${inputClass} min-h-28 resize-y`}
+            aria-invalid={hasFieldError(state.errors, "message")}
+            aria-describedby={
+              hasFieldError(state.errors, "message") ? "audit-message-error" : undefined
+            }
           />
+          <ValidationError
+            id="audit-message-error"
+            field="message"
+            errors={state.errors}
+            className="form-error"
+          />
+        </div>
+        <div className="formspree-gotcha" aria-hidden="true">
+          <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" defaultValue="" />
         </div>
         <p id="form-privacy" className="form-help">
-          Please don&apos;t include homeowner details or customer records. This site does not store
-          or submit these fields; the draft remains in this page until you copy it or open it in
-          your email app.
+          We&apos;ll use these details to assess and respond to your enquiry. Formspree processes
+          and stores submissions. Please don&apos;t include homeowner details or customer records.
         </p>
-        <Button type="submit" size="lg" className="button-primary w-full justify-between">
-          Prepare audit email <ArrowUpRight aria-hidden="true" />
-        </Button>
-      </form>
-      <p role="status" aria-live="polite" className="draft-status">
-        {status}
-      </p>
-      {draft && (
-        <div
-          ref={draftPanel}
-          tabIndex={-1}
-          className="draft-panel"
-          aria-label="Review your audit email draft"
+        <Button
+          type="submit"
+          size="lg"
+          className="button-primary w-full justify-between"
+          disabled={state.submitting}
+          aria-busy={state.submitting}
         >
-          <h3>Review your email draft</h3>
-          <p className="form-help mt-2">
-            Send it to {site.email} from your email app. This website cannot confirm delivery.
-          </p>
-          <Textarea
-            aria-label="Email draft to copy"
-            value={draft.text}
-            readOnly
-            className={`${inputClass} mt-5 min-h-64 resize-y text-sm md:text-sm`}
-          />
-          <div className="draft-actions">
-            <Button asChild className="button-secondary">
-              <a href={draft.href}>
-                <Mail aria-hidden="true" />
-                Open in email app
-              </a>
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              className="button-secondary"
-              onClick={copyDraft}
-            >
-              <Copy aria-hidden="true" />
-              Copy email text
-            </Button>
+          {state.submitting ? (
+            "Sending…"
+          ) : (
+            <>
+              Request My Recovery Audit <ArrowUpRight aria-hidden="true" />
+            </>
+          )}
+        </Button>
+        <p role="status" aria-live="polite" className="form-status">
+          {state.submitting ? "Sending…" : ""}
+        </p>
+        {state.errors ? (
+          <div
+            ref={statusRef}
+            tabIndex={-1}
+            role="alert"
+            aria-live="assertive"
+            className="form-error-summary"
+          >
+            {formError}
           </div>
-          <p className="form-help mt-3">
-            No email app opened? Copy the draft and paste it into your webmail.
-          </p>
-        </div>
-      )}
+        ) : null}
+      </form>
     </div>
   );
+}
+
+function hasFieldError(
+  errors: { getFieldErrors: (field: keyof AuditFormFields) => ReadonlyArray<unknown> } | null,
+  field: keyof AuditFormFields,
+): boolean {
+  return Boolean(errors?.getFieldErrors(field).length);
 }

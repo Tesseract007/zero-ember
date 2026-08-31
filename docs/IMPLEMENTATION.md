@@ -15,7 +15,7 @@ npm run dev
 
 Open the local address printed by the development server. Dependencies are already installed in the delivered workspace; `npm ci` is needed after copying or cloning the source.
 
-No environment file, email service, database, or API key is required locally. `.env.example` documents the only configuration: site origin and indexing. Do not put secrets in a `NEXT_PUBLIC_` variable.
+No environment file, email service, database, or API key is required locally. `.env.example` documents the only application configuration: site origin and indexing. The Formspree form ID is public source configuration in `src/lib/site.ts`. Do not put secrets in a `NEXT_PUBLIC_` variable.
 
 ## 2. Know where to edit
 
@@ -42,10 +42,11 @@ zero-ember/
 │   │   ├── pipeline-illustration.tsx
 │   │   └── audit-form.tsx
 │   └── lib/
-│       ├── site.ts              # identity, public email, URL, indexing
-│       ├── audit.ts             # typed, encoded email-draft construction
+│       ├── site.ts              # identity, public email, URL, indexing, Formspree form ID
+│       ├── audit.ts             # whitespace validity, field limits, Formspree error copy
 │       └── utils.ts             # shadcn class-name helper
-├── tests/audit.test.mjs         # encoding and draft boundary checks
+├── tests/audit.test.mjs         # config, shared helpers used by the form, source markup
+├── tests/fallback.test.mjs      # server-rendered HTML inspection when FORM_FALLBACK_URL is set
 ├── components.json             # shadcn registry configuration
 ├── .env.example
 ├── package.json
@@ -54,28 +55,21 @@ zero-ember/
 
 Start with copy and layout in the corresponding section. Keep tokens in `globals.css`; use Tailwind utilities for local composition. Keep the page and static sections as Server Components. Add a client boundary only for actual state, browser behavior, or Motion.
 
-Use the installed shadcn primitives for controls. Do not import an entire 21st.dev section unless it solves a specific design problem; inspect its license, dependencies, accessibility, and motion behavior, then adapt it to these tokens. No new library is needed for the next typography pass.
+Use the installed shadcn primitives for controls. Do not import an entire 21st.dev section unless it solves a specific design problem; inspect its license, dependencies, accessibility, and motion behavior, then adapt it to these tokens. `@formspree/react` is the authorized form-delivery library; do not add another form backend.
 
 ## 3. Exact next Cursor instruction
 
 Copy this into Cursor after opening the project:
 
 ```text
-Continue the existing Zero Ember marketing foundation. Read docs/BLUEPRINT.md,
+Continue the existing Zero Ember marketing site. Read docs/BLUEPRINT.md,
 docs/IMPLEMENTATION.md, and docs/VALIDATION.md first. Do not re-scaffold.
 
-Work only on the home page and its existing section components. First perform
-a browser review at 320, 390, 768, and 1440 pixels, keyboard-only, and with reduced
-motion enabled. Check the entire page for overflow, heading wraps, readable
-contrast, focus visibility, and touch-target sizing. Check the audit email-draft
-flow with test data only; do not send an email. Verify validation, draft review,
-copy fallback, and the no-JavaScript direct-email fallback. Fix concrete defects.
-
-Preserve the plain ZERO EMBER wordmark, seven-section order, dark palette,
-approved positioning, and restrained Motion behavior. Do not add fake proof,
-pricing, accounts, a database, CRM integration, analytics, new routes, or a live
-email provider. Do not change DNS or deploy. Keep the primary CTA pointed at
-#audit, and never describe a prepared draft as a received submission.
+The audit form already submits through Formspree. Preserve the seven-section
+page, current design, six fields, and in-page Formspree behavior. Do not add
+fake proof, pricing, accounts, a database, CRM integration, analytics, new
+routes, or extra form providers. Do not change DNS, deploy, or send live
+Formspree submissions unless explicitly authorized.
 
 Before finishing, run npm run format, npm run typecheck, npm run lint, npm test,
 and npm run build. Summarize what changed and any remaining launch blockers.
@@ -102,7 +96,7 @@ Then apply the blueprint in this order:
 2. Load Manrope locally, set identity in `site.ts`, and write the root metadata.
 3. Build header, hero, and problem. Review a meaningful local preview before expanding.
 4. Add Identify → Re-engage → Recover, recovery categories, and pilot sections.
-5. Add the six-field audit form, native validation, encoded email draft, manual copy fallback, and direct email link.
+5. Add the six-field audit form, native validation, Formspree submission, and direct email fallback.
 6. Add finite Motion to the illustrative sequence; never hide the page pending animation or hydration.
 7. Add footer, social metadata, favicon, and deliberately disabled preview indexing.
 8. Verify the production build and finish the browser review checklist before release.
@@ -117,7 +111,7 @@ npm test
 npm run build
 ```
 
-To inspect production locally, run `npm run start -- --port 3001` after the build. The normal development preview can stay on port 3000. The draft tests check encoding of ampersands, plus signs, Unicode, line breaks, and optional fields; they do not replace browser testing.
+To inspect production locally, run `npm run start -- --port 3001` after the build. The normal development preview can stay on port 3000. Automated tests do not send live Formspree submissions or notification emails. They do not replace browser testing.
 
 ## 6. GitHub and deployment, when ready
 
@@ -138,7 +132,7 @@ For a temporary preview, set `NEXT_PUBLIC_SITE_URL` to that preview's HTTPS orig
 Before a public release:
 
 1. Complete `VALIDATION.md`'s browser checks and review all business claims.
-2. Choose whether the clearly labeled email-draft flow is sufficient or connect one small form delivery service. Never show “received” before confirmed acceptance. Add appropriate privacy information for any server-side collection or analytics.
+2. Confirm Formspree dashboard routing to `aman@zeroember.com`, spam/reCAPTCHA settings, and one authorized live test. Never show “received” before confirmed provider acceptance. Keep the privacy notice accurate for Formspree processing and storage.
 3. Set the production origin to `https://zeroember.com` and enable indexing only for production, not all preview deployments. Rebuild and inspect metadata, robots, sitemap, and social card URLs.
 4. Verify the temporary deployment, then connect the domain using the host's exact account-specific instructions. Preserve Google Workspace MX, SPF, DKIM, and DMARC records. Do not replace the DNS zone.
 
