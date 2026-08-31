@@ -16,20 +16,36 @@
 
 This foundation does not submit emails, store prospect details, contact customers, modify DNS, or connect external accounts. The only draft persistence is React memory until the page reloads; copying a draft uses the visitor's clipboard.
 
-## Browser review still needed before launch
+## Browser review (2026-08-31)
 
-No browser automation or full visual accessibility audit was performed in this task. The local preview was opened for review. Responsive CSS, semantic landmarks, labels, minimum control heights, focus styles, and reduced-motion behavior are implemented but are not a substitute for these checks.
+The Cursor IDE browser opened `http://localhost:3000` and captured an accessibility snapshot plus a 320px hero pass. The IDE browser session then dropped. The remaining review ran in **headless Chrome** against the same local Next.js server, using DevTools Protocol viewport emulation.
 
-- Review 320px, 390px, 768px, and 1440px widths and 200% zoom. Check all sections, heading wrapping, no horizontal overflow, and the long select label.
-- Tab from the skip link through header, main actions, all fields, draft controls, and footer. Focus must remain visible and move to the prepared draft.
-- Confirm blank name/company, invalid email/URL, and missing opportunity volume are rejected. Whitespace-only name/company must be rejected.
-- Prepare with test data containing `&`, `+`, apostrophes, and Unicode. Check the review text and email recipient. Do not send an actual test email without authorization.
-- Open the draft in a configured email client; verify subject and body. If none is configured, copy manually into webmail. Long mailto URLs vary by email client; the visible draft is the fallback.
-- Block clipboard access and verify the manual-copy message. Edit a form field and confirm an old draft is cleared, then prepare again.
-- Disable JavaScript: verify marketing content remains readable and the direct email fallback is available.
-- Enable reduced motion: verify no marker movement or smooth scrolling.
-- Check a screen reader's heading/landmark order and status announcement.
-- Run Lighthouse on the production preview; aim for accessibility ≥95, performance ≥90, and no serious accessibility findings. These are targets, not measured scores.
+Widths reviewed: **320px, 390px, 768px, and 1440px**. A 200% zoom check was also run at 1440px.
+
+Checked in that pass:
+
+- No horizontal overflow at the four widths or at 200% zoom.
+- Heading wrapping, the long volume label, hero footnote, and pipeline caption at narrow widths.
+- Keyboard tab order from the skip link through header, main actions, form fields, and footer. Focus rings were visible. After a successful prepare, focus moved to the draft panel.
+- Reduced motion (`prefers-reduced-motion: reduce`): `scroll-behavior: auto`; pipeline marker animation and transitions were `none`.
+- Audit form with dummy data only; **no email was sent** and the mail client was not opened:
+  - Empty required name was rejected.
+  - Whitespace-only name was rejected; no draft appeared.
+  - Invalid email (`not-an-email`) was rejected by native validation.
+  - A draft prepared with `&`, `+`, apostrophes, and Unicode showed `aman@zeroember.com` as the recipient and a `mailto:` href.
+  - Blocked clipboard produced the manual-copy fallback message. A mocked successful copy returned the draft text.
+  - Editing a field after prepare is wired to clear the draft (`change` and `input`).
+- Server-rendered HTML includes the noscript direct-email fallback and a single H1. That is **not** a JavaScript-disabled browser session.
+
+After the review, the wordmark touch target, narrow-width stacking, draft focus, and form validity/copy behavior were adjusted. Format, typecheck, lint, the two draft tests, and the production build were re-run and passed.
+
+## Still outstanding before launch
+
+- **Lighthouse** has not been run on a production preview. Targets remain accessibility ≥95, performance ≥90, and no serious accessibility findings. These are targets, not measured scores.
+- **Screen-reader testing** has not been performed (heading/landmark order and live status announcement).
+- An **actual JavaScript-disabled browser session** has not been run. Marketing content and the direct-email fallback were confirmed only in the server-rendered HTML.
+- The prepared draft has not been opened in a configured email client. Long mailto URLs vary by client; the visible draft remains the fallback.
+- Invalid website URL and a missing opportunity-volume choice were not exercised as separate cases after the other required fields were valid. Native `type="url"` and `required` on the select are still in place.
 
 ## Release decisions
 

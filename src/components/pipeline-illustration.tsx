@@ -1,6 +1,6 @@
 "use client";
 
-import { LazyMotion, domAnimation, m, MotionConfig, useReducedMotion } from "motion/react";
+import { LazyMotion, domAnimation, m, MotionConfig } from "motion/react";
 
 const steps = [
   { title: "Estimate sent", description: "A homeowner has shown interest." },
@@ -12,8 +12,6 @@ const steps = [
 ];
 
 export function PipelineIllustration() {
-  const reducedMotion = useReducedMotion();
-
   return (
     <MotionConfig reducedMotion="user">
       <LazyMotion features={domAnimation} strict>
@@ -26,7 +24,7 @@ export function PipelineIllustration() {
                 <m.span
                   className="pipeline-marker"
                   initial={false}
-                  whileInView={reducedMotion ? undefined : { scale: [1, 1.15, 1] }}
+                  whileInView={{ scale: [1, 1.15, 1] }}
                   viewport={{ once: true, amount: 1 }}
                   transition={{ duration: 0.55, delay: index * 0.25, ease: "easeOut" }}
                   aria-hidden="true"

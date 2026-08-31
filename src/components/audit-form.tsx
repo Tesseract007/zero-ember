@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowUpRight, Copy, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,11 +17,16 @@ export function AuditForm() {
   const [status, setStatus] = useState("");
   const draftPanel = useRef<HTMLDivElement>(null);
 
+  useEffect(() => {
+    if (draft) draftPanel.current?.focus();
+  }, [draft]);
+
   function prepareDraft(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
     for (const name of ["name", "company"]) {
       const field = form.elements.namedItem(name) as HTMLInputElement;
+      field.setCustomValidity("");
       if (!field.value.trim()) {
         field.setCustomValidity("Please enter a value, not just spaces.");
         field.reportValidity();
@@ -44,7 +49,11 @@ export function AuditForm() {
       ),
     );
     setStatus("Your draft is ready. Nothing has been sent yet.");
-    requestAnimationFrame(() => draftPanel.current?.focus());
+  }
+
+  function clearDraft() {
+    setDraft(null);
+    setStatus("");
   }
 
   async function copyDraft() {
@@ -78,10 +87,8 @@ export function AuditForm() {
         method="post"
         encType="text/plain"
         onSubmit={prepareDraft}
-        onChange={() => {
-          setDraft(null);
-          setStatus("");
-        }}
+        onChange={clearDraft}
+        onInput={clearDraft}
         aria-describedby="form-help form-privacy"
       >
         <div className="form-row">
@@ -142,7 +149,9 @@ export function AuditForm() {
           </div>
         </div>
         <div className="field">
-          <Label htmlFor="audit-volume">Approximate unsold estimates / old opportunities *</Label>
+          <Label htmlFor="audit-volume" className="leading-normal">
+            Approximate unsold estimates / old opportunities *
+          </Label>
           <select id="audit-volume" name="volume" required defaultValue="" className="audit-select">
             <option value="" disabled>
               Select a range

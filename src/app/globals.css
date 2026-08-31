@@ -113,6 +113,7 @@
     letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var(--muted-foreground);
+    text-wrap: balance;
   }
   .section-title {
     font-size: clamp(2.125rem, 4.5vw, 3.375rem);
@@ -126,6 +127,9 @@
     line-height: 1.8;
   }
   .wordmark {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
     font-size: 0.875rem;
     letter-spacing: 0.2em;
     font-weight: 700;
@@ -181,6 +185,7 @@
     color: var(--muted-foreground);
   }
   .header-cta {
+    flex-shrink: 0;
     border-bottom: 1px solid var(--primary);
   }
   .hero {
@@ -199,6 +204,7 @@
     line-height: 1.045;
     font-weight: 500;
     letter-spacing: -0.062em;
+    overflow-wrap: break-word;
   }
   .hero-description {
     max-width: 31rem;
@@ -237,6 +243,7 @@
     padding-top: 1.5rem;
     border-top: 1px solid var(--border);
     font-size: 0.6875rem;
+    line-height: 1.6;
     color: var(--muted-foreground);
   }
   .pipeline {
@@ -308,8 +315,10 @@
     border-top: 1px solid var(--border);
     display: flex;
     justify-content: space-between;
-    gap: 1rem;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
     font-size: 0.625rem;
+    line-height: 1.6;
     color: var(--muted-foreground);
   }
   .section-grid {
@@ -464,8 +473,11 @@
   }
   .field label {
     font-size: 0.75rem;
-    line-height: 1.5;
+    line-height: 1.45;
     flex-wrap: wrap;
+    align-items: flex-start;
+    white-space: normal;
+    height: auto;
     gap: 0.25rem;
   }
   .optional {
@@ -504,6 +516,10 @@
     border-radius: 0.5rem;
     margin-top: 1rem;
   }
+  .draft-panel:focus {
+    outline: 2px solid var(--ring);
+    outline-offset: 5px;
+  }
   .draft-panel h3 {
     font-size: 1rem;
     font-weight: 600;
@@ -537,6 +553,7 @@
     border-top: 1px solid var(--border);
     color: var(--muted-foreground);
     font-size: 0.6875rem;
+    flex-wrap: wrap;
   }
   .footer-bottom .text-link {
     font-size: 0.6875rem;
@@ -602,12 +619,20 @@
       max-width: 31rem;
       width: 100%;
     }
+    .hero-footnote,
+    .pipeline-caption {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
     .hero-footnote {
       margin-top: 3rem;
-      line-height: 1.6;
     }
     .hero-footnote span:last-child {
-      text-align: right;
+      text-align: left;
+    }
+    .eyebrow {
+      letter-spacing: 0.12em;
     }
     .problem-copy {
       padding-top: 0;
