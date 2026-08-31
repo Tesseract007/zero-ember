@@ -39,11 +39,30 @@ Checked in that pass:
 
 After the review, the wordmark touch target, narrow-width stacking, draft focus, and form validity/copy behavior were adjusted. Format, typecheck, lint, the two draft tests, and the production build were re-run and passed.
 
+## Readability and spacing refinement (2026-08-31)
+
+A focused pass after the browser-review commit. The seven-section structure, hero headline, palette, Manrope font, stack, and email-draft form behavior were left unchanged. The primary button remains **Prepare audit email**; it does not claim a submitted request.
+
+Checked in **headless Chrome** at **320px, 390px, and 1440px**:
+
+- Explanatory body text measured **16px**, including process and opportunity descriptions.
+- Form labels measured **14px**.
+- Informational notes measured at least **12px** (form help, process notes, pipeline caption).
+- At **390px**, the pipeline illustration height measured **389px** after tighter internal spacing. Illustration text was not reduced.
+- Mobile process-step padding was reduced. Section vertical padding was not changed.
+- No horizontal overflow at **320px**.
+- The audit introduction now states that Zero Ember first establishes whether there is a fit, then agrees which historical opportunities to review before any outreach.
+
+Format, typecheck, lint, the two draft tests, and the production build were run for this pass.
+
+This pass did not repeat the earlier keyboard, reduced-motion, 768px, 200% zoom, or dummy-form submission checks.
+
 ## Still outstanding before launch
 
 - **Lighthouse** has not been run on a production preview. Targets remain accessibility ≥95, performance ≥90, and no serious accessibility findings. These are targets, not measured scores.
 - **Screen-reader testing** has not been performed (heading/landmark order and live status announcement).
 - An **actual JavaScript-disabled browser session** has not been run. Marketing content and the direct-email fallback were confirmed only in the server-rendered HTML.
+- **Live form delivery** is not implemented. The page still prepares a local email draft only; it does not send, store, or confirm receipt.
 - The prepared draft has not been opened in a configured email client. Long mailto URLs vary by client; the visible draft remains the fallback.
 - Invalid website URL and a missing opportunity-volume choice were not exercised as separate cases after the other required fields were valid. Native `type="url"` and `required` on the select are still in place.
 

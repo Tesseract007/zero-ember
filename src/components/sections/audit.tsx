@@ -14,8 +14,9 @@ export function Audit() {
             your pipeline?
           </h2>
           <p className="body-copy mt-7">
-            Tell us a little about your company and the opportunities you&apos;d like to revisit.
-            We&apos;ll start by understanding whether there&apos;s a fit.
+            Tell us about your company and the opportunities you&apos;d like to revisit. We&apos;ll
+            first establish whether there&apos;s a fit, then agree which historical opportunities to
+            review before any outreach.
           </p>
           <div className="audit-aside">
             <p className="eyebrow">Prefer a direct conversation?</p>

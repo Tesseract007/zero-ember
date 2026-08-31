@@ -93,7 +93,9 @@ export function AuditForm() {
       >
         <div className="form-row">
           <div className="field">
-            <Label htmlFor="audit-name">Name *</Label>
+            <Label htmlFor="audit-name" className="text-sm leading-normal">
+              Name *
+            </Label>
             <Input
               id="audit-name"
               name="name"
@@ -106,7 +108,9 @@ export function AuditForm() {
             />
           </div>
           <div className="field">
-            <Label htmlFor="audit-company">Company *</Label>
+            <Label htmlFor="audit-company" className="text-sm leading-normal">
+              Company *
+            </Label>
             <Input
               id="audit-company"
               name="company"
@@ -121,7 +125,9 @@ export function AuditForm() {
         </div>
         <div className="form-row">
           <div className="field">
-            <Label htmlFor="audit-email">Work email *</Label>
+            <Label htmlFor="audit-email" className="text-sm leading-normal">
+              Work email *
+            </Label>
             <Input
               id="audit-email"
               name="email"
@@ -134,7 +140,7 @@ export function AuditForm() {
             />
           </div>
           <div className="field">
-            <Label htmlFor="audit-website">
+            <Label htmlFor="audit-website" className="text-sm leading-normal">
               Website <span className="optional">(optional)</span>
             </Label>
             <Input
@@ -149,7 +155,7 @@ export function AuditForm() {
           </div>
         </div>
         <div className="field">
-          <Label htmlFor="audit-volume" className="leading-normal">
+          <Label htmlFor="audit-volume" className="text-sm leading-normal">
             Approximate unsold estimates / old opportunities *
           </Label>
           <select id="audit-volume" name="volume" required defaultValue="" className="audit-select">
@@ -164,7 +170,7 @@ export function AuditForm() {
           </select>
         </div>
         <div className="field">
-          <Label htmlFor="audit-message">
+          <Label htmlFor="audit-message" className="text-sm leading-normal">
             Anything else we should know? <span className="optional">(optional)</span>
           </Label>
           <Textarea
