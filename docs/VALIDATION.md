@@ -106,21 +106,71 @@ A second headless Chrome session disabled page scripts (`Emulation.setScriptExec
 
 Results: `html` class stayed `dark` (no `js` class); `.js-audit-form` computed `display: none`; “This form needs JavaScript to send a request in this page” was visible; `mailto:aman@zeroember.com` links were visible and usable; **zero** Formspree POSTs.
 
-### Skipped in this pass
-
-- Lighthouse scores on a production preview.
-- Screen-reader testing (heading/landmark order and live status announcement).
-- Live Formspree POST, Formspree inbox, and `aman@zeroember.com` inbox/spam.
-- Formspree dashboard confirmation (recipient, spam/reCAPTCHA, domain allowlist). Autoresponders were not added.
+Live submission, dashboard receipt, and email delivery were still unverified at the end of that pass. A later user-performed test recorded below covered one live localhost delivery.
 
 Format, typecheck, lint, automated tests, and the production build were run for this pass. The intercepted browser verification command did not exit cleanly after its assertions.
 
+## User-performed live delivery test (2026-08-31)
+
+This was **user-performed verification**, not a check run by the later production-preview review. Evidence was screenshot-backed. Screenshots and the tester’s personal email address are not stored in this repository.
+
+From `http://localhost:3000` on 31 August 2026:
+
+- The website displayed the success message.
+- A matching submission appeared in Formspree.
+- A notification email was received.
+- CAPTCHA was disabled during that test.
+
+That confirms Formspree accepted that request and that a notification email arrived for it. It does not prove every future submission will land, and it does not replace production-domain allowlisting.
+
+## Launch decision: CAPTCHA remains off
+
+CAPTCHA stays **disabled for the initial launch**. Formshield remains enabled. The existing honeypot (`_gotcha`) and the direct-email fallback stay in place. Turnstile, reCAPTCHA, another CAPTCHA service, and extra backend were not added.
+
+Stronger verification should be reconsidered if spam becomes a recurring problem.
+
+## Production-preview review (2026-08-31)
+
+Reviewed `http://localhost:3001` from `next start` after `npm run build` at commit `65c26e8`. Indexing stayed off (`NEXT_PUBLIC_ALLOW_INDEXING` unset). No live Formspree POST or email was sent in this pass. Formspree requests were intercepted before page interaction. The earlier mocked submission matrix was not repeated.
+
+### Production-specific checks
+
+- Homepage, `/robots.txt`, `/sitemap.xml`, `/og.png`, and `/icon.svg` returned HTTP 200. Manrope loaded as a local `woff2`. No failed page assets. No hydration messages, uncaught exceptions, or console errors.
+- Title, description, `noindex, nofollow`, robots.txt `Disallow: /`, and an empty sitemap urlset are appropriate for this non-indexable local preview. Canonical and Open Graph URLs used the configured local origin `http://localhost:3000` while the preview was served on port 3001.
+- JavaScript-enabled form was visible (`display: grid`) with labelled fields and submit **Request My Recovery Audit**. With scripts disabled, the form was `display: none`, the direct-email fallback copy was visible, mailto links were usable, and no Formspree POST occurred.
+- No horizontal overflow at **320px**, **390px**, or **1440px**, or at **200% zoom** (`scrollWidth` matched `clientWidth`).
+- Keyboard tab order reached Skip to content, the wordmark, section links, and the audit action. Focus rings were visible (links use the 2px outline; buttons use the existing focus ring). Internal anchors `#main`, `#top`, `#problem`, `#how-it-works`, `#opportunities`, `#pilot`, and `#audit` exist.
+- `prefers-reduced-motion: reduce`: `scroll-behavior: auto`; pipeline marker animation and transitions were `none`.
+
+### Lighthouse (local production server)
+
+Lighthouse 13.4.1 against `http://localhost:3001`. Reports are outside the repository:
+
+- `C:\Users\amank\AppData\Local\Temp\ze-lighthouse\mobile.report.html` (and `.json`)
+- `C:\Users\amank\AppData\Local\Temp\ze-lighthouse\desktop.report.html` (and `.json`)
+
+Measured scores:
+
+|         | Performance | Accessibility | Best practices | SEO |
+| ------- | ----------: | ------------: | -------------: | --: |
+| Mobile  |          98 |           100 |            100 |  66 |
+| Desktop |         100 |           100 |            100 |  66 |
+
+Targets were performance ≥90 and accessibility ≥95. Those were met. SEO 66 is from the intentional `noindex` / robots disallow (`is-crawlable` failed). Indexing was not enabled to raise that score.
+
+Other Lighthouse notes (unused JavaScript, legacy JavaScript, render-blocking, LCP 2.3s on mobile) are local-preview measurements, not treated as application defects in this pass. Chrome-launcher could not delete its temp profile after each run (`EPERM`); the reports still wrote. This is a local tooling limitation.
+
+A Lighthouse accessibility score is **not** a screen-reader pass.
+
+### Defects
+
+No application defects were found that required a code change. No redesign or speculative optimization was made.
+
 ## Still outstanding before launch
 
-- **Lighthouse** has not been run on a production preview. Targets remain accessibility ≥95, performance ≥90, and no serious accessibility findings. These are targets, not measured scores.
-- **Screen-reader testing** has not been performed (heading/landmark order and live status announcement).
-- **Live form delivery** has not been verified. Mocked provider acceptance is not inbox delivery. One authorized live test remains: one dummy submit, on-page success, then Formspree inbox and `aman@zeroember.com` (including spam). Stop after that check (20 posts/minute limit).
-- Formspree dashboard confirmation is still required: notification recipient `aman@zeroember.com`, leave spam/reCAPTCHA on, and any production domain allowlist. Autoresponders were not configured.
+- **Screen-reader testing** has not been performed (heading/landmark order and live status announcement). A Lighthouse accessibility score and accessibility-tree inspection do not replace that.
+- Production origin, indexing only for the public site, hosted-preview review, and custom-domain DNS (preserving Google Workspace mail records) remain separate launch work.
+- Production-domain Formspree allowlisting, if required, is still outstanding. CAPTCHA stays off for launch; Formshield, the honeypot, and the direct-email fallback stay in place. Autoresponders were not configured.
 
 ## Release decisions
 

@@ -71,8 +71,15 @@ fake proof, pricing, accounts, a database, CRM integration, analytics, new
 routes, or extra form providers. Do not change DNS, deploy, or send live
 Formspree submissions unless explicitly authorized.
 
-Before finishing, run npm run format, npm run typecheck, npm run lint, npm test,
-and npm run build. Summarize what changed and any remaining launch blockers.
+CAPTCHA stays disabled for the initial launch. Keep Formshield, the honeypot,
+and the direct-email fallback. Do not add Turnstile, reCAPTCHA, another
+CAPTCHA service, or extra backend.
+
+For documentation-only edits, update the affected docs; do not rerun the full
+check suite solely because a checklist changed. For substantive application,
+dependency, or configuration changes, run npm run format, npm run typecheck,
+npm run lint, npm test, and npm run build, then summarize remaining launch
+blockers.
 ```
 
 This prompt advances the delivered project through visual review; it does not restart the foundation or expand the business scope.
@@ -111,6 +118,8 @@ npm test
 npm run build
 ```
 
+These commands are the check set for substantive application, dependency, or configuration changes. Do not rerun the full suite solely because documentation changed.
+
 To inspect production locally, run `npm run start -- --port 3001` after the build. The normal development preview can stay on port 3000. Automated tests do not send live Formspree submissions or notification emails. They do not replace browser testing.
 
 ## 6. GitHub and deployment, when ready
@@ -132,7 +141,7 @@ For a temporary preview, set `NEXT_PUBLIC_SITE_URL` to that preview's HTTPS orig
 Before a public release:
 
 1. Complete `VALIDATION.md`'s browser checks and review all business claims.
-2. Confirm Formspree dashboard routing to `aman@zeroember.com`, spam/reCAPTCHA settings, and one authorized live test. Never show “received” before confirmed provider acceptance. Keep the privacy notice accurate for Formspree processing and storage.
+2. Confirm Formspree dashboard routing to `aman@zeroember.com` and any production domain allowlist. CAPTCHA stays disabled for the initial launch; Formshield, the honeypot, and the direct-email fallback stay in place. Reconsider stronger verification if spam becomes a recurring problem. Never show “received” before confirmed provider acceptance. Keep the privacy notice accurate for Formspree processing and storage.
 3. Set the production origin to `https://zeroember.com` and enable indexing only for production, not all preview deployments. Rebuild and inspect metadata, robots, sitemap, and social card URLs.
 4. Verify the temporary deployment, then connect the domain using the host's exact account-specific instructions. Preserve Google Workspace MX, SPF, DKIM, and DMARC records. Do not replace the DNS zone.
 
