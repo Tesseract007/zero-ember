@@ -1,0 +1,92 @@
+# Zero Ember — website foundation
+
+Status: V0.1. One marketing page, ready for deliberate iteration in Cursor.
+
+## Purpose and audience
+
+A home-service owner arrives after hearing from Aman, understands what Zero Ember does, and starts a conversation about a recovery audit. Roofing is the initial sales context; the website remains legible to other home-service companies.
+
+Primary action: **Request a Recovery Audit**. Every primary page link goes to `#audit`. The foundation's form prepares an email to `aman@zeroember.com`; it does not send, store, or claim receipt of a submission.
+
+Positioning: recover qualified opportunities already in a company's pipeline through approved follow-up, then return interested homeowners to its sales team. Avoid guaranteed revenue, made-up performance statistics, claims of existing customers, fake testimonials, and inflated AI language.
+
+## Page blueprint
+
+One route: `/`. The header and footer use the plain-text wordmark **ZERO EMBER**. No invented logo.
+
+1. **Hero.** “Recover the opportunities you've already paid for.” Explain the audience and handoff in one paragraph. Primary audit link, secondary how-it-works link, and founding-pilot availability. A small, clearly illustrative pipeline sequence makes the service tangible without presenting a fake product dashboard.
+2. **Problem.** “Your next sale may already be in your pipeline.” Explain cold estimates and stopped conversations without accusing an owner or rep of failure.
+3. **How it works** (`#how-it-works`). Three ordered steps: Identify, Re-engage, Recover. Make the approval boundary and return to the sales team explicit.
+4. **What we recover** (`#opportunities`). Unsold estimates, dormant leads, and old opportunities. Clarify that the service does not replace the CRM or sales team.
+5. **Founding pilot** (`#pilot`). Start with an agreed set of historical opportunities and establish viability before launch. Invite pilot enquiries; do not assert that pilots or customer results already exist. No public price or artificial countdown.
+6. **Audit request** (`#audit`). Name, company, work email, optional website, approximate opportunity volume, and optional message. No phone requirement, customer-record upload, or CRM access. Honest email-draft behavior and direct-email fallback.
+7. **Footer.** Wordmark, positioning, email, current year, and back-to-top link. No fake social profiles, addresses, or certifications.
+
+## Design system
+
+The quality comes from composition, typography, and spacing. Darkness without cyberpunk; warmth without fire imagery; motion without spectacle.
+
+- Canvas: `#0D0F0F`; elevated surface: `#151817`.
+- Primary type: warm white `#F3F0E9`; secondary type: `#A5AAA3`.
+- Accent: ember `#ED915B`; darker `#111310` type on solid accent buttons. Use for primary actions, small markers, and occasional emphasis, not whole sections.
+- Decorative divider: `#2B302D`; form-control border: `#626B64`; keyboard focus: accent with a visible offset.
+- Typography: locally served Manrope variable font. One family; 400 body, 500 labels, 600–650 headings, 700 wordmark. Fallback: system sans-serif.
+- Hero: fluid 46–88px, line-height about 1.04, tight tracking. Section titles: fluid 34–54px. Body: 16–18px, line-height 1.65–1.75. Small labels: 11–12px, tracked uppercase; never use them for long paragraphs.
+- Container: 1200px maximum, centered. Gutters: 20px small screens, 32px tablets, 48px desktops. Sections: 72px mobile and 112px desktop vertical padding.
+- Grid: 12-column concept implemented with simple CSS Grid; hero approximately 3:2, content sections split or stacked. Do not make every section a card grid.
+- Spacing scale: 4, 8, 12, 16, 24, 32, 48, 64, 80, 112px. Optical corrections are allowed where typography needs them.
+- Corners: 4px controls, 8px bounded panels. No large pill cards, glass effects, shadows, gradients, stock photos, decorative 3D, or floating orbs.
+- Controls: shadcn/ui primitives themed through shared CSS variables. Buttons and fields have at least 44px target height. Use native select for this simple form; avoid adding a custom popover dependency.
+- Motion: one Motion component for the illustrative sequence; short, finite, low-distance movement. Main copy is visible on first render. Honor `prefers-reduced-motion`; no scroll hijacking, continuous pulsing, entrance gates, or animated counters.
+
+## Responsive and accessible behavior
+
+At narrow widths the hero and split sections stack, with narrative content first. Desktop navigation becomes a wordmark and persistent audit link; all sections remain in the normal reading order. Form rows collapse to one column. No horizontal scrolling is intended at 320px and above.
+
+Use semantic landmarks, one H1, ordered process steps, visible field labels, required-state text, proper autocomplete, a skip link, visible focus rings, and native browser validation. The email-draft panel has live status text. Do not remove content when JavaScript or motion is unavailable.
+
+## Technical architecture
+
+Use the real Next.js App Router, TypeScript strict mode, Tailwind CSS 4, repository-owned shadcn/ui source, and Motion. The lockfile is the reproducible dependency reference. This is not a Vinext replacement or a Vite scaffold.
+
+- `src/app/page.tsx` composes section components; it stays a Server Component.
+- `src/app/layout.tsx` owns font loading, metadata, document language, and the shared stylesheet.
+- `src/components/layout/` owns header and footer.
+- `src/components/sections/` owns page sections, each with one clear purpose.
+- `src/components/ui/` contains the actual shadcn/ui primitives, with minimal brand customization.
+- `src/components/pipeline-illustration.tsx` is the small Motion client boundary.
+- `src/components/audit-form.tsx` is the only form state boundary. It builds an encoded mailto URL and offers a copyable draft; it never performs a network submission.
+- `src/lib/site.ts` owns site identity and contact information. `src/lib/audit.ts` owns draft construction.
+- Shared design tokens live in `src/app/globals.css`; no duplicate theme or component-specific color palette.
+- Next renders the marketing content ahead of time. No database, ORM, auth, payment system, CMS, admin, CRM sync, email API, or recovery engine.
+
+Metadata uses an explicit site origin. Preview indexing is off by default. Set the production origin and deliberately enable indexing only after the public release checklist is complete. No tracking script is installed in this foundation. Add analytics only when its purpose and privacy notice are agreed; never send field values in analytics events.
+
+## Commercial launch boundary
+
+The local foundation is not evidence that the recovery service has delivered results. Review the new explanatory copy with Aman before launch. Keep the existing Google Workspace MX, SPF, DKIM, and DMARC records unchanged.
+
+A future live form can replace only the draft delivery step with one narrow server endpoint or a hosted form service. It must validate server-side, protect against abuse, handle provider failure, keep credentials server-side, and claim receipt only after acceptance. Add the appropriate privacy information before collecting data server-side. This is a release decision, not an excuse to build a backend now.
+
+## Initial implementation order
+
+1. Lock this blueprint and the limited scope.
+2. Scaffold Next.js with App Router, TypeScript, Tailwind, ESLint, `src/`, and `@/*` imports.
+3. Add only the required shadcn/ui primitives, Motion, and the local font.
+4. Apply shared design tokens; remove all starter content and branding.
+5. Build header, hero, and problem; show the first meaningful preview.
+6. Add process, recovery categories, pilot, form, and footer in that order.
+7. Add honest draft behavior, metadata, reduced-motion handling, and responsive styles.
+8. Run type checks, lint, and a production build. Then perform a deliberate browser review before public launch.
+9. Import the repository into Vercel for a temporary preview when ready. Review the preview before touching the custom domain.
+
+Use `IMPLEMENTATION.md` for exact commands, file ownership, and the first continuation prompt.
+
+## Technical references
+
+- Next.js installation and App Router: https://nextjs.org/docs/app/getting-started/installation
+- shadcn/ui setup and CLI: https://ui.shadcn.com/docs/cli
+- Tailwind with Next.js: https://tailwindcss.com/docs/guides/nextjs
+- Motion configuration and reduced motion: https://motion.dev/docs/react-motion-config
+
+These inform implementation mechanics; positioning and design decisions above are specific to Zero Ember.
