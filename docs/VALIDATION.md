@@ -203,6 +203,18 @@ No bypass secrets or credentials are stored in this repository.
 
 This was **user-performed verification**. The reviewer opened the protected hosted Preview while signed into Vercel and reported that everything looks correct. No additional hosted checks were claimed beyond that statement. No live Formspree submission was made in this pass.
 
+## Project transfer to ZERO EMBER (2026-09-01)
+
+The existing `zero-ember` Vercel project was verified under the ZERO EMBER team (`revenue-recovery`). The local checkout was relinked to that existing project. No new project was created, Git integration stayed disconnected, and no deployment was triggered.
+
+- **Team / project:** ZERO EMBER (`revenue-recovery`) / `zero-ember`
+- **Preview:** `https://zero-ember-16rrinm5x-tesseract0007.vercel.app` remains Preview, Ready. Unauthenticated requests still `302` to Vercel Authentication.
+- **Protection:** Vercel Authentication with Standard Protection preserved. Automation-bypass configuration is empty. No bypass was created during this verification.
+- **Production:** none. `https://zero-ember.vercel.app` returns `404` `DEPLOYMENT_NOT_FOUND` and does not serve the site.
+- **Settings preserved:** Next.js framework preset, Node.js 24.x, default Next.js build/output, no custom domain.
+
+No billing details, account identifiers, or secrets are stored in this repository.
+
 ## Still outstanding before launch
 
 - **Screen-reader testing** has not been performed (heading/landmark order and live status announcement). A Lighthouse accessibility score and accessibility-tree inspection do not replace that.
