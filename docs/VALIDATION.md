@@ -272,12 +272,34 @@ Read-only DNS, HTTPS, and Vercel inspection. No domain was attached, nameservers
 
 Observed mail-related records to preserve unchanged: MX `0 smtp.secureserver.net` and `10 mailstore1.secureserver.net`; SPF TXT `v=spf1 include:spf.em.secureserver.net include:secureserver.net ?all`; apex TXT `T7089877`; DMARC `v=DMARC1; p=quarantine; adkim=r; aspf=r; rua=mailto:dmarc_rua@onsecureserver.net;`. Autodiscover, autoconfig, and `_domainkey` were not present. No CAA records. A later website connection should change only apex A and `www` CNAME. Export the GoDaddy DNS zone and Email & Office mail-destination list before editing.
 
+## User-performed DNS cutover and mail check (2026-09-01)
+
+This was **user-performed verification** after GoDaddy DNS was pointed at the attached Vercel custom domains. Nameservers stayed `ns43.domaincontrol.com` / `ns44.domaincontrol.com`. Observed Titan/GoDaddy mail records were preserved. The reviewer confirmed `https://zeroember.com` served the then-current Production `dpl_DP2RcTqzebCcsn4XSgGj6RcX5VjT`, `www` redirected to the apex, and two-way Titan email sending and receiving still worked. DNS records were not edited in this documentation pass.
+
+## User-performed privacy Preview approval (2026-09-01)
+
+This was **user-performed verification** of protected Preview `dpl_GFB6b2eXriwJcLvTR7haFoQU6sCE` (`https://zero-ember-e70lkcqkm-revenue-recovery.vercel.app`), source `d41f5da48f87103554a507e2ce2f080d911f4f33` on `launch/privacy-notice`. The reviewer opened `/` and `/privacy` while signed into Vercel and confirmed both pages worked. No live Formspree submission was made in that pass.
+
+## Privacy-notice Production release (2026-09-01)
+
+`main` was fast-forwarded to the approved application commit and pushed. One staged Production deployment was created with `vercel deploy --prod --skip-domain`. After authorized checks passed, that exact deployment was promoted to the existing custom domains. Git integration stayed disconnected. Indexing stayed disabled. DNS and nameservers were not changed. The previous Production deployment was kept as the rollback target.
+
+- **Application / `main` commit:** `d41f5da48f87103554a507e2ce2f080d911f4f33`
+- **New Production:** `dpl_4atRnrMmB6fJbry1t4drqrwJeN91` (`https://zero-ember-7lwhvqx67-revenue-recovery.vercel.app`), target Production, Ready
+- **Public aliases:** `https://zeroember.com` and `https://www.zeroember.com` (308 to the apex)
+- **Rollback target:** `dpl_DP2RcTqzebCcsn4XSgGj6RcX5VjT` remains Ready and was not deleted
+- **Indexing:** still disabled (`noindex, nofollow`; `robots.txt` `Disallow: /`; empty sitemap urlset)
+- **Canonical / social origins:** `https://zeroember.com` and `https://zeroember.com/privacy`; social image `https://zeroember.com/og.png`
+- **Protection:** Vercel Authentication with Standard Protection preserved (`prod_deployment_urls_and_all_previews`). Custom domains are publicly reachable. Preview and generated `*.vercel.app` deployment URLs still `302` to Vercel Authentication. Review-only `vercel curl` automation-bypass secrets were revoked afterward (`protectionBypass` empty)
+
+Authorized public checks (no live Formspree POST): `https://zeroember.com/` and `https://zeroember.com/privacy` return `200` with HSTS; `https://www.zeroember.com/` returns `308` to `https://zeroember.com/`. Homepage keeps the seven-section layout, six form fields, `_gotcha`, noscript email fallback, and Privacy links. The interactive form has no `mailto:` or Formspree `action`. The privacy page includes the Formspree and Vercel provider links and the Titan email statement. CSS, Manrope, `/icon.svg`, and `/og.png` load. The unsigned-in browser cannot open generated deployment URLs, so console and hydration were not observed there. Authorized HTML is static prerender (`X-Nextjs-Prerender: 1`) with the same `js` class script used locally.
+
 ## Still outstanding before launch
 
 - A **formal screen-reader pass** (including live status announcement) has not been performed. The basic Narrator review above is not an accessibility certification.
-- Indexing remains disabled until a reviewed public release. Custom-domain DNS remains separate launch work: keep nameservers and observed Titan/GoDaddy mail records; change only apex/`www` website records after a DNS export.
+- Indexing remains disabled until a reviewed public release.
 - Production-domain Formspree allowlisting, if required, is still outstanding. CAPTCHA stays off for launch; Formshield, the honeypot, and the direct-email fallback stay in place. Autoresponders were not configured.
 
 ## Release decisions
 
-Business copy, pilot availability, the contact delivery choice, privacy information, production indexing, and custom-domain setup require a separate launch pass. No promise of recovered revenue or existing customer result should be added without evidence.
+Business copy, pilot availability, production indexing, and any further domain or mail changes require a separate launch pass. No promise of recovered revenue or existing customer result should be added without evidence.
