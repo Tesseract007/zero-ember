@@ -232,6 +232,16 @@ A Production-environment origin was set to `https://zeroember.com` with `NEXT_PU
 
 Authorized hosted checks (no live Formspree POST): HTTPS homepage `200`; `/og.png` `200`; `/icon.svg` `200`; CSS `200`; six form fields, `_gotcha`, and `mailto:aman@zeroember.com` fallback present. The unsigned-in browser hit Vercel login, so console and hydration were not observed in that session. The authorized HTML is static prerender (`X-Nextjs-Prerender: 1`).
 
+## Mixed-content form-action Preview (2026-09-01)
+
+The interactive form’s redundant `mailto:` action caused a hosted mixed-content warning on HTTPS. That action, plus the mailto-only `method` and `encType`, were removed. Direct-email links and the noscript fallback remain outside the interactive submission path. In-page Formspree `useForm` / `handleSubmit` behavior is unchanged. No live Formspree POST was sent.
+
+- **Application commit:** `157ac639cfc5bc7f64b8111c0f5cfe4bfed15252`
+- **New Preview:** `dpl_HPPdrxt8NMbYzceNiJcovSw8Yikc` (`https://zero-ember-pgzwg4rnt-revenue-recovery.vercel.app`), Preview, Ready
+- **Authorized HTML:** `<form class="audit-form js-audit-form">` has no `action`. No `action="mailto:..."` and no Formspree action. Six fields, `_gotcha`, noscript copy, and `mailto:aman@zeroember.com` links remain. `AuditForm` is present in the payload. Metadata is `noindex, nofollow`; `robots.txt` is `Disallow: /`.
+- **Console:** the automated browser could not open an authorized session (Vercel login). Mixed-content cannot come from a form `mailto:` action because that attribute is absent. Unauthenticated requests still `302` to Vercel Authentication.
+- **Unchanged:** staged Production `dpl_311PkPoEr8fNnr5cmzXa318WPfiU`; earlier Preview `dpl_FDu6uMoT6UHbj8XzyBmJXREVq5Fb`. No Production deploy, promotion, or domain assignment. Review-only automation bypass revoked (`protectionBypass` empty).
+
 ## Still outstanding before launch
 
 - A **formal screen-reader pass** (including live status announcement) has not been performed. The basic Narrator review above is not an accessibility certification.
