@@ -166,12 +166,34 @@ A Lighthouse accessibility score is **not** a screen-reader pass.
 
 No application defects were found that required a code change. No redesign or speculative optimization was made.
 
+## Hosted Vercel Preview (2026-09-01)
+
+Deployed from branch `preview/vercel-setup` as a Vercel Preview. Git was not connected, so this did not publish `main` to Production through an import workflow. `zeroember.com` was not attached and DNS was not changed.
+
+- **Preview URL:** `https://zero-ember-16rrinm5x-tesseract0007.vercel.app`
+- **Team / project:** Tesseract (`tesseract0007`) / `zero-ember`
+- **Environment:** Preview (`target: preview`), status Ready
+- **Deployed source commit:** `2657437423c054153ec62bf96901f3e992737c28`
+- **Protection:** Vercel Authentication with Standard Protection (`prod_deployment_urls_and_all_previews`). Password protection was not purchased. Unauthenticated requests receive a Vercel login redirect (`302` to Vercel Authentication). The Cursor browser session was not signed in to Vercel, so it stopped at that login screen; that is protection working, not a site defect. Authorized CLI access (`vercel curl`) was used for HTML and metadata inspection. No bypass links or credentials are stored in this repository.
+
+Vercel classified the project’s first CLI deploy as Production even without `--prod`. The Preview recorded here is the second deployment, created after that platform baseline existed. Future CLI deploys without `--prod` remain Preview.
+
+Authorized hosted checks (no live Formspree POST):
+
+- HTTPS with HSTS. Homepage `200`. Social card `/og.png` `200` (`image/png`).
+- Canonical, Open Graph, and Twitter image URLs use the generated HTTPS preview origin, not localhost.
+- `robots` meta `noindex, nofollow`; `X-Robots-Tag: noindex`; `robots.txt` is `User-Agent: *` / `Disallow: /`; `sitemap.xml` is an empty urlset.
+- Page markup includes the seven sections, locally referenced CSS/font assets, the six audit fields, honeypot `_gotcha`, and the `mailto:aman@zeroember.com` fallback. Form `action` remains mailto, not Formspree.
+- No console or hydration check was possible in the unsigned-in browser. The authorized HTML is static prerender (`X-Nextjs-Prerender: 1`) with the same `js` class script used locally.
+
+The earlier Lighthouse and mocked form matrix were not repeated. CAPTCHA stays off; Formshield, the honeypot, and the direct-email fallback stay in place.
+
 ## Still outstanding before launch
 
 - **Screen-reader testing** has not been performed (heading/landmark order and live status announcement). A Lighthouse accessibility score and accessibility-tree inspection do not replace that.
-- Production origin, indexing only for the public site, hosted-preview review, and custom-domain DNS (preserving Google Workspace mail records) remain separate launch work.
+- Production origin, indexing only for the public site, and custom-domain DNS (preserving Google Workspace mail records) remain separate launch work.
 - Production-domain Formspree allowlisting, if required, is still outstanding. CAPTCHA stays off for launch; Formshield, the honeypot, and the direct-email fallback stay in place. Autoresponders were not configured.
 
 ## Release decisions
 
-Business copy, pilot availability, the contact delivery choice, privacy information, production origin, indexing, hosted-preview review, and custom-domain setup require a separate launch pass. No promise of recovered revenue or existing customer result should be added without evidence.
+Business copy, pilot availability, the contact delivery choice, privacy information, production origin, indexing, and custom-domain setup require a separate launch pass. No promise of recovered revenue or existing customer result should be added without evidence.
