@@ -64,7 +64,7 @@ Metadata uses a build-time site origin. Local development defaults to localhost.
 
 ## Commercial launch boundary
 
-The local foundation is not evidence that the recovery service has delivered results. Review the new explanatory copy with Aman before launch. Keep the existing Google Workspace MX, SPF, DKIM, and DMARC records unchanged.
+The local foundation is not evidence that the recovery service has delivered results. Review the new explanatory copy with Aman before launch. Business email is Titan Email purchased through GoDaddy (`aman@zeroember.com`). Authoritative DNS is hosted where the nameservers point (currently GoDaddy `domaincontrol.com`), which is separate from the registrar and from the mailbox provider. Preserve existing mail-delivery DNS; do not replace the zone or nameservers.
 
 A hosted Formspree form now accepts audit enquiries. Keep credentials out of this app: the form ID is public configuration, and notification routing stays in the Formspree dashboard. Claim receipt only after Formspree accepts a submission. Do not describe provider acceptance as verified inbox delivery. Do not add a custom API route, database, SMTP service, or CRM integration for this form.
 

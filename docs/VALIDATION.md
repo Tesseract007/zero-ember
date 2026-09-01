@@ -260,10 +260,22 @@ The outdated staged Production (`dpl_311PkPoEr8fNnr5cmzXa318WPfiU`, source `e999
 
 Authorized hosted checks (no live Formspree POST): HTTPS homepage `200`; `/og.png` `200`; `/icon.svg` `200`; CSS `200`. Interactive form is `<form class="audit-form js-audit-form">` with no `action` (no `mailto:`, no Formspree URL). Direct `mailto:aman@zeroember.com` links and noscript fallback remain. `AuditForm` and Formspree remain in the payload. The automated browser could not open an authorized session (Vercel login). Mixed-content cannot come from a form `mailto:` action because that attribute is absent. Unauthenticated requests still `302` to Vercel Authentication.
 
+## Read-only zeroember.com launch inventory (2026-09-01)
+
+Read-only DNS, HTTPS, and Vercel inspection. No domain was attached, nameservers were not changed, and no mail or form was sent. Authoritative answers came from `ns43.domaincontrol.com`; `8.8.8.8` and `1.1.1.1` agreed. Public DNS cannot enumerate every hostname, so unobserved DKIM selectors were not guessed.
+
+- **Registrar:** GoDaddy (business-confirmed). Public RDAP/WHOIS lookups failed in this pass.
+- **DNS host:** GoDaddy. NS `ns43.domaincontrol.com` and `ns44.domaincontrol.com`. SOA primary `ns43.domaincontrol.com`, admin `dns.jomax.net`, serial `2026083010`.
+- **Email:** Titan Email through GoDaddy (`aman@zeroember.com`). Observed MX/SPF/DMARC are GoDaddy `secureserver.net` records used for Professional Email powered by Titan, not Google Workspace and not `mx1.titan.email`.
+- **Current website:** GoDaddy Website Builder. Apex A `13.248.243.5` and `76.223.105.230` (AWS Global Accelerator). `www` CNAME to the apex. HTTPS `200` with a trusted GoDaddy-issued certificate (`CN=zeroember.com`, 2026-08-30 to 2027-03-16). Page title ZERO EMBER, tagline Launching Soon.
+- **Vercel:** `zeroember.com` and `www.zeroember.com` are not attached. Staged Production `dpl_DP2RcTqzebCcsn4XSgGj6RcX5VjT` remains Ready. Alias list empty. Production env still `NEXT_PUBLIC_SITE_URL=https://zeroember.com` and `NEXT_PUBLIC_ALLOW_INDEXING=false`. Standard Protection on; bypass empty; Git disconnected.
+
+Observed mail-related records to preserve unchanged: MX `0 smtp.secureserver.net` and `10 mailstore1.secureserver.net`; SPF TXT `v=spf1 include:spf.em.secureserver.net include:secureserver.net ?all`; apex TXT `T7089877`; DMARC `v=DMARC1; p=quarantine; adkim=r; aspf=r; rua=mailto:dmarc_rua@onsecureserver.net;`. Autodiscover, autoconfig, and `_domainkey` were not present. No CAA records. A later website connection should change only apex A and `www` CNAME. Export the GoDaddy DNS zone and Email & Office mail-destination list before editing.
+
 ## Still outstanding before launch
 
 - A **formal screen-reader pass** (including live status announcement) has not been performed. The basic Narrator review above is not an accessibility certification.
-- Indexing remains disabled until a reviewed public release. Custom-domain DNS (preserving Google Workspace mail records) remains separate launch work.
+- Indexing remains disabled until a reviewed public release. Custom-domain DNS remains separate launch work: keep nameservers and observed Titan/GoDaddy mail records; change only apex/`www` website records after a DNS export.
 - Production-domain Formspree allowlisting, if required, is still outstanding. CAPTCHA stays off for launch; Formshield, the honeypot, and the direct-email fallback stay in place. Autoresponders were not configured.
 
 ## Release decisions

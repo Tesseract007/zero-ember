@@ -145,7 +145,7 @@ Before a public release:
 1. Complete `VALIDATION.md`'s browser checks and review all business claims.
 2. Confirm Formspree dashboard routing to `aman@zeroember.com` and any production domain allowlist. CAPTCHA stays disabled for the initial launch; Formshield, the honeypot, and the direct-email fallback stay in place. Reconsider stronger verification if spam becomes a recurring problem. Never show “received” before confirmed provider acceptance. Keep the privacy notice accurate for Formspree processing and storage.
 3. Set the production origin to `https://zeroember.com` and enable indexing only for production, not preview deployments. Rebuild and inspect metadata, robots, sitemap, and social card URLs.
-4. Verify a reviewed deployment, then connect the domain using the host's exact account-specific instructions. Preserve Google Workspace MX, SPF, DKIM, and DMARC records. Do not replace the DNS zone.
+4. Verify a reviewed deployment, then connect the domain using the host's exact account-specific instructions at the authoritative DNS host (currently GoDaddy nameservers). Business email is Titan Email through GoDaddy. Change only the records required for the apex website and `www`. Do not replace the DNS zone, nameservers, MX, SPF, DMARC, or other mail-related records. Export the GoDaddy DNS zone and Email & Office mail-destination list before editing.
 
 ## 7. Deliberate later iterations
 
