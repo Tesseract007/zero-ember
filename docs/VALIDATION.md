@@ -188,6 +188,17 @@ Authorized hosted checks (no live Formspree POST):
 
 The earlier Lighthouse and mocked form matrix were not repeated. CAPTCHA stays off; Formshield, the honeypot, and the direct-email fallback stay in place.
 
+## Production baseline cleanup (2026-09-01)
+
+Removed the unintended first Production deployment that Vercel assigned despite a Preview-only CLI workflow. The Preview was not redeployed. Git stayed disconnected. `zeroember.com` stayed unattached.
+
+- **Removed Production:** `dpl_HkbKj1oU1KsMARSv4tpnVQeJAHzH` (`https://zero-ember-8bn4w8cav-tesseract0007.vercel.app`), previously aliased to `https://zero-ember.vercel.app`
+- **Remaining Preview:** `https://zero-ember-16rrinm5x-tesseract0007.vercel.app` (`dpl_FDu6uMoT6UHbj8XzyBmJXREVq5Fb`), still Preview, Ready, source `2657437423c054153ec62bf96901f3e992737c28`
+- **Protection:** Vercel Authentication with Standard Protection preserved. Review-only automation-bypass secrets created by `vercel curl` were revoked. Unauthenticated Preview requests still `302` to Vercel Authentication.
+- **Public Production alias:** `https://zero-ember.vercel.app` now returns `404` `DEPLOYMENT_NOT_FOUND` and does not serve the site. No Production deployments remain.
+
+No bypass secrets or credentials are stored in this repository.
+
 ## Still outstanding before launch
 
 - **Screen-reader testing** has not been performed (heading/landmark order and live status announcement). A Lighthouse accessibility score and accessibility-tree inspection do not replace that.
