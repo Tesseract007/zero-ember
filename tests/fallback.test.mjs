@@ -20,6 +20,8 @@ test(
     assert.match(html, /homeowner details or customer records/);
     assert.doesNotMatch(html, /Prepare audit email/);
     assert.doesNotMatch(html, /Nothing has been sent yet/);
+    assert.doesNotMatch(html, /action="mailto:/);
     assert.doesNotMatch(html, new RegExp(`action="${formspreeEndpoint()}"`));
+    assert.doesNotMatch(html, /action="https:\/\/formspree\.io/);
   },
 );

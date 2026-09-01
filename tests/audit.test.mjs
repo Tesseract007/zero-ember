@@ -130,9 +130,15 @@ test("the form source keeps the six fields, honeypot, and mailto fallback markup
   assert.match(source, /tabIndex=\{-1\}/);
   assert.match(source, /Request My Recovery Audit/);
   assert.match(source, /Sending…/);
-  assert.match(source, /mailto:\$\{site\.email\}/);
+  assert.match(source, /href=\{`mailto:\$\{site\.email\}`\}/);
+  assert.match(source, /This form needs JavaScript to send a request in this page/);
   assert.match(source, /useForm/);
   assert.match(source, /handleSubmit/);
+  assert.doesNotMatch(source, /action=\{`mailto:/);
+  assert.doesNotMatch(source, /method="post"/);
+  assert.doesNotMatch(source, /encType=/);
+  assert.doesNotMatch(source, /formspree\.io/);
+  assert.doesNotMatch(source, /formspreeEndpoint/);
   assert.doesNotMatch(source, /submitAuditEnquiry/);
   assert.doesNotMatch(source, /validateAuditDetails/);
   assert.doesNotMatch(source, /Prepare audit email/);

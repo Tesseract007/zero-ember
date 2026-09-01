@@ -75,12 +75,12 @@ These run in Node. They do **not** render the form, intercept the browser, or mo
 - Field limits and volume options shared with the form.
 - Whitespace custom-validity helper used before `handleSubmit`.
 - `describeFormspreeError` copy for 429, network uncertainty, provider rejection, and field-error summary. Success and network copy do not claim inbox delivery.
-- Form source: six named fields, honeypot, `useForm` / `handleSubmit`, mailto fallback markup, no unused submit helper.
+- Form source: six named fields, honeypot, `useForm` / `handleSubmit`, direct-email fallback links, no mailto or Formspree form action, no unused submit helper.
 - Stylesheet `html:not(.js) .js-audit-form` hide rule and the layout script that adds the `js` class.
 
 ### Server-rendered HTML inspection (not a JavaScript-disabled browser)
 
-`tests/fallback.test.mjs` fetches HTML when `FORM_FALLBACK_URL` is set. It checks mailto, noscript copy, the noscript hide rule, privacy wording, and that the form `action` is not the Formspree URL. It does not execute or disable JavaScript in a browser, and it does not prove computed visibility.
+`tests/fallback.test.mjs` fetches HTML when `FORM_FALLBACK_URL` is set. It checks direct-email links, noscript copy, the noscript hide rule, privacy wording, and that the interactive form has neither a mailto action nor the Formspree URL as its action. It does not execute or disable JavaScript in a browser, and it does not prove computed visibility.
 
 ### Intercepted browser checks (mocked Formspree responses)
 
@@ -183,7 +183,7 @@ Authorized hosted checks (no live Formspree POST):
 - HTTPS with HSTS. Homepage `200`. Social card `/og.png` `200` (`image/png`).
 - Canonical, Open Graph, and Twitter image URLs use the generated HTTPS preview origin, not localhost.
 - `robots` meta `noindex, nofollow`; `X-Robots-Tag: noindex`; `robots.txt` is `User-Agent: *` / `Disallow: /`; `sitemap.xml` is an empty urlset.
-- Page markup includes the seven sections, locally referenced CSS/font assets, the six audit fields, honeypot `_gotcha`, and the `mailto:aman@zeroember.com` fallback. Form `action` remains mailto, not Formspree.
+- Page markup includes the seven sections, locally referenced CSS/font assets, the six audit fields, honeypot `_gotcha`, and a direct-email fallback link outside the interactive submission path. The interactive form has no mailto or Formspree `action`.
 - No console or hydration check was possible in the unsigned-in browser. The authorized HTML is static prerender (`X-Nextjs-Prerender: 1`) with the same `js` class script used locally.
 
 The earlier Lighthouse and mocked form matrix were not repeated. CAPTCHA stays off; Formshield, the honeypot, and the direct-email fallback stay in place.

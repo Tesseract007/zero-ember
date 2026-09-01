@@ -89,9 +89,6 @@ export function AuditForm() {
       </noscript>
       <form
         className="audit-form js-audit-form"
-        action={`mailto:${site.email}`}
-        method="post"
-        encType="text/plain"
         onSubmit={onSubmit}
         aria-describedby="form-help form-privacy"
       >
