@@ -43,8 +43,8 @@ npm test
 npm run build
 ```
 
-Automated tests cover public form configuration and the helpers the rendered form uses. They do not send live submissions or notification emails. Set `FORM_FALLBACK_URL` to a local origin (for example `http://localhost:3000`) to inspect server-rendered HTML without executing JavaScript. That HTML inspection is not a JavaScript-disabled browser session.
+Automated tests cover public form configuration, origin/indexing resolution, and the helpers the rendered form uses. They do not send live submissions or notification emails. Set `FORM_FALLBACK_URL` to a local origin (for example `http://localhost:3000`) to inspect server-rendered HTML without executing JavaScript. That HTML inspection is not a JavaScript-disabled browser session.
 
-The checked-in lockfile is the exact dependency reference. `.env.example` documents the site URL and indexing controls. No secrets are needed for local development.
+The checked-in lockfile is the exact dependency reference. `.env.example` documents local origin and indexing defaults. Hosted preview origin uses Vercel’s `VERCEL_ENV` and `VERCEL_URL` at build time. No secrets are needed for local development.
 
-The project has not been deployed or pushed to GitHub. The domain and existing email DNS are untouched. Complete the browser review and launch checklist before connecting `zeroember.com`.
+The source is backed up in the private GitHub repository [Tesseract007/zero-ember](https://github.com/Tesseract007/zero-ember). Local development still defaults to `http://localhost:3000`. The domain and existing email DNS are untouched. Complete the launch checklist before connecting `zeroember.com`.

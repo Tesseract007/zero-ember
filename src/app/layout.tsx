@@ -1,14 +1,17 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/manrope";
 import { site } from "@/lib/site";
+import { resolveSiteOrigin } from "@/lib/site-origin";
 import "./globals.css";
 
+const origin = resolveSiteOrigin();
+
 export const metadata: Metadata = {
-  metadataBase: new URL(site.url),
+  metadataBase: new URL(origin.url),
   title: site.title,
   description: site.description,
   alternates: { canonical: "/" },
-  robots: { index: site.indexable, follow: site.indexable },
+  robots: { index: origin.indexable, follow: origin.indexable },
   openGraph: {
     type: "website",
     locale: "en_US",

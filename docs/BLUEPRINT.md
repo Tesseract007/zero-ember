@@ -56,11 +56,11 @@ Use the real Next.js App Router, TypeScript strict mode, Tailwind CSS 4, reposit
 - `src/components/ui/` contains the actual shadcn/ui primitives, with minimal brand customization.
 - `src/components/pipeline-illustration.tsx` is the small Motion client boundary.
 - `src/components/audit-form.tsx` is the only form state boundary. It submits through `@formspree/react` to the public form ID in `src/lib/site.ts`.
-- `src/lib/site.ts` owns site identity, contact information, and the Formspree form ID. `src/lib/audit.ts` owns whitespace validity, field limits, and Formspree error copy used by the form.
+- `src/lib/site.ts` owns site identity, contact information, and the Formspree form ID. `src/lib/site-origin.ts` owns server-only origin and indexing for metadata, robots, and sitemap. `src/lib/audit.ts` owns whitespace validity, field limits, and Formspree error copy used by the form.
 - Shared design tokens live in `src/app/globals.css`; no duplicate theme or component-specific color palette.
 - Next renders the marketing content ahead of time. No database, ORM, auth, payment system, CMS, admin, CRM sync, email API, or recovery engine.
 
-Metadata uses an explicit site origin. Preview indexing is off by default. Set the production origin and deliberately enable indexing only after the public release checklist is complete. No tracking script is installed in this foundation. Add analytics only when its purpose and privacy notice are agreed; never send field values in analytics events.
+Metadata uses a build-time site origin. Local development defaults to localhost. Vercel Preview uses the generated HTTPS deployment origin and stays non-indexable. Set an explicit production origin and deliberately enable indexing only after the public release checklist is complete. No tracking script is installed in this foundation. Add analytics only when its purpose and privacy notice are agreed; never send field values in analytics events.
 
 ## Commercial launch boundary
 

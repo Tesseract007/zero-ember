@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
-import { site } from "@/lib/site";
+import { resolveSiteOrigin } from "@/lib/site-origin";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return site.indexable ? [{ url: site.url, changeFrequency: "monthly", priority: 1 }] : [];
+  const origin = resolveSiteOrigin();
+  return origin.indexable ? [{ url: origin.url, changeFrequency: "monthly", priority: 1 }] : [];
 }

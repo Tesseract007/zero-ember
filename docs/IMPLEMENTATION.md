@@ -15,7 +15,7 @@ npm run dev
 
 Open the local address printed by the development server. Dependencies are already installed in the delivered workspace; `npm ci` is needed after copying or cloning the source.
 
-No environment file, email service, database, or API key is required locally. `.env.example` documents the only application configuration: site origin and indexing. The Formspree form ID is public source configuration in `src/lib/site.ts`. Do not put secrets in a `NEXT_PUBLIC_` variable.
+No environment file, email service, database, or API key is required locally. `.env.example` documents local origin and indexing defaults. Hosted preview and production origins are resolved at build time from Vercel system variables plus optional production overrides. The Formspree form ID is public source configuration in `src/lib/site.ts`. Do not put secrets in a `NEXT_PUBLIC_` variable. Keep `src/lib/site-origin.ts` on the server; do not import it from client components.
 
 ## 2. Know where to edit
 
@@ -33,7 +33,7 @@ zero-ember/
 │   │   ├── layout.tsx           # document, font, metadata
 │   │   ├── globals.css          # shared tokens, layouts, responsive rules
 │   │   ├── icon.svg             # simple text initials favicon
-│   │   ├── robots.ts            # indexing disabled by default
+│   │   ├── robots.ts            # indexing from server-only origin resolution
 │   │   └── sitemap.ts           # public URL only when indexing enabled
 │   ├── components/
 │   │   ├── layout/              # header and footer
@@ -42,11 +42,13 @@ zero-ember/
 │   │   ├── pipeline-illustration.tsx
 │   │   └── audit-form.tsx
 │   └── lib/
-│       ├── site.ts              # identity, public email, URL, indexing, Formspree form ID
+│       ├── site.ts              # identity, public email, Formspree form ID
+│       ├── site-origin.ts       # server-only origin and indexing for metadata
 │       ├── audit.ts             # whitespace validity, field limits, Formspree error copy
 │       └── utils.ts             # shadcn class-name helper
 ├── tests/audit.test.mjs         # config, shared helpers used by the form, source markup
 ├── tests/fallback.test.mjs      # server-rendered HTML inspection when FORM_FALLBACK_URL is set
+├── tests/site-origin.test.mjs   # local, preview, and production origin/indexing
 ├── components.json             # shadcn registry configuration
 ├── .env.example
 ├── package.json
@@ -124,26 +126,26 @@ To inspect production locally, run `npm run start -- --port 3001` after the buil
 
 ## 6. GitHub and deployment, when ready
 
-No remote repository, deployment, or domain change was made as part of this foundation. The code is a standard Next.js project for the originally selected Vercel path. Sites hosting was assessed but not used: its Worker build contract would require an adapter or a different framework, which is outside this lean Next.js foundation.
+The source is backed up in the private GitHub repository [Tesseract007/zero-ember](https://github.com/Tesseract007/zero-ember). The code is a standard Next.js project for the originally selected Vercel path. Sites hosting was assessed but not used: its Worker build contract would require an adapter or a different framework, which is outside this lean Next.js foundation.
 
-To create the first local Git commit, run these **inside `zero-ember` only**, after reviewing the files:
+Create or link a Vercel project named `zero-ember` with framework preset Next.js, the directory that contains `package.json` as the root, Node 24.x, and normal Next.js build/output settings. No custom deployment adapter is needed. Keep search indexing disabled for previews. Enable Vercel Authentication with Standard Protection for private previews; do not buy a protection add-on.
 
-```sh
-git init -b main
-git add .
-git commit -m "Build Zero Ember marketing foundation"
-```
+For the first hosted check, deploy a Preview from a dedicated branch with `vercel deploy` and without `--prod`. Do not connect Git in a way that immediately publishes `main` to Production, and do not attach `zeroember.com`.
 
-Create a private GitHub repository and connect it when you are ready to publish the code there. Import that repository into Vercel with framework preset Next.js; keep its normal build/output defaults and select Node 24.x. No custom deployment adapter is needed for this target.
+Preview origin and indexing are resolved at build time in `src/lib/site-origin.ts`:
 
-For a temporary preview, set `NEXT_PUBLIC_SITE_URL` to that preview's HTTPS origin and keep `NEXT_PUBLIC_ALLOW_INDEXING=false`. Rebuild after changing these values. Noindex is an indexing preference, not access control; use the host's access protection if the preview must be private.
+- Local development (`VERCEL_ENV` unset) keeps `NEXT_PUBLIC_SITE_URL` or `http://localhost:3000`. Indexing follows `NEXT_PUBLIC_ALLOW_INDEXING`.
+- Vercel Preview (`VERCEL_ENV=preview`) uses `https://${VERCEL_URL}` as the canonical and social-image origin. Preview stays non-indexable even if `NEXT_PUBLIC_ALLOW_INDEXING=true`.
+- Production can set `NEXT_PUBLIC_SITE_URL` to the public origin and `NEXT_PUBLIC_ALLOW_INDEXING=true` only in the production environment. If the explicit origin is omitted, production falls back to `VERCEL_PROJECT_PRODUCTION_URL` or `VERCEL_URL`, always as `https://`.
+
+`VERCEL_URL` and `VERCEL_PROJECT_PRODUCTION_URL` do not include a protocol. Do not hard-code a Vercel hostname. Noindex is an indexing preference, not access control; keep host access protection if the preview must stay private.
 
 Before a public release:
 
 1. Complete `VALIDATION.md`'s browser checks and review all business claims.
 2. Confirm Formspree dashboard routing to `aman@zeroember.com` and any production domain allowlist. CAPTCHA stays disabled for the initial launch; Formshield, the honeypot, and the direct-email fallback stay in place. Reconsider stronger verification if spam becomes a recurring problem. Never show “received” before confirmed provider acceptance. Keep the privacy notice accurate for Formspree processing and storage.
-3. Set the production origin to `https://zeroember.com` and enable indexing only for production, not all preview deployments. Rebuild and inspect metadata, robots, sitemap, and social card URLs.
-4. Verify the temporary deployment, then connect the domain using the host's exact account-specific instructions. Preserve Google Workspace MX, SPF, DKIM, and DMARC records. Do not replace the DNS zone.
+3. Set the production origin to `https://zeroember.com` and enable indexing only for production, not preview deployments. Rebuild and inspect metadata, robots, sitemap, and social card URLs.
+4. Verify a reviewed deployment, then connect the domain using the host's exact account-specific instructions. Preserve Google Workspace MX, SPF, DKIM, and DMARC records. Do not replace the DNS zone.
 
 ## 7. Deliberate later iterations
 

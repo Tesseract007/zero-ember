@@ -1,8 +1,9 @@
 import type { MetadataRoute } from "next";
-import { site } from "@/lib/site";
+import { resolveSiteOrigin } from "@/lib/site-origin";
 
 export default function robots(): MetadataRoute.Robots {
-  return site.indexable
-    ? { rules: { userAgent: "*", allow: "/" }, sitemap: new URL("/sitemap.xml", site.url).href }
+  const origin = resolveSiteOrigin();
+  return origin.indexable
+    ? { rules: { userAgent: "*", allow: "/" }, sitemap: new URL("/sitemap.xml", origin.url).href }
     : { rules: { userAgent: "*", disallow: "/" } };
 }

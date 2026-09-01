@@ -5,7 +5,7 @@
 - Next.js production compilation and TypeScript checking passed.
 - ESLint passed.
 - Formatting and the standalone typecheck command passed.
-- Both email-draft tests passed: reserved-character/Unicode round-trip and optional-field/header-line handling. Those draft tests were later replaced, then the unused parallel submit helper was removed. Current automated tests cover configuration, form helpers, and source markup.
+- Both email-draft tests passed: reserved-character/Unicode round-trip and optional-field/header-line handling. Those draft tests were later replaced, then the unused parallel submit helper was removed. Current automated tests cover configuration, form helpers, source markup, and local/preview/production origin resolution.
 - The initial local homepage returned HTTP 200 before opening the preview.
 - The production build rendered the homepage, favicon, robots, and sitemap as static routes.
 - npm reported zero known vulnerabilities after dependency installation. This is a point-in-time package check, not a security audit.
