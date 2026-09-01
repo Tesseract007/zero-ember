@@ -1,25 +1,26 @@
+import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 
 export function SiteHeader() {
   return (
     <header className="site-container site-header" id="top">
-      <a href="#top" className="wordmark" aria-label="Zero Ember home">
+      <Link href="/" className="wordmark" aria-label="Zero Ember home">
         ZERO EMBER
-      </a>
+      </Link>
       <nav aria-label="Main navigation" className="desktop-nav">
-        <a href="#how-it-works" className="text-link">
+        <Link href="/#how-it-works" className="text-link">
           How it works
-        </a>
-        <a href="#opportunities" className="text-link">
+        </Link>
+        <Link href="/#opportunities" className="text-link">
           What we recover
-        </a>
-        <a href="#pilot" className="text-link">
+        </Link>
+        <Link href="/#pilot" className="text-link">
           The pilot
-        </a>
+        </Link>
       </nav>
-      <a href="#audit" className="text-link header-cta">
+      <Link href="/#audit" className="text-link header-cta">
         Request an audit <ArrowUpRight size={14} aria-hidden="true" />
-      </a>
+      </Link>
     </header>
   );
 }

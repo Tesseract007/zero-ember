@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { httpsOrigin, resolveSiteOrigin } from "../src/lib/site-origin.ts";
+import { httpsOrigin, resolveSiteOrigin, sitemapEntries } from "../src/lib/site-origin.ts";
 
 test("local development keeps the localhost default", () => {
   assert.deepEqual(resolveSiteOrigin({}), {
@@ -36,6 +36,24 @@ test("preview fails rather than baking a localhost origin", () => {
       resolveSiteOrigin({ VERCEL_ENV: "preview", NEXT_PUBLIC_SITE_URL: "http://localhost:3000" }),
     /VERCEL_URL is required/,
   );
+});
+
+test("sitemap stays empty until indexing is enabled, then includes home and privacy", () => {
+  assert.deepEqual(sitemapEntries({ url: "https://zeroember.com", indexable: false }), []);
+  assert.deepEqual(
+    sitemapEntries(
+      resolveSiteOrigin({
+        VERCEL_ENV: "preview",
+        VERCEL_URL: "zero-ember-abc123.vercel.app",
+        NEXT_PUBLIC_ALLOW_INDEXING: "true",
+      }),
+    ),
+    [],
+  );
+  assert.deepEqual(sitemapEntries({ url: "https://zeroember.com", indexable: true }), [
+    { url: "https://zeroember.com", changeFrequency: "monthly", priority: 1 },
+    { url: "https://zeroember.com/privacy", changeFrequency: "yearly", priority: 0.4 },
+  ]);
 });
 
 test("production uses an explicit origin and indexing flag", () => {

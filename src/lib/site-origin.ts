@@ -5,6 +5,14 @@ export type SiteOrigin = {
   indexable: boolean;
 };
 
+export type SitemapEntry = {
+  url: string;
+  changeFrequency: "monthly" | "yearly";
+  priority: number;
+};
+
+export const PUBLIC_PATHS = ["/", "/privacy"] as const;
+
 export type OriginEnv = {
   VERCEL_ENV?: string;
   VERCEL_URL?: string;
@@ -50,4 +58,13 @@ export function resolveSiteOrigin(env: OriginEnv = process.env as OriginEnv): Si
     url: explicitUrl || LOCAL_DEFAULT,
     indexable: allowIndexing,
   };
+}
+
+export function sitemapEntries(origin: SiteOrigin): SitemapEntry[] {
+  if (!origin.indexable) return [];
+  return PUBLIC_PATHS.map((path) => ({
+    url: path === "/" ? origin.url : `${origin.url}${path}`,
+    changeFrequency: path === "/" ? "monthly" : "yearly",
+    priority: path === "/" ? 1 : 0.4,
+  }));
 }

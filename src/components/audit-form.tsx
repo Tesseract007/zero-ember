@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type FormEvent } from "react";
+import Link from "next/link";
 import { useForm, ValidationError } from "@formspree/react";
 import { ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -253,6 +254,11 @@ export function AuditForm() {
         <p id="form-privacy" className="form-help">
           We&apos;ll use these details to assess and respond to your enquiry. Formspree processes
           and stores submissions. Please don&apos;t include homeowner details or customer records.
+          See the{" "}
+          <Link className="underline" href="/privacy">
+            Privacy Notice
+          </Link>
+          {"."}
         </p>
         <Button
           type="submit"

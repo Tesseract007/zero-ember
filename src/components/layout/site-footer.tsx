@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowUp } from "lucide-react";
 import { site } from "@/lib/site";
 
@@ -17,9 +18,14 @@ export function SiteFooter() {
       </div>
       <div className="footer-bottom">
         <p>© {new Date().getFullYear()} Zero Ember</p>
-        <a href="#top" className="text-link">
-          Back to top <ArrowUp size={14} aria-hidden="true" />
-        </a>
+        <div className="footer-links">
+          <Link href="/privacy" className="text-link">
+            Privacy
+          </Link>
+          <a href="#top" className="text-link">
+            Back to top <ArrowUp size={14} aria-hidden="true" />
+          </a>
+        </div>
       </div>
     </footer>
   );

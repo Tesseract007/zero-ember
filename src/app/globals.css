@@ -569,6 +569,40 @@
   .footer-bottom .text-link {
     font-size: 0.75rem;
   }
+  .footer-links {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .privacy-page {
+    padding-block: 4.5rem 7rem;
+  }
+  .privacy-page .section-title {
+    max-width: 12ch;
+  }
+  .privacy-effective {
+    margin-top: 1rem;
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+    line-height: 1.6;
+  }
+  .privacy-copy {
+    display: grid;
+    gap: 1.75rem;
+    max-width: 42rem;
+    margin-top: 2.5rem;
+    overflow-wrap: break-word;
+  }
+  .privacy-copy h2 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.625rem;
+  }
+  .privacy-copy .body-copy + .body-copy {
+    margin-top: 0.875rem;
+  }
   @media (max-width: 1000px) {
     .site-container {
       width: calc(100% - 4rem);
@@ -595,6 +629,9 @@
     }
     .section {
       padding-block: 4.5rem;
+    }
+    .privacy-page {
+      padding-block: 3.5rem 4.5rem;
     }
     .site-header {
       min-height: 5rem;
