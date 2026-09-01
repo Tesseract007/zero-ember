@@ -294,12 +294,28 @@ This was **user-performed verification** of protected Preview `dpl_GFB6b2eXriwJc
 
 Authorized public checks (no live Formspree POST): `https://zeroember.com/` and `https://zeroember.com/privacy` return `200` with HSTS; `https://www.zeroember.com/` returns `308` to `https://zeroember.com/`. Homepage keeps the seven-section layout, six form fields, `_gotcha`, noscript email fallback, and Privacy links. The interactive form has no `mailto:` or Formspree `action`. The privacy page includes the Formspree and Vercel provider links and the Titan email statement. CSS, Manrope, `/icon.svg`, and `/og.png` load. The unsigned-in browser cannot open generated deployment URLs, so console and hydration were not observed there. Authorized HTML is static prerender (`X-Nextjs-Prerender: 1`) with the same `js` class script used locally.
 
-## Still outstanding before launch
+## User-performed production Formspree test (2026-09-01)
+
+This was **user-performed verification** against public Production. The reviewer submitted one live recovery-audit enquiry and confirmed three outcomes: on-page success, the submission visible in Formspree, and a notification received at the Zero Ember contact inbox. Tester identity and submitted field values are not recorded here. Titan email configuration was not changed.
+
+## Production indexing activation (2026-09-01)
+
+Production-only `NEXT_PUBLIC_ALLOW_INDEXING` was set to `true`. `NEXT_PUBLIC_SITE_URL` stayed `https://zeroember.com`. Preview and Development variables were not changed. One staged Production deployment was created with `vercel deploy --prod --skip-domain` from clean `main` `740bff5b9e161fcec75f72b9374c5817bc96ed83` (application source still `d41f5da48f87103554a507e2ce2f080d911f4f33`). After authorized checks passed, that exact deployment was promoted to the existing custom domains. Git integration stayed disconnected. DNS, nameservers, and Titan/GoDaddy mail records were not changed. No live Formspree POST was sent in this pass.
+
+- **New Production:** `dpl_4E2YQQLxS4S9HKZR3F3VFfXvN5n4` (`https://zero-ember-cbfxsl4nq-revenue-recovery.vercel.app`), target Production, Ready
+- **Public aliases:** `https://zeroember.com` and `https://www.zeroember.com` (308 to the apex)
+- **Rollback target:** `dpl_4atRnrMmB6fJbry1t4drqrwJeN91` remains Ready and was not deleted
+- **Indexing:** enabled (`index, follow`; `robots.txt` `User-Agent: *` / `Allow: /` with `Sitemap: https://zeroember.com/sitemap.xml`; sitemap contains exactly `https://zeroember.com` and `https://zeroember.com/privacy`)
+- **Canonical / social origins:** `https://zeroember.com` and `https://zeroember.com/privacy`; homepage social image `https://zeroember.com/og.png`
+- **Protection:** Vercel Authentication with Standard Protection preserved (`prod_deployment_urls_and_all_previews`). Custom domains remain publicly reachable. Preview and generated `*.vercel.app` deployment URLs still `302` to Vercel Authentication. Review-only `vercel curl` automation-bypass secrets were revoked afterward (`protectionBypass` empty)
+
+Authorized public checks (no live Formspree POST): `https://zeroember.com/` and `https://zeroember.com/privacy` return `200` with HSTS and without `X-Robots-Tag: noindex`; `https://www.zeroember.com/` returns `308` to `https://zeroember.com/`. Page metadata is `index, follow` and does not contain `noindex` or `nofollow`. Homepage, privacy links, six fields, `_gotcha`, and the noscript email fallback remain. The interactive form has no `mailto:` or Formspree `action`. CSS, Manrope, `/icon.svg`, and `/og.png` load.
+
+## Still outstanding
 
 - A **formal screen-reader pass** (including live status announcement) has not been performed. The basic Narrator review above is not an accessibility certification.
-- Indexing remains disabled until a reviewed public release.
-- Production-domain Formspree allowlisting, if required, is still outstanding. CAPTCHA stays off for launch; Formshield, the honeypot, and the direct-email fallback stay in place. Autoresponders were not configured.
+- CAPTCHA stays off; Formshield, the honeypot, and the direct-email fallback stay in place. Autoresponders were not configured.
 
 ## Release decisions
 
-Business copy, pilot availability, production indexing, and any further domain or mail changes require a separate launch pass. No promise of recovered revenue or existing customer result should be added without evidence.
+Business copy, pilot availability, and any further domain or mail changes require a separate launch pass. No promise of recovered revenue or existing customer result should be added without evidence.
