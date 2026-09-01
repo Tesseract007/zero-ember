@@ -242,6 +242,24 @@ The interactive form’s redundant `mailto:` action caused a hosted mixed-conten
 - **Console:** the automated browser could not open an authorized session (Vercel login). Mixed-content cannot come from a form `mailto:` action because that attribute is absent. Unauthenticated requests still `302` to Vercel Authentication.
 - **Unchanged:** staged Production `dpl_311PkPoEr8fNnr5cmzXa318WPfiU`; earlier Preview `dpl_FDu6uMoT6UHbj8XzyBmJXREVq5Fb`. No Production deploy, promotion, or domain assignment. Review-only automation bypass revoked (`protectionBypass` empty).
 
+## User-performed hosted console check (2026-09-01)
+
+This was **user-performed verification** of the corrected Preview `dpl_HPPdrxt8NMbYzceNiJcovSw8Yikc`. The reviewer opened it in a signed-in browser, reloaded with Developer Tools open, and confirmed the Console displayed **No Issues**. The previous mixed-content warning was absent. No live Formspree submission was made in that pass.
+
+## Corrected staged Production deployment (2026-09-01)
+
+The outdated staged Production (`dpl_311PkPoEr8fNnr5cmzXa318WPfiU`, source `e99944bc2e0b28ed0e80bfe8b7a6d6c68a69c5ad`) predated the form-action fix. One replacement was created with `vercel deploy --prod --skip-domain` from committed `main` `77b82a9fe5024cc2c3a7a2366ed09ed15f3ef82c` (after application commit `157ac639cfc5bc7f64b8111c0f5cfe4bfed15252`). Git integration stayed disconnected. Indexing stayed disabled. `zeroember.com` was not attached and DNS was not changed.
+
+- **Corrected staged Production:** `dpl_DP2RcTqzebCcsn4XSgGj6RcX5VjT` (`https://zero-ember-jhc6uxnwu-revenue-recovery.vercel.app`), target Production, Ready, source `77b82a9fe5024cc2c3a7a2366ed09ed15f3ef82c`
+- **Removed outdated Production:** `dpl_311PkPoEr8fNnr5cmzXa318WPfiU` deleted by deployment ID after the replacement was Ready and verified
+- **Indexing:** still disabled (`noindex, nofollow`; `robots.txt` `Disallow: /`; empty sitemap urlset)
+- **Canonical / social origins:** `https://zeroember.com` and `https://zeroember.com/og.png`
+- **Domains:** `--skip-domain` still created a default project alias (`zero-ember-revenue-recovery.vercel.app`); that alias was unassigned immediately. `https://zero-ember.vercel.app` and `https://zero-ember-revenue-recovery.vercel.app` return `404`. No custom domain is attached.
+- **Previews unchanged:** `dpl_HPPdrxt8NMbYzceNiJcovSw8Yikc` and `dpl_FDu6uMoT6UHbj8XzyBmJXREVq5Fb` remain Preview, Ready
+- **Protection:** Vercel Authentication with Standard Protection preserved. Review-only `vercel curl` automation-bypass secrets were revoked afterward (`protectionBypass` empty)
+
+Authorized hosted checks (no live Formspree POST): HTTPS homepage `200`; `/og.png` `200`; `/icon.svg` `200`; CSS `200`. Interactive form is `<form class="audit-form js-audit-form">` with no `action` (no `mailto:`, no Formspree URL). Direct `mailto:aman@zeroember.com` links and noscript fallback remain. `AuditForm` and Formspree remain in the payload. The automated browser could not open an authorized session (Vercel login). Mixed-content cannot come from a form `mailto:` action because that attribute is absent. Unauthenticated requests still `302` to Vercel Authentication.
+
 ## Still outstanding before launch
 
 - A **formal screen-reader pass** (including live status announcement) has not been performed. The basic Narrator review above is not an accessibility certification.
