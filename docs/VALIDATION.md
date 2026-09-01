@@ -199,6 +199,10 @@ Removed the unintended first Production deployment that Vercel assigned despite 
 
 No bypass secrets or credentials are stored in this repository.
 
+## User-performed hosted visual approval (2026-09-01)
+
+This was **user-performed verification**. The reviewer opened the protected hosted Preview while signed into Vercel and reported that everything looks correct. No additional hosted checks were claimed beyond that statement. No live Formspree submission was made in this pass.
+
 ## Still outstanding before launch
 
 - **Screen-reader testing** has not been performed (heading/landmark order and live status announcement). A Lighthouse accessibility score and accessibility-tree inspection do not replace that.
