@@ -215,12 +215,29 @@ The existing `zero-ember` Vercel project was verified under the ZERO EMBER team 
 
 No billing details, account identifiers, or secrets are stored in this repository.
 
+## User-performed basic screen-reader pass (2026-09-01)
+
+This was **user-performed verification**, not a formal accessibility certification. Using Windows Narrator against the protected hosted Preview, the reviewer reported that the reading/focus order, headings, navigation, links, and form labels seemed correct. Live status announcement and a full screen-reader pass were not claimed.
+
+## Staged Production deployment (2026-09-01)
+
+A Production-environment origin was set to `https://zeroember.com` with `NEXT_PUBLIC_ALLOW_INDEXING=false`, both scoped to Production only. One staged Production deployment was created with `vercel deploy --prod --skip-domain` from committed `main` `e99944bc2e0b28ed0e80bfe8b7a6d6c68a69c5ad`. Git integration stayed disconnected. `zeroember.com` was not attached and DNS was not changed.
+
+- **Staged Production:** `dpl_311PkPoEr8fNnr5cmzXa318WPfiU` (`https://zero-ember-bic2pk4wq-revenue-recovery.vercel.app`), target Production, Ready
+- **Indexing:** still disabled (`noindex, nofollow`; `robots.txt` `Disallow: /`; empty sitemap urlset)
+- **Canonical / social origins:** `https://zeroember.com` and `https://zeroember.com/og.png`
+- **Domains:** `--skip-domain` still created a default project alias (`zero-ember-revenue-recovery.vercel.app`); that alias was unassigned immediately. `https://zero-ember.vercel.app` still returns `404`. No custom domain is attached.
+- **Preview:** `https://zero-ember-16rrinm5x-tesseract0007.vercel.app` remains Preview, Ready
+- **Protection:** Vercel Authentication with Standard Protection preserved. Review-only `vercel curl` automation-bypass secrets were revoked afterward (`protectionBypass` empty)
+
+Authorized hosted checks (no live Formspree POST): HTTPS homepage `200`; `/og.png` `200`; `/icon.svg` `200`; CSS `200`; six form fields, `_gotcha`, and `mailto:aman@zeroember.com` fallback present. The unsigned-in browser hit Vercel login, so console and hydration were not observed in that session. The authorized HTML is static prerender (`X-Nextjs-Prerender: 1`).
+
 ## Still outstanding before launch
 
-- **Screen-reader testing** has not been performed (heading/landmark order and live status announcement). A Lighthouse accessibility score and accessibility-tree inspection do not replace that.
-- Production origin, indexing only for the public site, and custom-domain DNS (preserving Google Workspace mail records) remain separate launch work.
+- A **formal screen-reader pass** (including live status announcement) has not been performed. The basic Narrator review above is not an accessibility certification.
+- Indexing remains disabled until a reviewed public release. Custom-domain DNS (preserving Google Workspace mail records) remains separate launch work.
 - Production-domain Formspree allowlisting, if required, is still outstanding. CAPTCHA stays off for launch; Formshield, the honeypot, and the direct-email fallback stay in place. Autoresponders were not configured.
 
 ## Release decisions
 
-Business copy, pilot availability, the contact delivery choice, privacy information, production origin, indexing, and custom-domain setup require a separate launch pass. No promise of recovered revenue or existing customer result should be added without evidence.
+Business copy, pilot availability, the contact delivery choice, privacy information, production indexing, and custom-domain setup require a separate launch pass. No promise of recovered revenue or existing customer result should be added without evidence.
