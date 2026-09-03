@@ -223,6 +223,11 @@
     gap: 1.25rem 1.75rem;
     margin-top: 2.125rem;
   }
+  .hero-actions .button-primary {
+    max-width: 100%;
+    min-width: 0;
+    flex-shrink: 1;
+  }
   .pilot-note {
     margin-top: 1.375rem;
     color: var(--muted-foreground);
@@ -738,6 +743,10 @@
     }
     .hero-description {
       font-size: 1rem;
+    }
+    .hero-actions .button-primary {
+      width: 100%;
+      justify-content: space-between;
     }
     .pipeline {
       max-width: 31rem;

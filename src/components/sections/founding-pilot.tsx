@@ -45,8 +45,9 @@ export function FoundingPilot() {
               </li>
             </ul>
             <p className="pilot-boundary">
-              This is the operating process and division of control. It is not a guarantee of legal
-              or regulatory compliance, recovered sales, or a particular result.
+              Your team retains final approval over contact eligibility and every initial campaign
+              decision. Results depend on the quality and status of the agreed records; no
+              particular outcome is promised.
             </p>
           </div>
         </div>

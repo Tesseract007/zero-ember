@@ -332,6 +332,22 @@ Hosted Preview (protected, not Production):
 - **Target:** Preview, Ready. Unsigned-in requests `302` to Vercel Authentication with `X-Robots-Tag: noindex`.
 - **Production unchanged:** `dpl_4E2YQQLxS4S9HKZR3F3VFfXvN5n4` still serves `zeroember.com`. Git integration stayed disconnected. No live Formspree POST was sent.
 
+## Trust and clarity correction (2026-09-03)
+
+A follow-up pass on `improve/trust-and-clarity` fixed 320px hero-button overflow and tightened copy. The hero primary button is now `max-width: 100%` with `flex-shrink: 1`, and full-width at `max-width: 760px`. `overflow-x` was not hidden. Problem heading restored to “Your next sale may already be in your pipeline.” Form heading is “Request your free Recovery Audit.” The pilot boundary no longer uses a legal-compliance disclaimer. The hero footnote no longer repeats the no-CRM line.
+
+Local production preview (`next start` on port 3001), `overflow-x: visible`:
+
+| Viewport | `clientWidth` | `scrollWidth` | Equal | Hero CTA width |
+| -------- | ------------: | ------------: | ----- | -------------: |
+| 320px    |           320 |           320 | yes   |            280 |
+| 390px    |           390 |           390 | yes   |            350 |
+| 1440px   |          1425 |          1425 | yes   |         289.33 |
+
+The 1440px `clientWidth` of 1425 is the layout viewport after the vertical scrollbar; `scrollWidth` matched it. Header and hero CTAs stayed inside their containers. `#audit-example` still works. Empty submit showed native name validity and **zero** Formspree requests. Six fields and `_gotcha` unchanged. No Next error overlay.
+
+Replacement hosted Preview details follow the protected deploy of this correction.
+
 ## Still outstanding
 
 - A **formal screen-reader pass** (including live status announcement) has not been performed. The basic Narrator review above is not an accessibility certification.

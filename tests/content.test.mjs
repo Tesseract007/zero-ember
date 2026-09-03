@@ -32,12 +32,15 @@ async function collectSource(directory) {
 test("required offer, audit, pilot, control, and founder facts are present", async () => {
   const page = await readSource("src/app/page.tsx");
   const hero = await readSource("src/components/sections/hero.tsx");
+  const problem = await readSource("src/components/sections/problem.tsx");
   const howItWorks = await readSource("src/components/sections/how-it-works.tsx");
   const pilot = await readSource("src/components/sections/founding-pilot.tsx");
   const founder = await readSource("src/components/sections/founder.tsx");
+  const audit = await readSource("src/components/sections/audit.tsx");
   const form = await readSource("src/components/audit-form.tsx");
   const artifact = await readSource("src/components/audit-artifact.tsx");
   const header = await readSource("src/components/layout/site-header.tsx");
+  const css = await readSource("src/app/globals.css");
 
   assert.equal(site.primaryCta, "Request a Free Recovery Audit");
   assert.match(
@@ -51,6 +54,21 @@ test("required offer, audit, pilot, control, and founder facts are present", asy
   assert.match(hero, /does not require CRM credentials or customer records/);
   assert.match(hero, /See what the audit reviews/);
   assert.match(hero, /href="#audit-example"/);
+  assert.match(hero, /An initial assessment before any customer data changes hands/);
+  assert.match(hero, /Your sales team stays in place/);
+  assert.doesNotMatch(hero, /No CRM access required to start/);
+  assert.match(problem, /Your next sale may already be in your pipeline/);
+  assert.doesNotMatch(problem, /in your records/);
+  assert.match(audit, /Request your free Recovery Audit/);
+  assert.doesNotMatch(audit, /Request a clear first look/);
+  assert.match(
+    css,
+    /\.hero-actions \.button-primary \{ max-width: 100%; min-width: 0; flex-shrink: 1; \}/,
+  );
+  assert.match(
+    css,
+    /\.hero-actions \.button-primary \{ width: 100%; justify-content: space-between; \}/,
+  );
   assert.match(header, /site\.primaryCta/);
   assert.match(form, /site\.primaryCta/);
   assert.match(form, /Free audit. No CRM access or customer records are needed at this stage/);
@@ -74,7 +92,9 @@ test("required offer, audit, pilot, control, and founder facts are present", asy
   assert.match(pilot, /small, supervised batch/);
   assert.match(pilot, /Your team stays in control/);
   assert.match(pilot, /never be submitted through the public website form/);
-  assert.match(pilot, /not a guarantee of legal or regulatory compliance/);
+  assert.match(pilot, /Your team retains final approval over contact eligibility/);
+  assert.match(pilot, /no particular outcome is promised/);
+  assert.doesNotMatch(pilot, /guarantee of legal or regulatory compliance/);
   assert.match(founder, /Aman Motani — Founder, Zero Ember/);
   assert.match(
     founder,
@@ -104,6 +124,7 @@ test("public source does not introduce prohibited proof, credentials, or competi
   assert.doesNotMatch(source, /linkedin\.com|linkedin\.com\/in/i);
   assert.doesNotMatch(source, /Calendly|Cal\.com|SavvyCal|schedule a call|book a demo/i);
   assert.doesNotMatch(source, /guaranteed (results|revenue|recovery|sales|compliance)/i);
+  assert.doesNotMatch(source, /guarantee of legal or regulatory compliance/i);
   assert.doesNotMatch(source, /conversion rate|recovered \$|\$[\d,]{3,}/);
   assert.doesNotMatch(source, /case study|existing customers already|proven conversion/i);
   assert.doesNotMatch(source, /MBA|Harvard|Stanford|years of experience/i);

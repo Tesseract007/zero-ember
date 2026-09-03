@@ -5,7 +5,7 @@ export function Problem() {
         <div className="section-intro">
           <p className="eyebrow">01 / Cold estimates and dormant leads</p>
           <h2 id="problem-title" className="section-title">
-            Your next sale may already be in your records.
+            Your next sale may already be in your pipeline.
           </h2>
         </div>
         <div className="body-copy problem-copy">

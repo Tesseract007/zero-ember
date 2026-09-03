@@ -17,7 +17,11 @@ export function Hero() {
           </h1>
           <p className="hero-description">{site.description}</p>
           <div className="hero-actions">
-            <Button asChild size="lg" className="button-primary h-auto min-h-13 whitespace-normal">
+            <Button
+              asChild
+              size="lg"
+              className="button-primary h-auto min-h-13 max-w-full min-w-0 shrink whitespace-normal"
+            >
               <a href="#audit">
                 {site.primaryCta} <ArrowUpRight aria-hidden="true" />
               </a>
@@ -34,7 +38,7 @@ export function Hero() {
         <PipelineIllustration />
       </div>
       <div className="hero-footnote">
-        <span>Free Recovery Audit. No CRM access required to start.</span>
+        <span>An initial assessment before any customer data changes hands.</span>
         <span>Your sales team stays in place.</span>
       </div>
     </section>

@@ -9,7 +9,7 @@ export function Audit() {
         <div className="section-intro">
           <p className="eyebrow">05 / Free Recovery Audit</p>
           <h2 id="audit-title" className="section-title">
-            Request a clear first look.
+            Request your free Recovery Audit.
           </h2>
           <p className="body-copy mt-7">
             We&apos;ll review your company and respond within one business day. Requesting the free
