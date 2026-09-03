@@ -311,6 +311,20 @@ Production-only `NEXT_PUBLIC_ALLOW_INDEXING` was set to `true`. `NEXT_PUBLIC_SIT
 
 Authorized public checks (no live Formspree POST): `https://zeroember.com/` and `https://zeroember.com/privacy` return `200` with HSTS and without `X-Robots-Tag: noindex`; `https://www.zeroember.com/` returns `308` to `https://zeroember.com/`. Page metadata is `index, follow` and does not contain `noindex` or `nofollow`. Homepage, privacy links, six fields, `_gotcha`, and the noscript email fallback remain. The interactive form has no `mailto:` or Formspree `action`. CSS, Manrope, `/icon.svg`, and `/og.png` load.
 
+## Trust and clarity copy (2026-09-03)
+
+Branch `improve/trust-and-clarity` replaces repetitive homepage copy with a concrete free Recovery Audit, founding-pilot process, client-control block, founder identity, and an illustrative audit artifact. The visual system, Formspree fields, honeypot, direct-email fallback, Privacy Notice route, robots/sitemap behavior, and production indexing configuration were left unchanged. No testimonials, logos, revenue claims, LinkedIn URL, or live Formspree POST were added.
+
+Local production preview (`next start` on port 3001) checked at **320px, 390px, and 1440px**:
+
+- No horizontal overflow (`scrollWidth` matched `clientWidth`).
+- `#audit-example` scrolls from **See what the audit reviews**.
+- Empty submit focused the required name field with native validity and produced **zero** Formspree requests.
+- `/privacy` still describes the same six form fields and states that the form does not request CRM credentials or customer records.
+- Header, hero, and form share the primary CTA **Request a Free Recovery Audit**. Desktop nav remains How it works and The pilot.
+
+Hosted Preview details for this branch are recorded after the protected Vercel deployment.
+
 ## Still outstanding
 
 - A **formal screen-reader pass** (including live status announcement) has not been performed. The basic Narrator review above is not an accessibility certification.

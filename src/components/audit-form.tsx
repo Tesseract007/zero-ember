@@ -75,8 +75,8 @@ export function AuditForm() {
   return (
     <div>
       <p id="form-help" className="form-help">
-        Fields marked * are required. Sending this form asks Zero Ember to review a recovery audit
-        enquiry.
+        Free audit. No CRM access or customer records are needed at this stage. We&apos;ll respond
+        within one business day. Fields marked * are required.
       </p>
       <noscript>
         <p className="body-copy">
@@ -198,7 +198,7 @@ export function AuditForm() {
         </div>
         <div className="field">
           <Label htmlFor="audit-volume" className="text-sm leading-normal">
-            Approximate unsold estimates / old opportunities *
+            Approximate unsold estimates or dormant leads *
           </Label>
           <select
             id="audit-volume"
@@ -234,7 +234,7 @@ export function AuditForm() {
             name="message"
             maxLength={AUDIT_FIELD_LIMITS.message}
             rows={3}
-            placeholder="A little context about your business or pipeline…"
+            placeholder="A little context about your business or follow-up process…"
             className={`${inputClass} min-h-28 resize-y`}
             aria-invalid={hasFieldError(state.errors, "message")}
             aria-describedby={
@@ -253,8 +253,8 @@ export function AuditForm() {
         </div>
         <p id="form-privacy" className="form-help">
           We&apos;ll use these details to assess and respond to your enquiry. Formspree processes
-          and stores submissions. Please don&apos;t include homeowner details or customer records.
-          See the{" "}
+          and stores submissions. Do not submit homeowner details, customer records, sensitive
+          personal information, or CRM exports. See the{" "}
           <Link className="underline" href="/privacy">
             Privacy Notice
           </Link>
@@ -263,7 +263,7 @@ export function AuditForm() {
         <Button
           type="submit"
           size="lg"
-          className="button-primary w-full justify-between"
+          className="button-primary h-auto min-h-13 w-full justify-between whitespace-normal"
           disabled={state.submitting}
           aria-busy={state.submitting}
         >
@@ -271,7 +271,7 @@ export function AuditForm() {
             "Sending…"
           ) : (
             <>
-              Request My Recovery Audit <ArrowUpRight aria-hidden="true" />
+              {site.primaryCta} <ArrowUpRight aria-hidden="true" />
             </>
           )}
         </Button>

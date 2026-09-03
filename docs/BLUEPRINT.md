@@ -6,21 +6,21 @@ Status: V0.1. One marketing page, ready for deliberate iteration in Cursor.
 
 A home-service owner arrives after hearing from Aman, understands what Zero Ember does, and starts a conversation about a recovery audit. Roofing is the initial sales context; the website remains legible to other home-service companies.
 
-Primary action: **Request a Recovery Audit**. Every primary page link goes to `#audit`. The audit form submits in-page through Formspree (`maeyqger`) and claims receipt only after the provider accepts the request. Direct email to `aman@zeroember.com` remains the fallback, including when JavaScript is unavailable.
+Primary action: **Request a Free Recovery Audit**. Every primary page link goes to `#audit`. The audit form submits in-page through Formspree (`maeyqger`) and claims receipt only after the provider accepts the request. Direct email to `aman@zeroember.com` remains the fallback, including when JavaScript is unavailable.
 
-Positioning: recover qualified opportunities already in a company's pipeline through approved follow-up, then return interested homeowners to its sales team. Avoid guaranteed revenue, made-up performance statistics, claims of existing customers, fake testimonials, and inflated AI language.
+Positioning: identify old estimates and dormant qualified leads worth revisiting, run client-approved follow-up, and return interested homeowners to the sales team. The free Recovery Audit is an initial assessment with a one-business-day response, not a promise that a complete report always arrives in that period. Avoid guaranteed revenue, made-up performance statistics, claims of existing customers, fake testimonials, and inflated AI language.
 
 ## Page blueprint
 
 One route: `/`. The header and footer use the plain-text wordmark **ZERO EMBER**. No invented logo.
 
-1. **Hero.** “Recover the opportunities you've already paid for.” Explain the audience and handoff in one paragraph. Primary audit link, secondary how-it-works link, and founding-pilot availability. A small, clearly illustrative pipeline sequence makes the service tangible without presenting a fake product dashboard.
-2. **Problem.** “Your next sale may already be in your pipeline.” Explain cold estimates and stopped conversations without accusing an owner or rep of failure.
-3. **How it works** (`#how-it-works`). Three ordered steps: Identify, Re-engage, Recover. Make the approval boundary and return to the sales team explicit.
-4. **What we recover** (`#opportunities`). Unsold estimates, dormant leads, and old opportunities. Clarify that the service does not replace the CRM or sales team.
-5. **Founding pilot** (`#pilot`). Start with an agreed set of historical opportunities and establish viability before launch. Invite pilot enquiries; do not assert that pilots or customer results already exist. No public price or artificial countdown.
-6. **Audit request** (`#audit`). Name, company, work email, optional website, approximate opportunity volume, and optional message. No phone requirement, customer-record upload, or CRM access. In-page Formspree submission, honest receipt copy after provider acceptance, and a direct-email fallback.
-7. **Footer.** Wordmark, positioning, email, current year, and back-to-top link. No fake social profiles, addresses, or certifications.
+1. **Hero.** “Recover the opportunities you've already paid for.” Explain old estimates, dormant qualified leads, approved follow-up, and the sales-team handoff. Primary audit CTA, a secondary link to the illustrative audit artifact, and a one-business-day response note. A small, clearly illustrative sequence makes the service tangible without presenting a fake product dashboard.
+2. **Problem.** “Your next sale may already be in your records.” Explain cold estimates and stopped conversations without accusing an owner or rep of failure.
+3. **How it works** (`#how-it-works`). “Start with a clear recovery assessment.” Three ordered steps: Review, Assess, Respond. State that CRM access and customer records are not required to request the free audit. Include one compact illustrative Recovery Audit artifact (`#audit-example`) labelled as example structure with no customer data.
+4. **Founding pilot** (`#pilot`). “If there's a fit, the pilot stays controlled.” A 30-day initial pilot, an agreed CSV of about 500–2,000 confirmed records, no CRM administrator password, a small supervised first batch, and a “Your team stays in control” operating-process block. No public price, recovered-result promise, or legal-compliance guarantee.
+5. **Founder** (`#founder`). Aman Motani, Bengaluru, serving clients in the United States. Use only the approved founder paragraph. No invented credentials, photograph, legal entity, office address, or LinkedIn URL.
+6. **Audit request** (`#audit`). Name, company, work email, optional website, approximate unsold-estimate or dormant-lead volume, and optional message. No phone requirement, customer-record upload, or CRM access. In-page Formspree submission, honest receipt copy after provider acceptance, and a direct-email fallback.
+7. **Footer.** Wordmark, positioning, email, current year, Privacy link, and back-to-top link. No fake social profiles, addresses, or certifications.
 
 ## Design system
 
@@ -55,6 +55,7 @@ Use the real Next.js App Router, TypeScript strict mode, Tailwind CSS 4, reposit
 - `src/components/sections/` owns page sections, each with one clear purpose.
 - `src/components/ui/` contains the actual shadcn/ui primitives, with minimal brand customization.
 - `src/components/pipeline-illustration.tsx` is the small Motion client boundary.
+- `src/components/audit-artifact.tsx` is the static illustrative Recovery Audit figure.
 - `src/components/audit-form.tsx` is the only form state boundary. It submits through `@formspree/react` to the public form ID in `src/lib/site.ts`.
 - `src/lib/site.ts` owns site identity, contact information, and the Formspree form ID. `src/lib/site-origin.ts` owns server-only origin and indexing for metadata, robots, and sitemap. `src/lib/audit.ts` owns whitespace validity, field limits, and Formspree error copy used by the form.
 - Shared design tokens live in `src/app/globals.css`; no duplicate theme or component-specific color palette.

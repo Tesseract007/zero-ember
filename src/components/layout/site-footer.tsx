@@ -10,7 +10,7 @@ export function SiteFooter() {
           <a href="#top" className="wordmark">
             ZERO EMBER
           </a>
-          <p>Opportunity recovery for home-service businesses.</p>
+          <p>Free Recovery Audit for home-service businesses.</p>
         </div>
         <a className="text-link" href={`mailto:${site.email}`}>
           {site.email}

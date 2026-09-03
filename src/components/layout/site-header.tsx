@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { site } from "@/lib/site";
 
 export function SiteHeader() {
   return (
@@ -11,15 +12,12 @@ export function SiteHeader() {
         <Link href="/#how-it-works" className="text-link">
           How it works
         </Link>
-        <Link href="/#opportunities" className="text-link">
-          What we recover
-        </Link>
         <Link href="/#pilot" className="text-link">
           The pilot
         </Link>
       </nav>
       <Link href="/#audit" className="text-link header-cta">
-        Request an audit <ArrowUpRight size={14} aria-hidden="true" />
+        {site.primaryCta} <ArrowUpRight size={14} aria-hidden="true" />
       </Link>
     </header>
   );

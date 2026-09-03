@@ -37,9 +37,10 @@ zero-ember/
 │   │   └── sitemap.ts           # public URL only when indexing enabled
 │   ├── components/
 │   │   ├── layout/              # header and footer
-│   │   ├── sections/            # hero, problem, process, opportunities, pilot, audit
+│   │   ├── sections/            # hero, problem, process, pilot, founder, audit
 │   │   ├── ui/                  # shadcn Button, Input, Label, Textarea
 │   │   ├── pipeline-illustration.tsx
+│   │   ├── audit-artifact.tsx
 │   │   └── audit-form.tsx
 │   └── lib/
 │       ├── site.ts              # identity, public email, Formspree form ID
@@ -47,7 +48,9 @@ zero-ember/
 │       ├── audit.ts             # whitespace validity, field limits, Formspree error copy
 │       └── utils.ts             # shadcn class-name helper
 ├── tests/audit.test.mjs         # config, shared helpers used by the form, source markup
+├── tests/content.test.mjs       # required factual copy and prohibited public claims
 ├── tests/fallback.test.mjs      # server-rendered HTML inspection when FORM_FALLBACK_URL is set
+├── tests/privacy.test.mjs       # privacy notice facts, links, and indexing helpers
 ├── tests/site-origin.test.mjs   # local, preview, and production origin/indexing
 ├── components.json             # shadcn registry configuration
 ├── .env.example

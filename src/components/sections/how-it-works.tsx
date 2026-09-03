@@ -1,20 +1,21 @@
 import { ArrowUpRight } from "lucide-react";
+import { AuditArtifact } from "@/components/audit-artifact";
 
 const steps = [
   {
-    title: "Identify",
-    body: "We review eligible unsold estimates and dormant opportunities already in your pipeline.",
-    note: "Start with what you already have.",
+    title: "Review",
+    body: "We review the company's sales process, lead sources, and existing follow-up approach using the information available at this stage.",
+    note: "No CRM access or customer records are required to request this.",
   },
   {
-    title: "Re-engage",
-    body: "Appropriate prospects are re-engaged through approved, context-aware follow-up.",
-    note: "Every conversation needs context.",
+    title: "Assess",
+    body: "We assess whether a focused recovery campaign appears worth testing and what type of historical records may be relevant.",
+    note: "No outreach starts at this stage.",
   },
   {
-    title: "Recover",
-    body: "Interested homeowners are returned to your sales team for a live sales conversation.",
-    note: "Your team takes it from here.",
+    title: "Respond",
+    body: "We respond within one business day to confirm our initial assessment and recommend the next step. If there is no clear fit, we say so.",
+    note: "That response is an initial assessment, not a complete audit report.",
   },
 ];
 
@@ -24,16 +25,15 @@ export function HowItWorks() {
       <div className="site-container">
         <div className="section-heading-row">
           <div className="section-intro">
-            <p className="eyebrow">02 / A focused process</p>
+            <p className="eyebrow">02 / Free Recovery Audit</p>
             <h2 id="process-title" className="section-title">
-              From overlooked
-              <br />
-              to back in conversation.
+              Start with a clear recovery assessment.
             </h2>
           </div>
           <p className="body-copy">
-            A second look at your pipeline.
-            <br />A clear path back to your team.
+            The free Recovery Audit is an initial review of how your business handles unsold
+            estimates and dormant qualified leads. You do not need to provide CRM access or customer
+            records to request it.
           </p>
         </div>
         <ol className="process-grid">
@@ -49,6 +49,7 @@ export function HowItWorks() {
             </li>
           ))}
         </ol>
+        <AuditArtifact />
       </div>
     </section>
   );

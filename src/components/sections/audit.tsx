@@ -7,16 +7,13 @@ export function Audit() {
     <section id="audit" className="section" aria-labelledby="audit-title">
       <div className="site-container section-grid audit-grid">
         <div className="section-intro">
-          <p className="eyebrow">05 / Take a second look</p>
+          <p className="eyebrow">05 / Free Recovery Audit</p>
           <h2 id="audit-title" className="section-title">
-            What&apos;s still in
-            <br />
-            your pipeline?
+            Request a clear first look.
           </h2>
           <p className="body-copy mt-7">
-            Tell us about your company and the opportunities you&apos;d like to revisit. We&apos;ll
-            first establish whether there&apos;s a fit, then agree which historical opportunities to
-            review before any outreach.
+            We&apos;ll review your company and respond within one business day. Requesting the free
+            audit does not require CRM credentials or customer records.
           </p>
           <div className="audit-aside">
             <p className="eyebrow">Prefer a direct conversation?</p>

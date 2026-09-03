@@ -1,5 +1,5 @@
 export const AUDIT_SUCCESS_MESSAGE =
-  "Request received. We’ll review your enquiry and get back to you.";
+  "Request received. We’ll review your company and respond within one business day.";
 
 export const AUDIT_FIELD_LIMITS = {
   name: 80,

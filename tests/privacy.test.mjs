@@ -15,7 +15,8 @@ test("privacy page is a static notice with the agreed facts and provider links",
   assert.match(source, /<h1 className="section-title">Privacy Notice<\/h1>/);
   assert.match(source, /Effective date: September 1, 2026/);
   assert.match(source, /name, company, work email, optional website, approximate/);
-  assert.match(source, /opportunity volume and optional message/);
+  assert.match(source, /unsold-estimate or dormant-lead volume and optional message/);
+  assert.match(source, /does not request CRM credentials or customer records/);
   assert.match(source, /homeowner details, customer records, sensitive personal information/);
   assert.match(source, /CRM exports/);
   assert.match(source, /evaluate fit, respond, discuss a possible\s+audit/);
@@ -56,7 +57,7 @@ test("form, header and footer connect the notice without changing form delivery"
   const footer = await readFile(footerSource, "utf8");
   const header = await readFile(headerSource, "utf8");
 
-  assert.match(form, /homeowner details or customer records/);
+  assert.match(form, /homeowner details, customer records, sensitive/);
   assert.match(form, /href="\/privacy"/);
   assert.match(form, />[\s\n]*Privacy Notice[\s\n]*</);
   assert.doesNotMatch(form, /formspree\.io/);
@@ -66,9 +67,9 @@ test("form, header and footer connect the notice without changing form delivery"
 
   assert.match(header, /href="\/"/);
   assert.match(header, /href="\/#how-it-works"/);
-  assert.match(header, /href="\/#opportunities"/);
   assert.match(header, /href="\/#pilot"/);
   assert.match(header, /href="\/#audit"/);
+  assert.doesNotMatch(header, /href="\/#opportunities"/);
 });
 
 test("sitemap uses the shared helper and robots still block crawling when indexing is off", async () => {

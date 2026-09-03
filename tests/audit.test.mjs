@@ -106,6 +106,7 @@ test("provider error mapping used by the form stays factual", () => {
     FIELD_ERROR_SUMMARY,
   );
   assert.match(AUDIT_SUCCESS_MESSAGE, /Request received/);
+  assert.match(AUDIT_SUCCESS_MESSAGE, /one business day/);
   assert.doesNotMatch(AUDIT_SUCCESS_MESSAGE, /inbox|delivered|verified/i);
 });
 
@@ -128,7 +129,7 @@ test("the form source keeps the six fields, honeypot, and mailto fallback markup
   assert.match(source, /name="_gotcha"/);
   assert.match(source, /aria-hidden="true"/);
   assert.match(source, /tabIndex=\{-1\}/);
-  assert.match(source, /Request My Recovery Audit/);
+  assert.match(source, /site\.primaryCta/);
   assert.match(source, /Sending…/);
   assert.match(source, /href=\{`mailto:\$\{site\.email\}`\}/);
   assert.match(source, /This form needs JavaScript to send a request in this page/);

@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PipelineIllustration } from "@/components/pipeline-illustration";
+import { site } from "@/lib/site";
 
 export function Hero() {
   return (
@@ -9,33 +10,32 @@ export function Hero() {
         <div>
           <p className="eyebrow">
             <span className="status-dot" />
-            Opportunity recovery for home services
+            Home-service recovery, kept with your sales team
           </p>
           <h1 id="hero-title" className="hero-title">
             Recover the opportunities you&apos;ve already paid for.
           </h1>
-          <p className="hero-description">
-            Zero Ember helps home-service companies identify and re-engage qualified opportunities
-            already sitting in their pipeline—then returns interested homeowners to their sales
-            team.
-          </p>
+          <p className="hero-description">{site.description}</p>
           <div className="hero-actions">
-            <Button asChild size="lg" className="button-primary">
+            <Button asChild size="lg" className="button-primary h-auto min-h-13 whitespace-normal">
               <a href="#audit">
-                Request a Recovery Audit <ArrowUpRight aria-hidden="true" />
+                {site.primaryCta} <ArrowUpRight aria-hidden="true" />
               </a>
             </Button>
-            <a href="#how-it-works" className="text-link">
-              See how it works <ArrowDown size={14} aria-hidden="true" />
+            <a href="#audit-example" className="text-link">
+              See what the audit reviews <ArrowDown size={14} aria-hidden="true" />
             </a>
           </div>
-          <p className="pilot-note">Founding pilots now open for select home-service companies.</p>
+          <p className="pilot-note">
+            We&apos;ll review your company and respond within one business day. Requesting the free
+            audit does not require CRM credentials or customer records.
+          </p>
         </div>
         <PipelineIllustration />
       </div>
       <div className="hero-footnote">
-        <span>More value from the pipeline you already have.</span>
-        <span>Your CRM. Your sales team. A second chance.</span>
+        <span>Free Recovery Audit. No CRM access required to start.</span>
+        <span>Your sales team stays in place.</span>
       </div>
     </section>
   );

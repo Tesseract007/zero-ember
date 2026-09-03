@@ -42,11 +42,12 @@ export default function PrivacyPage() {
               <p className="body-copy">
                 Zero Ember collects the information a visitor voluntarily submits in the
                 recovery-audit form: name, company, work email, optional website, approximate
-                opportunity volume and optional message.
+                unsold-estimate or dormant-lead volume and optional message.
               </p>
               <p className="body-copy">
-                Do not provide homeowner details, customer records, sensitive personal information
-                or CRM exports through the form.
+                The form does not request CRM credentials or customer records. Do not provide
+                homeowner details, customer records, sensitive personal information or CRM exports
+                through the form.
               </p>
             </section>
             <section aria-labelledby="privacy-use">

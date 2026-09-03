@@ -17,7 +17,7 @@ test(
     assert.match(html, /This form needs JavaScript to send a request in this page/);
     assert.match(html, /\.js-audit-form \{ display: none; \}/);
     assert.match(html, /Formspree processes/);
-    assert.match(html, /homeowner details or customer records/);
+    assert.match(html, /homeowner details, customer records/);
     assert.doesNotMatch(html, /Prepare audit email/);
     assert.doesNotMatch(html, /Nothing has been sent yet/);
     assert.doesNotMatch(html, /action="mailto:/);

@@ -6,7 +6,7 @@ const steps = [
   { title: "Estimate sent", description: "A homeowner has shown interest." },
   { title: "Conversation paused", description: "Timing changed. Follow-up stopped." },
   {
-    title: "Opportunity revisited",
+    title: "Follow-up revisited",
     description: "Approved follow-up can open a new conversation.",
   },
 ];
@@ -16,7 +16,7 @@ export function PipelineIllustration() {
     <MotionConfig reducedMotion="user">
       <LazyMotion features={domAnimation} strict>
         <figure className="pipeline">
-          <p className="eyebrow">The opportunity is already there</p>
+          <p className="eyebrow">The conversation may already exist</p>
           <h2 className="pipeline-heading">A conversation worth reopening.</h2>
           <ol className="pipeline-steps">
             {steps.map((step, index) => (
@@ -39,7 +39,7 @@ export function PipelineIllustration() {
             ))}
           </ol>
           <figcaption className="pipeline-caption">
-            <span>Existing pipeline. Renewed possibility.</span>
+            <span>Existing records. A second conversation.</span>
             <span>Illustrative workflow</span>
           </figcaption>
         </figure>

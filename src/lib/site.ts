@@ -3,7 +3,8 @@ export const site = {
   email: "aman@zeroember.com",
   title: "Zero Ember — Recover the opportunities you've already paid for.",
   description:
-    "Zero Ember helps home-service companies identify and re-engage qualified opportunities already in their pipeline, then returns interested homeowners to their sales team.",
+    "Zero Ember helps home-service businesses identify old estimates and dormant qualified leads worth revisiting, run client-approved follow-up, and return interested homeowners to the sales team.",
+  primaryCta: "Request a Free Recovery Audit",
   formspree: {
     formId: "maeyqger",
     origin: "https://formspree.io",

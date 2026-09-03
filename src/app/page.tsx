@@ -3,8 +3,8 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { Hero } from "@/components/sections/hero";
 import { Problem } from "@/components/sections/problem";
 import { HowItWorks } from "@/components/sections/how-it-works";
-import { Opportunities } from "@/components/sections/opportunities";
 import { FoundingPilot } from "@/components/sections/founding-pilot";
+import { Founder } from "@/components/sections/founder";
 import { Audit } from "@/components/sections/audit";
 
 export default function Home() {
@@ -18,8 +18,8 @@ export default function Home() {
         <Hero />
         <Problem />
         <HowItWorks />
-        <Opportunities />
         <FoundingPilot />
+        <Founder />
         <Audit />
       </main>
       <SiteFooter />

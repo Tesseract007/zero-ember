@@ -15,7 +15,7 @@ Open the address printed by the server. In the delivered workspace dependencies 
 
 ## The site
 
-- One page: hero → problem → how it works → what we recover → founding pilot → audit → footer.
+- One page: hero → problem → free Recovery Audit → founding pilot → founder → audit form → footer.
 - Warm charcoal, off-white Manrope, restrained ember accent, fine borders, generous space.
 - Static-first page with two small interactive areas: illustrative Motion sequence and the audit form.
 - Repository-owned shadcn controls, responsive layouts, visible focus, reduced-motion support, and local font delivery.
