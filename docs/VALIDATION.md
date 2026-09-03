@@ -323,7 +323,14 @@ Local production preview (`next start` on port 3001) checked at **320px, 390px, 
 - `/privacy` still describes the same six form fields and states that the form does not request CRM credentials or customer records.
 - Header, hero, and form share the primary CTA **Request a Free Recovery Audit**. Desktop nav remains How it works and The pilot.
 
-Hosted Preview details for this branch are recorded after the protected Vercel deployment.
+Hosted Preview (protected, not Production):
+
+- **Preview URL:** `https://zero-ember-bfug2otba-revenue-recovery.vercel.app`
+- **Deployment ID:** `dpl_BdKtPbtZXvx5acG15RUX5vTWikez`
+- **Inspect:** `https://vercel.com/revenue-recovery/zero-ember/BdKtPbtZXvx5acG15RUX5vTWikez`
+- **Source commit:** `71c357da54889725762493f7aa20a01046847c87` on `improve/trust-and-clarity`
+- **Target:** Preview, Ready. Unsigned-in requests `302` to Vercel Authentication with `X-Robots-Tag: noindex`.
+- **Production unchanged:** `dpl_4E2YQQLxS4S9HKZR3F3VFfXvN5n4` still serves `zeroember.com`. Git integration stayed disconnected. No live Formspree POST was sent.
 
 ## Still outstanding
 
