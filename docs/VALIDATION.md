@@ -355,6 +355,24 @@ Replacement hosted Preview (protected, not Production):
 - **Target:** Preview, Ready. Unsigned-in requests `302` to Vercel Authentication with `X-Robots-Tag: noindex`.
 - **Production unchanged:** `dpl_4E2YQQLxS4S9HKZR3F3VFfXvN5n4` still serves `zeroember.com`. Git integration stayed disconnected. No live Formspree POST was sent.
 
+## User-performed trust-and-clarity Preview approval (2026-09-03)
+
+This was **user-performed verification** of the replacement protected Preview `dpl_ATHb9q8sU1NFsGrBEtNwLwTGk1DP` (`https://zero-ember-kh0p3aw4m-revenue-recovery.vercel.app`), source `1f1ee083fc538979560cfd1bd006e5fad6f1ba4f` on `improve/trust-and-clarity` (branch tip `058be4cb375f78ee6f1ea94bec6ecee5fc30f6fb`). The reviewer opened it on desktop and mobile and confirmed the replacement looks correct and is approved. No live Formspree submission was made in that pass.
+
+## Trust-and-clarity Production release (2026-09-03)
+
+`improve/trust-and-clarity` was confirmed clean at `058be4cb375f78ee6f1ea94bec6ecee5fc30f6fb`. `main` was fast-forwarded to that commit and pushed. Production-only `NEXT_PUBLIC_SITE_URL=https://zeroember.com` and `NEXT_PUBLIC_ALLOW_INDEXING=true` were confirmed unchanged. Preview and Development variables were not changed. One staged Production deployment was created with `vercel deploy --prod --skip-domain`. After authorized checks passed, that exact deployment was promoted to the existing custom domains. Git integration stayed disconnected. DNS, nameservers, Titan/GoDaddy mail records, analytics, and Formspree configuration were not changed. No live Formspree POST was sent in this pass.
+
+- **Application / `main` commit at promote:** `058be4cb375f78ee6f1ea94bec6ecee5fc30f6fb` (application source `1f1ee083fc538979560cfd1bd006e5fad6f1ba4f`)
+- **New Production:** `dpl_9T4W8f36ZBAENCzWazRMAxZxmvwd` (`https://zero-ember-25fgdalvf-revenue-recovery.vercel.app`), target Production, Ready
+- **Public aliases:** `https://zeroember.com` and `https://www.zeroember.com` (308 to the apex)
+- **Rollback target:** `dpl_4E2YQQLxS4S9HKZR3F3VFfXvN5n4` remains Ready and was not deleted
+- **Indexing:** enabled (`index, follow`; `robots.txt` `User-Agent: *` / `Allow: /` with `Sitemap: https://zeroember.com/sitemap.xml`; sitemap contains exactly `https://zeroember.com` and `https://zeroember.com/privacy`)
+- **Canonical / social origins:** `https://zeroember.com` and `https://zeroember.com/privacy`; homepage social image `https://zeroember.com/og.png`
+- **Protection:** Vercel Authentication with Standard Protection preserved (`prod_deployment_urls_and_all_previews`). Custom domains remain publicly reachable. Preview and generated `*.vercel.app` deployment URLs still `302` to Vercel Authentication. Review-only `vercel curl` automation-bypass secrets were revoked afterward (`protectionBypass` empty)
+
+Authorized public checks (no live Formspree POST): `https://zeroember.com/` and `https://zeroember.com/privacy` return `200` with HSTS and without `X-Robots-Tag: noindex`; `https://www.zeroember.com/` returns `308` to `https://zeroember.com/`. Page metadata is `index, follow` and does not contain `noindex` or `nofollow`. Homepage copy includes the approved headline, pipeline problem heading, Recovery Audit CTA, founder (Aman Motani, Bengaluru), illustrative audit (`#audit-example`), six fields, `_gotcha`, and the noscript email fallback. The interactive form has no `mailto:` or Formspree `action`. CSS, Manrope (`woff2`), `/icon.svg`, and `/og.png` load. Hero primary-button overflow rules (`max-width: 100%`; full width at the mobile breakpoint) are present in Production CSS; `overflow-x` is not hidden. Public mobile overflow was not re-measured in a live viewport after promotion; that check was recorded locally on this source and confirmed in staged/public CSS.
+
 ## Still outstanding
 
 - A **formal screen-reader pass** (including live status announcement) has not been performed. The basic Narrator review above is not an accessibility certification.
