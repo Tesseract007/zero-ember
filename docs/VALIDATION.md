@@ -346,7 +346,14 @@ Local production preview (`next start` on port 3001), `overflow-x: visible`:
 
 The 1440px `clientWidth` of 1425 is the layout viewport after the vertical scrollbar; `scrollWidth` matched it. Header and hero CTAs stayed inside their containers. `#audit-example` still works. Empty submit showed native name validity and **zero** Formspree requests. Six fields and `_gotcha` unchanged. No Next error overlay.
 
-Replacement hosted Preview details follow the protected deploy of this correction.
+Replacement hosted Preview (protected, not Production):
+
+- **Preview URL:** `https://zero-ember-kh0p3aw4m-revenue-recovery.vercel.app`
+- **Deployment ID:** `dpl_ATHb9q8sU1NFsGrBEtNwLwTGk1DP`
+- **Inspect:** `https://vercel.com/revenue-recovery/zero-ember/ATHb9q8sU1NFsGrBEtNwLwTGk1DP`
+- **Source commit:** `1f1ee083fc538979560cfd1bd006e5fad6f1ba4f` on `improve/trust-and-clarity`
+- **Target:** Preview, Ready. Unsigned-in requests `302` to Vercel Authentication with `X-Robots-Tag: noindex`.
+- **Production unchanged:** `dpl_4E2YQQLxS4S9HKZR3F3VFfXvN5n4` still serves `zeroember.com`. Git integration stayed disconnected. No live Formspree POST was sent.
 
 ## Still outstanding
 
