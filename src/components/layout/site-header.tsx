@@ -1,24 +1,34 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { site } from "@/lib/site";
 
 export function SiteHeader() {
   return (
-    <header className="site-container site-header" id="top">
-      <Link href="/" className="wordmark" aria-label="Zero Ember home">
-        ZERO EMBER
-      </Link>
-      <nav aria-label="Main navigation" className="desktop-nav">
-        <Link href="/#how-it-works" className="text-link">
-          How it works
-        </Link>
-        <Link href="/#pilot" className="text-link">
-          The pilot
-        </Link>
-      </nav>
-      <Link href="/#audit" className="text-link header-cta">
-        {site.primaryCta} <ArrowUpRight size={14} aria-hidden="true" />
-      </Link>
-    </header>
+    <>
+      <a href="#main" className="skip-link">
+        Skip to content
+      </a>
+      <header className="site-header">
+        <div className="shell header-inner">
+          <Link href="/" className="brand" aria-label="Zero Ember home">
+            <span className="brand-spark" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
+            <span>
+              zero ember<span className="brand-period">.</span>
+            </span>
+          </Link>
+          <nav aria-label="Main navigation">
+            <Link href="/#how-it-works">How it works</Link>
+            <Link href="/#pilot">The $500 pilot</Link>
+            <Link href="/#questions">Questions</Link>
+          </nav>
+          <Link className="header-cta" href="/#audit">
+            Free Recovery Audit <ArrowUpRight aria-hidden="true" />
+          </Link>
+        </div>
+      </header>
+    </>
   );
 }

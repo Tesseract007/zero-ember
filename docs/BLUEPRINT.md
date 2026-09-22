@@ -1,93 +1,47 @@
-# Zero Ember — website foundation
+# Zero Ember website
 
-Status: V0.1. One marketing page, ready for deliberate iteration in Cursor.
+Current design and positioning as of September 22, 2026. This replaces the August foundation brief.
 
-## Purpose and audience
+## Audience and offer
 
-A home-service owner arrives after hearing from Aman, understands what Zero Ember does, and starts a conversation about a recovery audit. Roofing is the initial sales context; the website remains legible to other home-service companies.
+U.S. home improvement businesses with older unsold estimates and dormant qualified opportunities. Primary trades: remodeling, kitchens, bathrooms, windows, doors and exterior replacement.
 
-Primary action: **Request a Free Recovery Audit**. Every primary page link goes to `#audit`. The audit form submits in-page through Formspree (`maeyqger`) and claims receipt only after the provider accepts the request. Direct email to `aman@zeroember.com` remains the fallback, including when JavaScript is unavailable.
+Zero Ember provides managed recovery execution, not generic CRM software or a lead list. The funnel is cold outreach to a free Recovery Audit, a qualified discussion, then a $500 USD 30-day recovery pilot. The free audit is an initial assessment without customer records, credentials or payment. Response within one business day is not a complete-report deadline.
 
-Positioning: identify old estimates and dormant qualified leads worth revisiting, run client-approved follow-up, and return interested homeowners to the sales team. The free Recovery Audit is an initial assessment with a one-business-day response, not a promise that a complete report always arrives in that period. Avoid guaranteed revenue, made-up performance statistics, claims of existing customers, fake testimonials, and inflated AI language.
+The pilot covers an agreed export, record preparation, human review, client-approved email follow-up, reply handling, interested-homeowner handoffs and an outcome report. Typical export scope is 500 to 2,000 records. Scope and sending arrangements must be confirmed before payment and outreach. No calls or SMS are offered on this site.
 
-## Page blueprint
+## Content architecture
 
-One route: `/`. The header and footer use the plain-text wordmark **ZERO EMBER**. No invented logo.
+- Hero with a direct service explanation and an illustrative recovery process.
+- Target-trade strip and the reason to revisit unsold estimates.
+- Three operating stages, with concrete outputs and the client sales team's responsibility.
+- Illustrative workplan, explicitly not customer data or results.
+- Transparent $500 pilot and included work.
+- Data boundaries, recipient approval and human review.
+- Founder Aman Motani, Bengaluru, India, serving U.S. clients.
+- Native expandable FAQ addressing fit, CRM, permission, price, channels and guarantees.
+- Free audit form, direct email alternative and legal footer.
+- Separate /privacy notice.
 
-1. **Hero.** “Recover the opportunities you've already paid for.” Explain old estimates, dormant qualified leads, approved follow-up, and the sales-team handoff. Primary audit CTA, a secondary link to the illustrative audit artifact, and a one-business-day response note. A small, clearly illustrative sequence makes the service tangible without presenting a fake product dashboard.
-2. **Problem.** “Your next sale may already be in your pipeline.” Explain cold estimates and stopped conversations without accusing an owner or rep of failure.
-3. **How it works** (`#how-it-works`). “Start with a clear recovery assessment.” Three ordered steps: Review, Assess, Respond. State that CRM access and customer records are not required to request the free audit. Include one compact illustrative Recovery Audit artifact (`#audit-example`) labelled as example structure with no customer data.
-4. **Founding pilot** (`#pilot`). “If there's a fit, the pilot stays controlled.” A 30-day initial pilot, an agreed CSV of about 500–2,000 confirmed records, no CRM administrator password, a small supervised first batch, and a “Your team stays in control” operating-process block. The client retains final approval over contact eligibility and initial campaign decisions. No public price or promised outcome.
-5. **Founder** (`#founder`). Aman Motani, Bengaluru, serving clients in the United States. Use only the approved founder paragraph. No invented credentials, photograph, legal entity, office address, or LinkedIn URL.
-6. **Audit request** (`#audit`). “Request your free Recovery Audit.” Name, company, work email, optional website, approximate unsold-estimate or dormant-lead volume, and optional message. No phone requirement, customer-record upload, or CRM access. In-page Formspree submission, honest receipt copy after provider acceptance, and a direct-email fallback.
-7. **Footer.** Wordmark, positioning, email, current year, Privacy link, and back-to-top link. No fake social profiles, addresses, or certifications.
+All primary actions lead to #audit. The secondary action shows #audit-example. Preserve existing anchors where practical.
 
-## Design system
+## Visual system
 
-The quality comes from composition, typography, and spacing. Darkness without cyberpunk; warmth without fire imagery; motion without spectacle.
+Warm ivory #f7f5ef, forest #193c30, sage surfaces and ember accents. Locally hosted Manrope with system Georgia for short editorial emphasis. Custom CSS process illustration and a three-bar brand mark, not a fake product screenshot. Static server-rendered sections, native details/summary, small CSS entrance transitions and reduced-motion support. No scroll-hidden content, stock people or invented proof.
 
-- Canvas: `#0D0F0F`; elevated surface: `#151817`.
-- Primary type: warm white `#F3F0E9`; secondary type: `#A5AAA3`.
-- Accent: ember `#ED915B`; darker `#111310` type on solid accent buttons. Use for primary actions, small markers, and occasional emphasis, not whole sections.
-- Decorative divider: `#2B302D`; form-control border: `#626B64`; keyboard focus: accent with a visible offset.
-- Typography: locally served Manrope variable font. One family; 400 body, 500 labels, 600–650 headings, 700 wordmark. Fallback: system sans-serif.
-- Hero: fluid 46–88px, line-height about 1.04, tight tracking. Section titles: fluid 34–54px. Body: 16–18px, line-height 1.65–1.75. Small labels: 11–12px, tracked uppercase; never use them for long paragraphs.
-- Container: 1200px maximum, centered. Gutters: 20px small screens, 32px tablets, 48px desktops. Sections: 72px mobile and 112px desktop vertical padding.
-- Grid: 12-column concept implemented with simple CSS Grid; hero approximately 3:2, content sections split or stacked. Do not make every section a card grid.
-- Spacing scale: 4, 8, 12, 16, 24, 32, 48, 64, 80, 112px. Optical corrections are allowed where typography needs them.
-- Corners: 4px controls, 8px bounded panels. No large pill cards, glass effects, shadows, gradients, stock photos, decorative 3D, or floating orbs.
-- Controls: shadcn/ui primitives themed through shared CSS variables. Buttons and fields have at least 44px target height. Use native select for this simple form; avoid adding a custom popover dependency.
-- Motion: one Motion component for the illustrative sequence; short, finite, low-distance movement. Main copy is visible on first render. Honor `prefers-reduced-motion`; no scroll hijacking, continuous pulsing, entrance gates, or animated counters.
+## Non-negotiable facts and safeguards
 
-## Responsive and accessible behavior
+- No em dash characters in public source or metadata.
+- No testimonials, customer logos, statistics, case studies or promised results without evidence.
+- Operator identity: Aman Motani trading as Zero Ember. No invented incorporated entity.
+- Google Workspace now handles correspondence. The former Titan arrangement is historical.
+- The public form never requests customer records or CRM credentials.
+- Client approval, contact eligibility and suppression are distinct requirements.
+- The Data Engine is not part of this website. v1.1.12 stays frozen and was not modified.
+- No tracking, analytics, paid integrations or new third-party embeds were added.
 
-At narrow widths the hero and split sections stack, with narrative content first. Desktop navigation becomes a wordmark and persistent audit link; all sections remain in the normal reading order. Form rows collapse to one column. No horizontal scrolling is intended at 320px and above.
+## Form and hosting
 
-Use semantic landmarks, one H1, ordered process steps, visible field labels, required-state text, proper autocomplete, a skip link, visible focus rings, and native browser validation. The form has live status text for sending, success, and errors. Do not remove content when JavaScript or motion is unavailable.
+Six fields remain. Only name, company and email are required. Volume defaults to Not sure yet and is optional. Existing Formspree delivery, honeypot, validation, retry states and no-JavaScript email fallback remain.
 
-## Technical architecture
-
-Use the real Next.js App Router, TypeScript strict mode, Tailwind CSS 4, repository-owned shadcn/ui source, and Motion. The lockfile is the reproducible dependency reference. This is not a Vinext replacement or a Vite scaffold.
-
-- `src/app/page.tsx` composes section components; it stays a Server Component.
-- `src/app/layout.tsx` owns font loading, metadata, document language, and the shared stylesheet.
-- `src/components/layout/` owns header and footer.
-- `src/components/sections/` owns page sections, each with one clear purpose.
-- `src/components/ui/` contains the actual shadcn/ui primitives, with minimal brand customization.
-- `src/components/pipeline-illustration.tsx` is the small Motion client boundary.
-- `src/components/audit-artifact.tsx` is the static illustrative Recovery Audit figure.
-- `src/components/audit-form.tsx` is the only form state boundary. It submits through `@formspree/react` to the public form ID in `src/lib/site.ts`.
-- `src/lib/site.ts` owns site identity, contact information, and the Formspree form ID. `src/lib/site-origin.ts` owns server-only origin and indexing for metadata, robots, and sitemap. `src/lib/audit.ts` owns whitespace validity, field limits, and Formspree error copy used by the form.
-- Shared design tokens live in `src/app/globals.css`; no duplicate theme or component-specific color palette.
-- Next renders the marketing content ahead of time. No database, ORM, auth, payment system, CMS, admin, CRM sync, email API, or recovery engine.
-
-Metadata uses a build-time site origin. Local development defaults to localhost. Vercel Preview uses the generated HTTPS deployment origin and stays non-indexable. Set an explicit production origin and deliberately enable indexing only after the public release checklist is complete. No tracking script is installed in this foundation. Add analytics only when its purpose and privacy notice are agreed; never send field values in analytics events.
-
-## Commercial launch boundary
-
-The local foundation is not evidence that the recovery service has delivered results. Review the new explanatory copy with Aman before launch. Business email is Titan Email purchased through GoDaddy (`aman@zeroember.com`). Authoritative DNS is hosted where the nameservers point (currently GoDaddy `domaincontrol.com`), which is separate from the registrar and from the mailbox provider. Preserve existing mail-delivery DNS; do not replace the zone or nameservers.
-
-A hosted Formspree form now accepts audit enquiries. Keep credentials out of this app: the form ID is public configuration, and notification routing stays in the Formspree dashboard. Claim receipt only after Formspree accepts a submission. Do not describe provider acceptance as verified inbox delivery. Do not add a custom API route, database, SMTP service, or CRM integration for this form.
-
-## Initial implementation order
-
-1. Lock this blueprint and the limited scope.
-2. Scaffold Next.js with App Router, TypeScript, Tailwind, ESLint, `src/`, and `@/*` imports.
-3. Add only the required shadcn/ui primitives, Motion, and the local font.
-4. Apply shared design tokens; remove all starter content and branding.
-5. Build header, hero, and problem; show the first meaningful preview.
-6. Add process, recovery categories, pilot, form, and footer in that order.
-7. Add Formspree submission, privacy notice, reduced-motion handling, and responsive styles.
-8. Run type checks, lint, and a production build. Then perform a deliberate browser review before public launch.
-9. Import the repository into Vercel for a temporary preview when ready. Review the preview before touching the custom domain.
-
-Use `IMPLEMENTATION.md` for exact commands, file ownership, and the first continuation prompt.
-
-## Technical references
-
-- Next.js installation and App Router: https://nextjs.org/docs/app/getting-started/installation
-- shadcn/ui setup and CLI: https://ui.shadcn.com/docs/cli
-- Tailwind with Next.js: https://tailwindcss.com/docs/guides/nextjs
-- Motion configuration and reduced motion: https://motion.dev/docs/react-motion-config
-
-These inform implementation mechanics; positioning and design decisions above are specific to Zero Ember.
+Vercel project revenue-recovery/zero-ember uses Node 24.x and manual CLI deployments. Git integration stays disconnected. Production uses https://zeroember.com and indexing enabled. Preview always forces noindex. DNS and Google Workspace mail records must not be changed for website releases.

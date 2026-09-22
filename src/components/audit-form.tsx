@@ -198,22 +198,18 @@ export function AuditForm() {
         </div>
         <div className="field">
           <Label htmlFor="audit-volume" className="text-sm leading-normal">
-            Approximate unsold estimates or dormant leads *
+            Approximate backlog <span className="optional">(optional)</span>
           </Label>
           <select
             id="audit-volume"
             name="volume"
-            required
-            defaultValue=""
+            defaultValue="Not sure yet"
             className="audit-select"
             aria-invalid={hasFieldError(state.errors, "volume")}
             aria-describedby={
               hasFieldError(state.errors, "volume") ? "audit-volume-error" : undefined
             }
           >
-            <option value="" disabled>
-              Select a range
-            </option>
             {AUDIT_VOLUME_OPTIONS.map((option) => (
               <option key={option}>{option}</option>
             ))}

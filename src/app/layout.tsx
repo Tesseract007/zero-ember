@@ -22,9 +22,9 @@ export const metadata: Metadata = {
     images: [
       {
         url: "/og.png",
-        width: 1731,
-        height: 909,
-        alt: "Zero Ember — Recover the opportunities you've already paid for.",
+        width: 1200,
+        height: 630,
+        alt: "Zero Ember. Managed recovery for unsold home improvement estimates.",
       },
     ],
   },
@@ -36,11 +36,11 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport: Viewport = { themeColor: "#0d0f0f" };
+export const viewport: Viewport = { themeColor: "#f7f5ef" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <body>
         <script
           dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }}

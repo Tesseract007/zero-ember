@@ -1,10 +1,10 @@
 # Zero Ember
 
-A restrained, dark marketing website for opportunity recovery in home-service businesses. Built with real Next.js App Router, TypeScript, Tailwind CSS 4, shadcn/ui, and Motion.
+A founder-led marketing website for managed recovery of unsold home improvement estimates. Built with Next.js App Router, TypeScript, Tailwind CSS 4 and shadcn/ui.
 
 ## Start here
 
-Open this `zero-ember` folder in Cursor. Use Node 24 LTS.
+Open this `zero-ember` repository folder. Use Node 24 LTS.
 
 ```sh
 npm ci
@@ -15,9 +15,9 @@ Open the address printed by the server. In the delivered workspace dependencies 
 
 ## The site
 
-- One page: hero → problem → free Recovery Audit → founding pilot → founder → audit form → footer.
-- Warm charcoal, off-white Manrope, restrained ember accent, fine borders, generous space.
-- Static-first page with two small interactive areas: illustrative Motion sequence and the audit form.
+- Homepage plus /privacy. Managed recovery process, example workplan, $500 pilot, controls, founder, FAQ and free audit.
+- Warm ivory, forest green, sage surfaces, local Manrope and editorial serif accents.
+- Static server-rendered content, native FAQ controls, lightweight CSS illustration and the existing client form.
 - Repository-owned shadcn controls, responsive layouts, visible focus, reduced-motion support, and local font delivery.
 - Site-specific metadata, social card, and preview indexing disabled by default.
 - No database, accounts, CMS, tracking, CRM integration, custom API route, or recovery engine.

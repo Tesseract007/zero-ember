@@ -35,10 +35,10 @@ test("shared field limits and volume options match the rendered form", () => {
   assert.equal(AUDIT_FIELD_LIMITS.website, 200);
   assert.equal(AUDIT_FIELD_LIMITS.message, 800);
   assert.deepEqual(AUDIT_VOLUME_OPTIONS, [
-    "Fewer than 50",
-    "50–200",
-    "201–500",
-    "More than 500",
+    "Fewer than 500",
+    "500-1,000",
+    "1,001-2,000",
+    "More than 2,000",
     "Not sure yet",
   ]);
 });

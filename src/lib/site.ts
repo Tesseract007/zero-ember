@@ -1,9 +1,9 @@
 export const site = {
   name: "Zero Ember",
   email: "aman@zeroember.com",
-  title: "Zero Ember — Recover the opportunities you've already paid for.",
+  title: "Zero Ember | Managed Recovery for Unsold Estimates",
   description:
-    "Zero Ember helps home-service businesses identify old estimates and dormant qualified leads worth revisiting, run client-approved follow-up, and return interested homeowners to the sales team.",
+    "Managed email recovery for U.S. home improvement businesses. Revisit unsold estimates, manage approved follow-up and hand interested homeowners back to your team. Start with a free Recovery Audit.",
   primaryCta: "Request a Free Recovery Audit",
   formspree: {
     formId: "maeyqger",
