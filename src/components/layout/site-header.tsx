@@ -21,7 +21,7 @@ export function SiteHeader() {
           </Link>
           <nav aria-label="Main navigation">
             <Link href="/#how-it-works">How it works</Link>
-            <Link href="/#pilot">The $500 pilot</Link>
+            <Link href="/#pilot">The recovery pilot</Link>
             <Link href="/#questions">Questions</Link>
           </nav>
           <Link className="header-cta" href="/#audit">

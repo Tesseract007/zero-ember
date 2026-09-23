@@ -59,8 +59,8 @@ const questions = [
     a: "The current pilot is focused on client-approved email recovery. It does not include automated calls, SMS or a new CRM installation. We agree the sending setup, follow-up sequence and reply handling before starting, rather than adding channels without your approval.",
   },
   {
-    q: "What does the $500 pilot cover?",
-    a: "One agreed 30-day recovery pilot: backlog preparation, a reviewable shortlist, approved email follow-up, reply handling, interested-homeowner handoffs and an end-of-pilot report. We confirm the scope before payment. Any continuation or additional work is agreed separately.",
+    q: "What happens after the free audit?",
+    a: "The Recovery Audit is free. If the audit shows a fit, Zero Ember will propose a fixed-scope paid 30-day pilot before requesting any customer export. We agree the price, scope and responsibilities before you commit. The pilot includes backlog preparation, approved email follow-up, reply handling, homeowner handoffs and an end-of-pilot report. Any continuation is agreed separately.",
   },
   {
     q: "Do you guarantee appointments or revenue?",
@@ -86,9 +86,9 @@ export default function Home() {
               <em>Let&apos;s follow up.</em>
             </h1>
             <p className="hero-description">
-              Your next sales conversation could start with an estimate you already sent. We turn
-              older unsold estimates into a focused, client-approved email recovery effort, then
-              hand interested homeowners back to your team.
+              We manage the follow-up on older unsold estimates and dormant qualified opportunities.
+              From client-approved email outreach to reply handling, we do the recovery work and
+              hand interested homeowners back to your sales team.
             </p>
             <div className="hero-actions">
               <a className="button-primary" href="#audit">
@@ -100,7 +100,7 @@ export default function Home() {
               </a>
             </div>
             <p className="hero-assurance">
-              Free first assessment. No CRM login. No customer records.
+              Start with a free fit assessment. No CRM login. No customer records.
             </p>
           </div>
           <RecoveryIllustration />
@@ -215,7 +215,7 @@ export default function Home() {
               Explore the 30-day pilot <ArrowUpRight aria-hidden="true" />
             </a>
             <p className="sample-disclaimer">
-              Illustrative workplan only. No customer data or claimed results.
+              Illustrative operating example. Not customer results.
             </p>
           </div>
           <div className="workplan">
@@ -274,11 +274,12 @@ export default function Home() {
             </div>
             <div className="price-card">
               <div className="price-header">
-                <span>30-DAY RECOVERY PILOT</span>
-                <span className="price">
-                  <strong>$500</strong> USD
-                </span>
-                <p>A defined service engagement, not a software subscription.</p>
+                <span>PAID 30-DAY RECOVERY PILOT</span>
+                <h3 className="pilot-offer-title">
+                  A clear scope.
+                  <br />A controlled start.
+                </h3>
+                <p>Scope and price proposed after your free audit, before any customer export.</p>
               </div>
               <ul className="check-list">
                 {[
@@ -296,10 +297,10 @@ export default function Home() {
                 ))}
               </ul>
               <a className="button-primary" href="#audit">
-                Start with the free audit <ArrowUpRight aria-hidden="true" />
+                {site.primaryCta} <ArrowUpRight aria-hidden="true" />
               </a>
               <p className="price-note">
-                No payment to request an audit. Scope agreed before the paid pilot.
+                The audit is free. You decide whether to proceed with a paid pilot.
               </p>
             </div>
           </div>
@@ -333,8 +334,8 @@ export default function Home() {
               <SlidersHorizontal aria-hidden="true" />
               <h3>Your approval before sending.</h3>
               <p>
-                You approve recipient criteria, messages and handoff rules. Opt-outs and suppression
-                lists stay outside the campaign.
+                You approve the records, exclusions, email channel, messaging and handoff rules.
+                Opt-outs and suppression lists stay outside the campaign.
               </p>
             </article>
             <article>
@@ -420,10 +421,12 @@ export default function Home() {
                   <span>01</span>We review your business and the backlog you describe.
                 </li>
                 <li>
-                  <span>02</span>We assess whether a focused recovery effort makes sense.
+                  <span>02</span>We assess whether there is enough potential to justify a paid
+                  pilot.
                 </li>
                 <li>
-                  <span>03</span>You get an initial view and a recommended next step.
+                  <span>03</span>You get an initial assessment and, if there is a fit, a scoped
+                  pilot proposal.
                 </li>
               </ol>
               <p className="audit-boundary">No payment. No CRM credentials. No customer records.</p>

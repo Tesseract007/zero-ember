@@ -6,7 +6,7 @@ Current design and positioning as of September 22, 2026. This replaces the Augus
 
 U.S. home improvement businesses with older unsold estimates and dormant qualified opportunities. Primary trades: remodeling, kitchens, bathrooms, windows, doors and exterior replacement.
 
-Zero Ember provides managed recovery execution, not generic CRM software or a lead list. The funnel is cold outreach to a free Recovery Audit, a qualified discussion, then a $500 USD 30-day recovery pilot. The free audit is an initial assessment without customer records, credentials or payment. Response within one business day is not a complete-report deadline.
+Zero Ember provides managed recovery execution, not generic CRM software or a lead list. The funnel is cold outreach to a free Recovery Audit, a qualified discussion, then a fixed-scope paid 30-day recovery pilot. Pricing is agreed privately after qualification and before any customer export. The free audit is an initial assessment without customer records, credentials or payment. Response within one business day is not a complete-report deadline.
 
 The pilot covers an agreed export, record preparation, human review, client-approved email follow-up, reply handling, interested-homeowner handoffs and an outcome report. Typical export scope is 500 to 2,000 records. Scope and sending arrangements must be confirmed before payment and outreach. No calls or SMS are offered on this site.
 
@@ -16,7 +16,7 @@ The pilot covers an agreed export, record preparation, human review, client-appr
 - Target-trade strip and the reason to revisit unsold estimates.
 - Three operating stages, with concrete outputs and the client sales team's responsibility.
 - Illustrative workplan, explicitly not customer data or results.
-- Transparent $500 pilot and included work.
+- Paid 30-day pilot, included work and clear scope before commitment.
 - Data boundaries, recipient approval and human review.
 - Founder Aman Motani, Bengaluru, India, serving U.S. clients.
 - Native expandable FAQ addressing fit, CRM, permission, price, channels and guarantees.

@@ -15,7 +15,7 @@ Open the address printed by the server. In the delivered workspace dependencies 
 
 ## The site
 
-- Homepage plus /privacy. Managed recovery process, example workplan, $500 pilot, controls, founder, FAQ and free audit.
+- Homepage plus /privacy. Managed recovery process, example workplan, paid 30-day pilot with pricing agreed privately after qualification, controls, founder, FAQ and free audit.
 - Warm ivory, forest green, sage surfaces, local Manrope and editorial serif accents.
 - Static server-rendered content, native FAQ controls, lightweight CSS illustration and the existing client form.
 - Repository-owned shadcn controls, responsive layouts, visible focus, reduced-motion support, and local font delivery.

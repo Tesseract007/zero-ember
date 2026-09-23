@@ -782,18 +782,11 @@ em {
   font-weight: 750;
   letter-spacing: 0.12em;
 }
-.price {
-  display: flex;
-  align-items: baseline;
-  gap: 13px;
-  margin-top: 10px;
-  color: #67735e;
-  font-size: 12px;
-}
-.price strong {
-  font-size: 74px;
+.pilot-offer-title {
+  margin-top: 16px;
+  font-size: clamp(28px, 3vw, 38px);
   font-weight: 550;
-  letter-spacing: -0.065em;
+  letter-spacing: -0.045em;
   line-height: 1.2;
   color: #203b32;
 }
@@ -1598,9 +1591,6 @@ em {
   }
   .price-card {
     padding: 26px 22px;
-  }
-  .price strong {
-    font-size: 69px;
   }
   .check-list {
     font-size: 12px;

@@ -30,12 +30,13 @@ test("public source avoids fabricated proof and em dash characters", async () =>
 
 test("offer preserves the free assessment and bounded paid service", async () => {
   const page = (await readFile("src/app/page.tsx", "utf8")).replace(/\s+/g, " ");
-  assert.match(page, /\$500/);
+  assert.doesNotMatch(await sources("src"), /\$\s*\d|\b500\s*USD\b/);
+  assert.match(page, /fixed-scope paid 30-day pilot before requesting any customer export/);
   assert.match(page, /30-day/);
   assert.match(page, /one business day/);
   assert.match(page, /No customer records/);
   assert.match(page, /No promise that an old lead will turn into a sale/);
-  assert.match(page, /Illustrative workplan only/);
+  assert.match(page, /Illustrative operating example\. Not customer results\./);
   assert.match(page, /not a service for buying lists/);
   assert.match(page, /approve the audience, email copy and handoff rules/);
 });
