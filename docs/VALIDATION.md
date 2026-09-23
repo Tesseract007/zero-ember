@@ -381,3 +381,7 @@ Authorized public checks (no live Formspree POST): `https://zeroember.com/` and 
 ## Release decisions
 
 Business copy, pilot availability, and any further domain or mail changes require a separate launch pass. No promise of recovered revenue or existing customer result should be added without evidence.
+
+# September 2026 managed recovery redesign
+
+The current release supersedes the earlier design checks. See [the redesign record](REDESIGN-2026-09-22.md) for the application commit, deployment, final public browser checks, form-test limits, mobile Lighthouse results and rollback target. Final verification completed September 23, 2026.
