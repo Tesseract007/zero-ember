@@ -10,6 +10,7 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { AuditForm } from "@/components/audit-form";
 import { RecoveryIllustration } from "@/components/recovery-illustration";
+import { BrandStory } from "@/components/brand-story";
 import { site } from "@/lib/site";
 
 const steps = [
@@ -348,6 +349,8 @@ export default function Home() {
             </article>
           </div>
         </section>
+
+        <BrandStory />
 
         <section id="founder" className="founder-section">
           <div className="shell founder-inner">
