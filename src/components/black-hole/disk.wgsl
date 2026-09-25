@@ -200,7 +200,8 @@ export fn shadeDisk(
   let dOmega = omega - omegaRef;
   let rigid = fract(time * omegaRef / TWO_PI) * TWO_PI;
   let swirl = max(0.0, 0.85 + look.spare1);
-  let flowBase = azimuth - rigid + swirl * log(radius / ISCO);
+  let eddy = 0.055 * sin(azimuth * 3.0 - time * 0.055 + radius * 1.4);
+  let flowBase = azimuth - rigid + swirl * log(radius / ISCO) + eddy;
 
   let cycle = time / SHEAR_PERIOD;
   let u0 = fract(cycle);
@@ -282,13 +283,13 @@ export fn shadeDisk(
   let emissivity = (mix(0.05, 1.0, pow(fieldN, 1.35)) + 2.2 * pow(fieldN, 5.0)) * envelope;
 
   let path = pow(grazing, 0.62);
-  let thickness = mix(0.30, 0.85, radiusNorm);
+  let thickness = mix(0.34, 0.92, radiusNorm) * mix(0.82, 1.15, cloud);
   let opticalDepth = smoke * thickness * path * look.density * 0.95;
   let coverage = 1.0 - exp(-opticalDepth);
 
   let heat = pow(1.0 - radiusNorm, 1.25);
-  var thermal = mix(vec3f(0.52, 0.14, 0.03), vec3f(1.0, 0.38, 0.11), smoothstep(0.03, 0.5, heat));
-  thermal = mix(thermal, vec3f(1.0, 0.9, 0.76), pow(heat, 2.2));
+  var thermal = mix(vec3f(0.42, 0.065, 0.012), vec3f(1.0, 0.23, 0.045), smoothstep(0.03, 0.5, heat));
+  thermal = mix(thermal, vec3f(1.0, 0.9, 0.76), pow(heat, 9.0) * smoothstep(0.78, 1.0, fieldN));
 
   let tangent = normalize(vec3f(-plane.y, 0.0, plane.x));
   let orbitalSpeed = min(0.64, 0.94 / sqrt(max(radius - HORIZON, 0.25)));
@@ -299,7 +300,7 @@ export fn shadeDisk(
   let facing = mix(0.82, 1.0, step(0.0, g.side));
 
   let flux = pow(clamp(ISCO / radius, 0.0, 1.0), 1.7);
-  let core = 1.0 + 2.6 * pow(1.0 - radiusNorm, 5.0);
+  let core = 1.0 + 1.6 * pow(1.0 - radiusNorm, 5.0);
 
   let arcLift = max(0.0, 1.0 + look.spare0);
   let faceOn = smoothstep(0.16, 0.75, abs(viewDirection.y));

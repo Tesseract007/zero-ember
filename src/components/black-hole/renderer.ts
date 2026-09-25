@@ -35,7 +35,12 @@ export function createRenderer({ canvas, region, onReady, onFailure }: Options) 
   let resizePending = true;
   let time = 2.5;
   let lastTime = 0;
+  const finePointer = window.matchMedia(
+    "(hover: hover) and (pointer: fine) and (min-width: 768px)",
+  );
   let pointer = 0;
+  let pointerY = 0;
+  let pitch = 0;
   let yaw = 0;
   let unsubscribe: (() => void) | undefined;
 
@@ -43,9 +48,9 @@ export function createRenderer({ canvas, region, onReady, onFailure }: Options) 
     const rect = canvas.getBoundingClientRect();
     const scale = Math.min(
       window.devicePixelRatio || 1,
-      1.25,
-      1050 / Math.max(rect.width, 1),
-      750 / Math.max(rect.height, 1),
+      finePointer.matches ? 1.25 : 1,
+      (finePointer.matches ? 1050 : 640) / Math.max(rect.width, 1),
+      (finePointer.matches ? 750 : 520) / Math.max(rect.height, 1),
     );
     return [
       Math.max(1, Math.round(rect.width * scale)),
@@ -54,11 +59,13 @@ export function createRenderer({ canvas, region, onReady, onFailure }: Options) 
   };
   const resetPointer = () => {
     pointer = 0;
+    pointerY = 0;
   };
   const move = (event: PointerEvent) => {
-    if (event.pointerType !== "mouse") return;
+    if (event.pointerType !== "mouse" || !finePointer.matches) return;
     const rect = region.getBoundingClientRect();
     pointer = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width) * 2 - 1));
+    pointerY = Math.max(-1, Math.min(1, 1 - ((event.clientY - rect.top) / rect.height) * 2));
   };
   const dispose = () => {
     if (disposed) return;
@@ -69,6 +76,7 @@ export function createRenderer({ canvas, region, onReady, onFailure }: Options) 
     region.removeEventListener("pointerleave", resetPointer);
     window.removeEventListener("blur", resetPointer);
     document.removeEventListener("visibilitychange", reconcile);
+    finePointer.removeEventListener("change", onPointerModeChange);
     unsubscribe?.();
     try {
       gpu?.dispose();
@@ -98,15 +106,16 @@ export function createRenderer({ canvas, region, onReady, onFailure }: Options) 
       setBakeUniforms(effects, targets, settings);
       resizePending = false;
     }
-    time += dt;
+    time += dt * 1.2;
     yaw += (pointer * settings.mouseYaw - yaw) * (1 - Math.exp(-dt / 0.45));
-    setShadeUniforms(effects, targets, settings, time, yaw);
+    pitch += (pointerY * settings.mouseYaw * 0.45 - pitch) * (1 - Math.exp(-dt / 0.45));
+    setShadeUniforms(effects, targets, settings, time, yaw, pitch);
     api.frame(gpu, (frame) => renderChain(frame, effects!, targets!, surface!, bake));
   };
   const tick = (now: number) => {
     frameId = 0;
     if (disposed || !active || document.hidden) return;
-    if (!lastTime || now - lastTime >= 1000 / 30 - 1) {
+    if (!lastTime || now - lastTime >= 1000 / (finePointer.matches ? 30 : 24) - 1) {
       const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.1) : 0;
       lastTime = now;
       try {
@@ -118,6 +127,11 @@ export function createRenderer({ canvas, region, onReady, onFailure }: Options) 
     }
     frameId = requestAnimationFrame(tick);
   };
+  function onPointerModeChange() {
+    resetPointer();
+    resizePending = true;
+  }
+  finePointer.addEventListener("change", onPointerModeChange);
   function reconcile() {
     cancelAnimationFrame(frameId);
     frameId = 0;

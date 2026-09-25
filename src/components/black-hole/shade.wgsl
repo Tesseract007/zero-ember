@@ -10,6 +10,8 @@ struct Shade {
   diskOuter: f32,
   sceneYaw: f32,
   centerFade: f32,
+  scenePitch: f32,
+  cameraFov: f32,
 }
 
 const DISK_GAIN: f32 = 1.35;
@@ -57,6 +59,16 @@ fn rotateY(v: vec3f, angle: f32) -> vec3f {
   let c = cos(angle);
   let s = sin(angle);
   return vec3f(c * v.x + s * v.z, v.y, -s * v.x + c * v.z);
+}
+
+// Reproject cached rays for a small camera look rotation, not a flat canvas transform.
+fn cameraUv(uv: vec2f) -> vec2f {
+  let aspect = shade.resolution.x / shade.resolution.y;
+  let screen = (uv * 2.0 - vec2f(1.0)) * vec2f(aspect, 1.0);
+  var ray = rotateY(vec3f(screen, shade.cameraFov), shade.sceneYaw * 0.45);
+  let angle = shade.scenePitch * 0.45;
+  ray = vec3f(ray.x, cos(angle) * ray.y - sin(angle) * ray.z, sin(angle) * ray.y + cos(angle) * ray.z);
+  return (ray.xy * shade.cameraFov / max(ray.z, 0.1) / vec2f(aspect, 1.0) + vec2f(1.0)) * 0.5;
 }
 
 fn wrapAngle(angle: f32) -> f32 {
@@ -120,6 +132,7 @@ fn shadeFront(g: GBufferSample, footprint: f32, angularFootprint: f32) -> DiskSa
   let meanAlpha = sumAlpha / taps;
   sample.alpha = meanAlpha;
   sample.color = select(vec3f(0.0), (sumEmission / taps) / max(meanAlpha, 1e-6), meanAlpha > 1e-6);
+  sample.color *= mix(1.0, 0.5, smoothstep(0.2, 0.8, g.span));
   return sample;
 }
 
@@ -136,7 +149,7 @@ fn compositeDisk(under: vec3f, sample: DiskSample) -> vec3f {
 
 @fragment fn fs_main(@location(0) uv: vec2f) -> @location(0) vec4f {
   let dimensions = vec2f(textureDimensions(gHit1, 0));
-  let texel = vec2i(clamp(uv * dimensions, vec2f(0.0), dimensions - vec2f(1.0)));
+  let texel = vec2i(clamp(cameraUv(uv) * dimensions, vec2f(0.0), dimensions - vec2f(1.0)));
 
   let aa = textureLoad(gAa, texel, 0).xy;
   let aaGeom = textureLoad(gAaGeom, texel, 0);
@@ -174,10 +187,12 @@ fn compositeDisk(under: vec3f, sample: DiskSample) -> vec3f {
   var frontSample = emptyDiskSample();
   if (layers.back.isHit) {
     backSample = shadeDisk(layers.back, disk, shade.time, backFootprint, noiseVolume, noiseSampler);
+    backSample.color *= 0.72;
   }
   if (layers.front.isHit) {
     frontSample = shadeFront(layers.front, frontFootprint, frontAxes.x);
     frontSample.alpha *= layers.front.coverage;
+    if (layers.front.synthesized) { frontSample.color *= 0.6; }
   }
 
   var color = background;
@@ -191,7 +206,9 @@ fn compositeDisk(under: vec3f, sample: DiskSample) -> vec3f {
   );
   let heroFade = centerMask;
 
-  color *= heroFade;
+  let projected = cameraUv(uv);
+  let edge = min(projected, vec2f(1.0) - projected);
+  color *= heroFade * smoothstep(0.0, 0.025, min(edge.x, edge.y));
 
   return vec4f(color, 1.0);
 }

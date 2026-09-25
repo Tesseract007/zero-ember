@@ -11,8 +11,8 @@ struct Composite {
 @group(0) @binding(4) var bloomFar: texture_2d<f32>;
 @group(0) @binding(5) var linearSampler: sampler;
 
-const EXPOSURE: f32 = 1.15;
-const SATURATION: f32 = 0.85;
+const EXPOSURE: f32 = 0.95;
+const SATURATION: f32 = 1.0;
 
 fn aces(x: vec3f) -> vec3f {
   let a = 2.51;

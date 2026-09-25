@@ -4,7 +4,7 @@ export const HORIZON: f32 = 1.0;
 
 export const ISCO: f32 = 3.0;
 
-export const MAX_STEPS: i32 = 768;
+export const MAX_STEPS: i32 = 960;
 
 export struct TraceResult {
   hit1Plane: vec2f,
@@ -99,7 +99,7 @@ export fn traceRay(cameraPosition: vec3f, initialVelocity: vec3f, diskOuter: f32
       break;
     }
 
-    let stepSize = clamp((radius - HORIZON) * 0.035, 0.0045, 0.075 * max(1.0, radius / 6.0));
+    let stepSize = clamp((radius - HORIZON) * 0.028, 0.0045, 0.075 * max(1.0, radius / 6.0));
 
     let previousPosition = position;
     let previousVelocity = velocity;

@@ -250,6 +250,7 @@ export function setShadeUniforms(
   settings: HeroSettings,
   time: number,
   sceneYaw: number,
+  scenePitch = 0,
 ): void {
   effects.shade.set({
     shade: {
@@ -257,6 +258,8 @@ export function setShadeUniforms(
       time,
       diskOuter: settings.diskRadius,
       sceneYaw,
+      scenePitch,
+      cameraFov: settings.fov,
       centerFade: settings.centerFade,
     },
     disk: settings.disk,

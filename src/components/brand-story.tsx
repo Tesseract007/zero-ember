@@ -14,7 +14,6 @@ export function BrandStory() {
     const element = canvas.current;
     if (!region || !element || !("IntersectionObserver" in window)) return;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const pointer = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 768px)");
     let renderer: ReturnType<typeof createRenderer> | undefined;
     let disposed = false;
     let approaching = false;
@@ -22,7 +21,7 @@ export function BrandStory() {
     let loading = false;
     let failed = false;
     let generation = 0;
-    const eligible = () => !motion.matches && pointer.matches && "gpu" in navigator;
+    const eligible = () => !motion.matches && "gpu" in navigator;
     const reconcile = () => {
       if (disposed) return;
       if (!eligible()) {
@@ -80,7 +79,6 @@ export function BrandStory() {
     near.observe(region);
     onscreen.observe(region);
     motion.addEventListener("change", reconcile);
-    pointer.addEventListener("change", reconcile);
     document.addEventListener("visibilitychange", reconcile);
     return () => {
       disposed = true;
@@ -88,7 +86,6 @@ export function BrandStory() {
       near.disconnect();
       onscreen.disconnect();
       motion.removeEventListener("change", reconcile);
-      pointer.removeEventListener("change", reconcile);
       document.removeEventListener("visibilitychange", reconcile);
       renderer?.dispose();
     };
