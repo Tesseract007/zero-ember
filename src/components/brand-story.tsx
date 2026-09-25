@@ -1,64 +1,134 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
+import type { createRenderer } from "./black-hole/renderer";
 
 export function BrandStory() {
-  const content = useRef<HTMLDivElement>(null);
+  const section = useRef<HTMLElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const element = content.current;
+    const region = section.current;
+    const element = canvas.current;
+    if (!region || !element || !("IntersectionObserver" in window)) return;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (!element || motion.matches || !("IntersectionObserver" in window)) return;
-
-    let animation: Animation | undefined;
-    const stopMotion = () => {
-      if (motion.matches) animation?.cancel();
+    const pointer = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 768px)");
+    let renderer: ReturnType<typeof createRenderer> | undefined;
+    let disposed = false;
+    let approaching = false;
+    let visible = false;
+    let loading = false;
+    let failed = false;
+    let generation = 0;
+    const eligible = () => !motion.matches && pointer.matches && "gpu" in navigator;
+    const reconcile = () => {
+      if (disposed) return;
+      if (!eligible()) {
+        generation++;
+        renderer?.dispose();
+        renderer = undefined;
+        loading = false;
+        setReady(false);
+        return;
+      }
+      renderer?.setActive(visible);
+      if (!approaching || document.hidden || renderer || loading || failed) return;
+      loading = true;
+      const request = ++generation;
+      void import("./black-hole/renderer")
+        .then(({ createRenderer }) => {
+          if (disposed || request !== generation || !eligible()) return;
+          renderer = createRenderer({
+            canvas: element,
+            region,
+            onReady: () => {
+              if (!disposed && request === generation) setReady(true);
+            },
+            onFailure: () => {
+              if (!disposed && request === generation) {
+                failed = true;
+                setReady(false);
+              }
+            },
+          });
+          renderer.setActive(visible);
+          return renderer.ready;
+        })
+        .catch(() => {
+          if (!disposed && request === generation) {
+            failed = true;
+            setReady(false);
+          }
+        })
+        .finally(() => {
+          if (request === generation) loading = false;
+        });
     };
-    const observer = new IntersectionObserver(
+    const near = new IntersectionObserver(
       ([entry]) => {
-        if (!entry.isIntersecting) return;
-        if (!motion.matches && typeof element.animate === "function") {
-          animation = element.animate(
-            [
-              { opacity: 0.25, transform: "translateY(12px)" },
-              { opacity: 1, transform: "translateY(0)" },
-            ],
-            { duration: 700, easing: "cubic-bezier(0.2, 0.65, 0.3, 1)", iterations: 1 },
-          );
-        }
-        observer.disconnect();
+        approaching = entry.isIntersecting;
+        reconcile();
       },
-      { threshold: 0.15 },
+      { rootMargin: "300px 0px" },
     );
-    observer.observe(element);
-    motion.addEventListener("change", stopMotion);
+    const onscreen = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      reconcile();
+    });
+    near.observe(region);
+    onscreen.observe(region);
+    motion.addEventListener("change", reconcile);
+    pointer.addEventListener("change", reconcile);
+    document.addEventListener("visibilitychange", reconcile);
     return () => {
-      observer.disconnect();
-      animation?.cancel();
-      motion.removeEventListener("change", stopMotion);
+      disposed = true;
+      generation++;
+      near.disconnect();
+      onscreen.disconnect();
+      motion.removeEventListener("change", reconcile);
+      pointer.removeEventListener("change", reconcile);
+      document.removeEventListener("visibilitychange", reconcile);
+      renderer?.dispose();
     };
   }, []);
 
   return (
-    <section className="brand-story shell" aria-labelledby="brand-story-title">
-      <div className="brand-story-inner" ref={content}>
-        <h2 id="brand-story-title" className="eyebrow">
-          Why Zero Ember
-        </h2>
-        <p className="brand-story-meaning">
-          <span>
-            <strong>Zero</strong> means nothing left.
-          </span>
-          <span>
-            <strong>Ember</strong> means something is still alive.
-          </span>
-        </p>
-        <p className="brand-story-line">
-          When everything appears finished, <em>something remains.</em>
-        </p>
-        <p className="brand-story-close">
-          That is the opportunity Zero Ember is built to find and work.
-        </p>
+    <section ref={section} className="brand-story" aria-labelledby="brand-story-title">
+      <div className="brand-story-layout shell">
+        <div className="brand-story-inner">
+          <h2 id="brand-story-title" className="eyebrow">
+            Why Zero Ember
+          </h2>
+          <p className="brand-story-meaning">
+            <span>
+              <strong>Zero</strong> means nothing left.
+            </span>
+            <span>
+              <strong>Ember</strong> means something is still alive.
+            </span>
+          </p>
+          <p className="brand-story-line">
+            When everything appears finished, <em>something remains.</em>
+          </p>
+          <p className="brand-story-close">
+            That is the opportunity Zero Ember is built to find and work.
+          </p>
+        </div>
+        <div className="brand-story-scene" aria-hidden="true">
+          <Image
+            src="/black-hole.webp"
+            alt=""
+            fill
+            sizes="(max-width: 767px) 100vw, 60vw"
+            className="brand-story-fallback"
+          />
+          <canvas
+            ref={canvas}
+            className={ready ? "brand-story-canvas is-ready" : "brand-story-canvas"}
+          />
+        </div>
       </div>
     </section>
   );
