@@ -200,7 +200,8 @@ export fn shadeDisk(
   let dOmega = omega - omegaRef;
   let rigid = fract(time * omegaRef / TWO_PI) * TWO_PI;
   let swirl = max(0.0, 0.85 + look.spare1);
-  let eddy = 0.055 * sin(azimuth * 3.0 - time * 0.055 + radius * 1.4);
+  let eddy = 0.045 * sin(azimuth * 3.0 - time * omega * 2.0 + radius * 1.4)
+    + 0.022 * sin(azimuth * 7.0 - time * omega * 3.0 - radius * 2.1);
   let flowBase = azimuth - rigid + swirl * log(radius / ISCO) + eddy;
 
   let cycle = time / SHEAR_PERIOD;
@@ -294,7 +295,7 @@ export fn shadeDisk(
   let tangent = normalize(vec3f(-plane.y, 0.0, plane.x));
   let orbitalSpeed = min(0.64, 0.94 / sqrt(max(radius - HORIZON, 0.25)));
   let towardObserver = dot(tangent, -normalize(viewDirection));
-  let beaming = pow(clamp(1.0 / (1.0 - orbitalSpeed * towardObserver), 0.72, 1.55), 1.5 * look.doppler);
+  let beaming = pow(clamp(sqrt(1.0 - orbitalSpeed * orbitalSpeed) / (1.0 - orbitalSpeed * towardObserver), 0.62, 1.55), 1.5 * look.doppler);
   let redshift = sqrt(max(1.0 - HORIZON / radius, 0.025));
 
   let facing = mix(0.82, 1.0, step(0.0, g.side));

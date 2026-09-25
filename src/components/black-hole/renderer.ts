@@ -41,6 +41,8 @@ export function createRenderer({ canvas, region, onReady, onFailure }: Options) 
   let pointer = 0;
   let pointerY = 0;
   let pitch = 0;
+  let bakedPitch = 0;
+  let submitted = false;
   let yaw = 0;
   let unsubscribe: (() => void) | undefined;
 
@@ -49,8 +51,8 @@ export function createRenderer({ canvas, region, onReady, onFailure }: Options) 
     const scale = Math.min(
       window.devicePixelRatio || 1,
       finePointer.matches ? 1.25 : 1,
-      (finePointer.matches ? 1050 : 640) / Math.max(rect.width, 1),
-      (finePointer.matches ? 750 : 520) / Math.max(rect.height, 1),
+      640 / Math.max(rect.width, 1),
+      520 / Math.max(rect.height, 1),
     );
     return [
       Math.max(1, Math.round(rect.width * scale)),
@@ -92,7 +94,7 @@ export function createRenderer({ canvas, region, onReady, onFailure }: Options) 
   };
   const draw = (dt: number) => {
     if (!gpu || !surface || !effects || !targets || !api || disposed) return;
-    const bake = resizePending;
+    let bake = resizePending;
     if (resizePending) {
       const nextSize = size();
       if (nextSize[0] !== surface.size[0] || nextSize[1] !== surface.size[1]) {
@@ -103,19 +105,33 @@ export function createRenderer({ canvas, region, onReady, onFailure }: Options) 
         destroyTargets(targets);
         targets = nextTargets;
       }
-      setBakeUniforms(effects, targets, settings);
       resizePending = false;
     }
     time += dt * 1.2;
     yaw += (pointer * settings.mouseYaw - yaw) * (1 - Math.exp(-dt / 0.45));
     pitch += (pointerY * settings.mouseYaw * 0.45 - pitch) * (1 - Math.exp(-dt / 0.45));
+    // Change the orbit inclination, never translate or resample the cached image.
+    // Axial symmetry lets yaw rotate disk coordinates without retracing the rays.
+    if (Math.abs(pitch - bakedPitch) > 0.00002) bake = true;
+    if (bake) {
+      setBakeUniforms(effects, targets, settings, pitch);
+      bakedPitch = pitch;
+    }
     setShadeUniforms(effects, targets, settings, time, yaw, pitch);
     api.frame(gpu, (frame) => renderChain(frame, effects!, targets!, surface!, bake));
+    // Keep at most one submission in flight so slower GPUs do not build a queue.
+    submitted = true;
+    void gpu.gpu.queue
+      .onSubmittedWorkDone()
+      .then(() => {
+        submitted = false;
+      })
+      .catch(fail);
   };
   const tick = (now: number) => {
     frameId = 0;
     if (disposed || !active || document.hidden) return;
-    if (!lastTime || now - lastTime >= 1000 / (finePointer.matches ? 30 : 24) - 1) {
+    if (!submitted && (!lastTime || now - lastTime >= 1000 / (finePointer.matches ? 30 : 24) - 1)) {
       const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.1) : 0;
       lastTime = now;
       try {

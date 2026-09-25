@@ -4,22 +4,25 @@ Adapted from the MIT-licensed optimized-black-hole and black-hole examples in
 https://github.com/vercel-labs/vgpu/tree/main/apps/docs/examples/optimized-black-hole
 Retrieved 25 September 2026. Original license is preserved in LICENSE.
 
-Geometry is baked on initialization and resize. Pointer yaw rotates the decoded
-scene for shading, without running the gravitational integration every frame.
-The browser renderer is loaded near the section, caps resolution and runs at up
-to 30 frames per second only while visible. Pointer input is local to the section.
-Phones and coarse pointers animate the same overview at up to 24 fps without
-pointer tracking, capped at 640 by 520 pixels. Reduced motion and WebGPU failures
-use the matching static scene. Desktop yaw response is 1.9 times the initial
-release, with vertical camera look at 45 percent strength. Small camera look
-rotations reproject cached rays; this is an artistic approximation, not a new
-physical orbit integration per frame.
+The core is fixed in screen space. Pointer yaw rotates material coordinates using
+axial symmetry; vertical input changes the actual orbit inclination and retraces
+the gravitational rays, including the subpixel photon-ring refinement. There is
+no screen-space reprojection, texture dragging, temporal history or image blending.
+Geometry is reused while inclination is stationary. Distant stars are not rotated
+with material yaw. The sky cancels the orbit rotation to avoid dragging the entire star field.
+
+The full disk is framed with internal composition margin and aspect-aware field
+of view. Desktop rendering is capped at 640 by 520 and 30 fps, with at most one GPU
+submission in flight. Phones animate the same idle overview at up to 24 fps and
+640 by 520 without pointer tracking. Loading stays lazy and rendering pauses when
+off-screen or hidden. Reduced motion and WebGPU failures use a matching static scene.
 
 Material refinements follow NASA visual references for differential rotation,
 asymmetric beaming, lensed rear-disk images and narrow photon rings:
 https://www.nasa.gov/universe/nasa-visualization-shows-a-black-holes-warped-world/
 
-Ray integration is finer at bake time; fluid eddies and variable optical thickness
+Adaptive ray integration and four subpixel refinement samples balance motion cost
+and ring coverage; fluid eddies and variable optical thickness
 remain shading approximations. Ambient time advances 20 percent faster.
 
 Shader source is compiled into checked-in shader modules with npm run shaders:build

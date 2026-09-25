@@ -20,9 +20,9 @@ struct Refine {
 
 @group(0) @binding(2) var gSky: texture_2d<f32>;
 
-const SUB_STEPS: i32 = 4;
+const SUB_STEPS: i32 = 2;
 
-const MASK_RADIUS: i32 = 2;
+const MASK_RADIUS: i32 = 1;
 
 const GRADIENT_LIMIT: f32 = 0.12;
 

@@ -49,10 +49,10 @@ export interface HeroSettings {
 export function defaultHeroSettings(): HeroSettings {
   return {
     cameraY: 0.19,
-    distance: 13.5,
-    diskRadius: 9,
-    fov: 2.475,
-    centerX: 0.055,
+    distance: 16,
+    diskRadius: 7.2,
+    fov: 1.65,
+    centerX: 0,
     centerY: 0,
     cameraRoll: -0.12,
     mouseYaw: 0.228,
@@ -74,6 +74,6 @@ export function defaultHeroSettings(): HeroSettings {
       spare2: -0.53,
       spare3: 0.69,
     },
-    stars: { brightness: 0.43, density: 0.22, contrast: 13, warmth: 0.5, twinkle: 0 },
+    stars: { brightness: 0.43, density: 0.27, contrast: 13, warmth: 0.5, twinkle: 0 },
   };
 }

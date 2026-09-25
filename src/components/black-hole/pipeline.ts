@@ -229,14 +229,20 @@ export function setBindings(effects: Effects, targets: Targets): void {
   });
 }
 
-export function setBakeUniforms(effects: Effects, targets: Targets, settings: HeroSettings): void {
+export function setBakeUniforms(
+  effects: Effects,
+  targets: Targets,
+  settings: HeroSettings,
+  inclination = 0,
+): void {
   const geometry = {
     resolution: targets.gbuffer.size,
     yaw: 0,
-    pitch: settings.cameraY,
+    pitch: settings.cameraY + inclination,
     orbitRadius: settings.distance,
     diskOuter: settings.diskRadius,
-    fov: settings.fov,
+    // Fit the full emitting disk with internal margin even in narrow canvases.
+    fov: settings.fov * Math.min(1, targets.gbuffer.size[0] / targets.gbuffer.size[1]),
     centerX: settings.centerX,
     centerY: settings.centerY,
     roll: settings.cameraRoll,

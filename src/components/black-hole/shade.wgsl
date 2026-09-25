@@ -61,16 +61,6 @@ fn rotateY(v: vec3f, angle: f32) -> vec3f {
   return vec3f(c * v.x + s * v.z, v.y, -s * v.x + c * v.z);
 }
 
-// Reproject cached rays for a small camera look rotation, not a flat canvas transform.
-fn cameraUv(uv: vec2f) -> vec2f {
-  let aspect = shade.resolution.x / shade.resolution.y;
-  let screen = (uv * 2.0 - vec2f(1.0)) * vec2f(aspect, 1.0);
-  var ray = rotateY(vec3f(screen, shade.cameraFov), shade.sceneYaw * 0.45);
-  let angle = shade.scenePitch * 0.45;
-  ray = vec3f(ray.x, cos(angle) * ray.y - sin(angle) * ray.z, sin(angle) * ray.y + cos(angle) * ray.z);
-  return (ray.xy * shade.cameraFov / max(ray.z, 0.1) / vec2f(aspect, 1.0) + vec2f(1.0)) * 0.5;
-}
-
 fn wrapAngle(angle: f32) -> f32 {
   return angle - TAU * floor((angle + PI_CONST) / TAU);
 }
@@ -149,7 +139,7 @@ fn compositeDisk(under: vec3f, sample: DiskSample) -> vec3f {
 
 @fragment fn fs_main(@location(0) uv: vec2f) -> @location(0) vec4f {
   let dimensions = vec2f(textureDimensions(gHit1, 0));
-  let texel = vec2i(clamp(cameraUv(uv) * dimensions, vec2f(0.0), dimensions - vec2f(1.0)));
+  let texel = vec2i(clamp(uv * dimensions, vec2f(0.0), dimensions - vec2f(1.0)));
 
   let aa = textureLoad(gAa, texel, 0).xy;
   let aaGeom = textureLoad(gAaGeom, texel, 0);
@@ -169,18 +159,22 @@ fn compositeDisk(under: vec3f, sample: DiskSample) -> vec3f {
   let frontFootprint = diskFootprint(frontAxes);
   let backFootprint = diskFootprint(backAxes);
 
-  let bakedRayDirection = baked.front.rayDirection;
+  // Cancel the orbit rotation for the distant sky, preserving its lensed geometry.
+  let skyRay = baked.front.rayDirection;
+  let cp = cos(shade.scenePitch);
+  let sp = sin(shade.scenePitch);
+  let bakedRayDirection = vec3f(skyRay.x, cp * skyRay.y - sp * skyRay.z, sp * skyRay.y + cp * skyRay.z);
   let skyDdx = dpdx(bakedRayDirection);
   let skyDdy = dpdy(bakedRayDirection);
 
   let layers = rotateLayers(baked, -shade.sceneYaw);
   let g = layers.front;
-  let skyDdxRotated = rotateY(skyDdx, -shade.sceneYaw);
-  let skyDdyRotated = rotateY(skyDdy, -shade.sceneYaw);
+  let skyDdxRotated = skyDdx;
+  let skyDdyRotated = skyDdy;
 
   var background = vec3f(0.0);
   if (!g.isBlackHole && g.escaped) {
-    background = shadeStars(g.rayDirection, stars, shade.time, skyDdxRotated, skyDdyRotated);
+    background = shadeStars(bakedRayDirection, stars, shade.time, skyDdxRotated, skyDdyRotated);
   }
 
   var backSample = emptyDiskSample();
@@ -206,9 +200,7 @@ fn compositeDisk(under: vec3f, sample: DiskSample) -> vec3f {
   );
   let heroFade = centerMask;
 
-  let projected = cameraUv(uv);
-  let edge = min(projected, vec2f(1.0) - projected);
-  color *= heroFade * smoothstep(0.0, 0.025, min(edge.x, edge.y));
+  color *= heroFade;
 
   return vec4f(color, 1.0);
 }
