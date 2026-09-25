@@ -23,7 +23,7 @@ const COUNT_SLOPE: f32 = 2.0;
 
 const STAR_FLUX_AREA: f32 = 0.5385;
 
-const MAX_PREFILTER_PIXELS: f32 = 4.0;
+const MAX_PREFILTER_PIXELS: f32 = 8.0;
 
 const STAR_WARM: vec3f = vec3f(1.1741, 0.9745, 0.7397);
 const STAR_COOL: vec3f = vec3f(0.8954, 1.0131, 1.1781);

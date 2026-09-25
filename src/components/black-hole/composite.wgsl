@@ -36,11 +36,12 @@ fn tonemap(linearColor: vec3f, uv: vec2f) -> vec3f {
 }
 
 @fragment fn fs_main(@location(0) uv: vec2f) -> @location(0) vec4f {
-  let sceneColor = textureSample(scene, linearSampler, uv).rgb;
+  let sampleUv = (uv - vec2f(0.5)) / composite.params.y + vec2f(0.5);
+  let sceneColor = textureSample(scene, linearSampler, sampleUv).rgb;
   let bloom =
-    textureSample(bloomNear, linearSampler, uv).rgb * 0.50 +
-    textureSample(bloomMedium, linearSampler, uv).rgb * 0.32 +
-    textureSample(bloomFar, linearSampler, uv).rgb * 0.18;
+    textureSample(bloomNear, linearSampler, sampleUv).rgb * 0.50 +
+    textureSample(bloomMedium, linearSampler, sampleUv).rgb * 0.32 +
+    textureSample(bloomFar, linearSampler, sampleUv).rgb * 0.18;
   let hdr = sceneColor + bloom * composite.params.x;
   return vec4f(max(tonemap(hdr, uv), vec3f(0.02745, 0.05098, 0.04314)), 1.0);
 }

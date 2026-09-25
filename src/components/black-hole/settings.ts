@@ -39,6 +39,7 @@ export interface HeroSettings {
   centerY: number;
   cameraRoll: number;
   mouseYaw: number;
+  mousePitch: number;
   centerFade: number;
   bloom: BloomLook;
   disk: DiskLook;
@@ -51,22 +52,23 @@ export function defaultHeroSettings(): HeroSettings {
     cameraY: 0.19,
     distance: 16,
     diskRadius: 7.2,
-    fov: 1.65,
+    fov: 1.9,
     centerX: 0,
     centerY: 0,
-    cameraRoll: -0.12,
-    mouseYaw: 0.228,
+    cameraRoll: -0.67,
+    mouseYaw: 1.25,
+    mousePitch: 1.08,
     centerFade: 0,
     bloom: { strength: 0.24, threshold: 0.45, knee: 0.18, radius: 1.5 },
     disk: {
-      brightness: 0.57,
-      speed: 0.4,
+      brightness: 0.42,
+      speed: 0.9,
       stretch: 5.75,
       detail: 3.44,
       turbulence: 4.9,
       density: 1.5,
       doppler: 1.35,
-      cloudScale: 20,
+      cloudScale: 8,
       cloudSpeed: 0.3,
       cloudStrength: 0.3,
       spare0: 0.43,
@@ -74,6 +76,6 @@ export function defaultHeroSettings(): HeroSettings {
       spare2: -0.53,
       spare3: 0.69,
     },
-    stars: { brightness: 0.43, density: 0.27, contrast: 13, warmth: 0.5, twinkle: 0 },
+    stars: { brightness: 0.58, density: 0.4, contrast: 13, warmth: 0.5, twinkle: 0 },
   };
 }

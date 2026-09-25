@@ -1,4 +1,4 @@
-// One-shot photon-ring refinement: measure sub-pixel coverage and synthesize missed crossings.
+// Photon-ring refinement: measure sub-pixel coverage and synthesize missed crossings.
 
 import { HORIZON, ISCO, cameraRay, encodeDirection, escapeRadiusFor, traceRay } from "./geodesic.wgsl";
 
@@ -20,7 +20,7 @@ struct Refine {
 
 @group(0) @binding(2) var gSky: texture_2d<f32>;
 
-const SUB_STEPS: i32 = 2;
+const SUB_STEPS: i32 = 3;
 
 const MASK_RADIUS: i32 = 1;
 
@@ -60,7 +60,7 @@ struct RefineOut {
     refine.centerY,
     refine.roll,
   );
-  let impactParameter = length(cross(centerRay.position, centerRay.velocity));
+  let impactParameter = length(cross(centerRay.position, centerRay.velocity)) / sqrt(1.0 - HORIZON / refine.orbitRadius);
 
   var boundary = abs(impactParameter - B_CRIT) < CRITICAL_BAND * HORIZON;
   for (var dy = -MASK_RADIUS; dy <= MASK_RADIUS; dy++) {

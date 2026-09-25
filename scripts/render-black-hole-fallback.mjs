@@ -14,7 +14,7 @@ import {
 import { defaultHeroSettings } from "../src/components/black-hole/settings.ts";
 const gpu = await init();
 try {
-  const output = vgpu.target(gpu, { size: [1000, 800], format: "rgba8unorm" });
+  const output = vgpu.target(gpu, { size: [1000, 1000], format: "rgba8unorm" });
   const effects = createEffects(vgpu, gpu),
     targets = createTargets(vgpu, gpu, output.size),
     settings = defaultHeroSettings();
@@ -27,8 +27,8 @@ try {
   await gpu.gpu.queue.onSubmittedWorkDone();
   await gpu.settled();
   const bytes = await output.colors[0].read({ mipLevel: 0, region: "all" });
-  await sharp(bytes, { raw: { width: 1000, height: 800, channels: 4 } })
-    .webp({ quality: 88 })
+  await sharp(bytes, { raw: { width: 1000, height: 1000, channels: 4 } })
+    .webp({ quality: 95 })
     .toFile("public/black-hole.webp");
   console.log("Fallback captured from the production shader.");
 } finally {

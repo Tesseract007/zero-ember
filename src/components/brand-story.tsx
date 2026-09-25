@@ -115,7 +115,8 @@ export function BrandStory() {
         </div>
         <div className="brand-story-scene" aria-hidden="true">
           <Image
-            src="/black-hole.webp"
+            src="/black-hole.webp?v=orbit-2"
+            unoptimized
             alt=""
             fill
             sizes="(max-width: 767px) 100vw, 60vw"

@@ -1,4 +1,4 @@
-// One-shot geodesic bake: store two disk crossings, the lensed sky, and view directions.
+// Camera-dependent geodesic pass: store two disk crossings, the lensed sky, and view directions.
 
 import { TraceResult, cameraRay, escapeRadiusFor, traceRay } from "./geodesic.wgsl";
 

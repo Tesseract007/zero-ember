@@ -918,7 +918,7 @@ em {
   mask-image: linear-gradient(to right, transparent, #000 15%, #000 90%, transparent);
 }
 .brand-story-fallback {
-  object-fit: cover;
+  object-fit: contain;
 }
 .brand-story-canvas {
   position: absolute;

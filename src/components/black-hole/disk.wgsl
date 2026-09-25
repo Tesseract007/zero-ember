@@ -159,7 +159,7 @@ const FIELD_MEAN = 0.52;
 
 const SHEAR_REF_RADIUS = 6.5;
 
-export const SHEAR_PERIOD: f32 = 10.0;
+export const SHEAR_PERIOD: f32 = 24.0;
 const TWO_PI = 6.283185307;
 
 export fn shadeDisk(
@@ -195,8 +195,8 @@ export fn shadeDisk(
   let dRadius = pixelWorld * kR;
   let dAngle = pixelWorld * kT / max(radius, ISCO);
 
-  let omega = look.speed * 0.55 / pow(radius, 1.5);
-  let omegaRef = look.speed * 0.55 / pow(SHEAR_REF_RADIUS, 1.5);
+  let omega = look.speed * 1.2 / pow(radius, 1.5);
+  let omegaRef = look.speed * 1.2 / pow(SHEAR_REF_RADIUS, 1.5);
   let dOmega = omega - omegaRef;
   let rigid = fract(time * omegaRef / TWO_PI) * TWO_PI;
   let swirl = max(0.0, 0.85 + look.spare1);
@@ -268,10 +268,14 @@ export fn shadeDisk(
   let cloud = smoothstep(0.28, 0.72, cloudRaw);
   let cloudStrength = clamp(look.cloudStrength, 0.0, 0.95);
   let cloudMultiplier = mix(1.0 - cloudStrength, 1.0 + cloudStrength, cloud);
-  field *= cloudMultiplier;
+  // Persistent advected density arms break uniform lens arcs without screen masks.
+  let stream = 0.5 + 0.5 * sin(2.0 * (azimuth - time * omegaRef) - 2.6 * log(radius / ISCO)
+    + 0.4 * sin(azimuth - time * omegaRef * 0.7));
+  let streamDensity = mix(0.72, 1.12, smoothstep(0.08, 0.9, stream));
+  field *= cloudMultiplier * streamDensity;
 
   let rimNoise = blended.y;
-  let innerEdge = smoothstep(0.0, 0.055, radiusNorm);
+  let innerEdge = smoothstep(0.0, 0.065 + 0.13 * (1.0 - stream), radiusNorm);
   let outerEdge = 1.0 - smoothstep(0.42 + rimNoise * 0.30 * fray, 1.0, radiusNorm);
   let envelope = innerEdge * outerEdge * mix(1.0, 0.62, outward);
 
@@ -286,11 +290,13 @@ export fn shadeDisk(
   let path = pow(grazing, 0.62);
   let thickness = mix(0.34, 0.92, radiusNorm) * mix(0.82, 1.15, cloud);
   let opticalDepth = smoke * thickness * path * look.density * 0.95;
-  let coverage = 1.0 - exp(-opticalDepth);
+  let coverage = (1.0 - exp(-opticalDepth)) * mix(0.2, 1.0, smoothstep(0.03, 0.85, stream));
 
   let heat = pow(1.0 - radiusNorm, 1.25);
-  var thermal = mix(vec3f(0.42, 0.065, 0.012), vec3f(1.0, 0.23, 0.045), smoothstep(0.03, 0.5, heat));
-  thermal = mix(thermal, vec3f(1.0, 0.9, 0.76), pow(heat, 9.0) * smoothstep(0.78, 1.0, fieldN));
+  var thermal = mix(vec3f(0.19, 0.021, 0.005), vec3f(0.66, 0.14, 0.028), smoothstep(0.0, 0.38, heat));
+  thermal = mix(thermal, vec3f(1.0, 0.31, 0.055), smoothstep(0.28, 0.7, heat));
+  thermal = mix(thermal, vec3f(1.0, 0.57, 0.18), smoothstep(0.65, 0.98, heat) * fieldN);
+  thermal = mix(thermal, vec3f(1.0, 0.9, 0.76), pow(heat, 14.0) * smoothstep(0.9, 1.0, fieldN));
 
   let tangent = normalize(vec3f(-plane.y, 0.0, plane.x));
   let orbitalSpeed = min(0.64, 0.94 / sqrt(max(radius - HORIZON, 0.25)));
@@ -308,7 +314,8 @@ export fn shadeDisk(
   let lift = 1.0 + 1.55 * arcLift * faceOn;
   let edgeGlow = 1.0 + 0.55 * smoothstep(6.0, 26.0, grazing);
 
-  let source = thermal * beaming * redshift * facing * flux * lift * edgeGlow * core * emissivity;
+  let microFlicker = 1.0 + 0.025 * sin(azimuth * 23.0 - time * omega * 23.0 + radius * 8.0);
+  let source = thermal * microFlicker * beaming * redshift * facing * flux * lift * edgeGlow * core * emissivity;
   let emission = source * look.brightness * 1.35;
 
   var sample: DiskSample;

@@ -1,6 +1,6 @@
 // Per-frame shading: decode the bake, shade stars and disk layers, then composite them.
 
-import { GBufferSample, GBufferLayers, decodeGBuffer, sampleAtRadius, ISCO, PI_CONST, TAU } from "./gbuffer.wgsl";
+import { GBufferSample, decodeGBuffer, sampleAtRadius, ISCO } from "./gbuffer.wgsl";
 import { DiskLook, DiskSample, shadeDisk, SHEAR_PERIOD } from "./disk.wgsl";
 import { StarLook, shadeStars } from "./stars.wgsl";
 
@@ -53,34 +53,6 @@ fn diskFootprintAxes(g: GBufferSample) -> vec2f {
 
 fn diskFootprint(axes: vec2f) -> f32 {
   return min(max(axes.x, axes.y), 4.0);
-}
-
-fn rotateY(v: vec3f, angle: f32) -> vec3f {
-  let c = cos(angle);
-  let s = sin(angle);
-  return vec3f(c * v.x + s * v.z, v.y, -s * v.x + c * v.z);
-}
-
-fn wrapAngle(angle: f32) -> f32 {
-  return angle - TAU * floor((angle + PI_CONST) / TAU);
-}
-
-fn rotateSample(g: GBufferSample, angle: f32) -> GBufferSample {
-  var rotated = g;
-  rotated.position = rotateY(g.position, angle);
-  rotated.viewDirection = rotateY(g.viewDirection, angle);
-  rotated.rayDirection = rotateY(g.rayDirection, angle);
-  let azimuth = wrapAngle(g.diskPolar.y - angle);
-  rotated.diskPolar = vec2f(g.diskPolar.x, azimuth);
-  rotated.diskUv = vec2f(g.diskUv.x, (azimuth + PI_CONST) / TAU);
-  return rotated;
-}
-
-fn rotateLayers(layers: GBufferLayers, angle: f32) -> GBufferLayers {
-  var rotated: GBufferLayers;
-  rotated.front = rotateSample(layers.front, angle);
-  rotated.back = rotateSample(layers.back, angle);
-  return rotated;
 }
 
 const AA_TAPS: i32 = 6;
@@ -159,18 +131,11 @@ fn compositeDisk(under: vec3f, sample: DiskSample) -> vec3f {
   let frontFootprint = diskFootprint(frontAxes);
   let backFootprint = diskFootprint(backAxes);
 
-  // Cancel the orbit rotation for the distant sky, preserving its lensed geometry.
-  let skyRay = baked.front.rayDirection;
-  let cp = cos(shade.scenePitch);
-  let sp = sin(shade.scenePitch);
-  let bakedRayDirection = vec3f(skyRay.x, cp * skyRay.y - sp * skyRay.z, sp * skyRay.y + cp * skyRay.z);
-  let skyDdx = dpdx(bakedRayDirection);
-  let skyDdy = dpdy(bakedRayDirection);
-
-  let layers = rotateLayers(baked, -shade.sceneYaw);
+  let bakedRayDirection = baked.front.rayDirection;
+  let skyDdxRotated = dpdx(bakedRayDirection);
+  let skyDdyRotated = dpdy(bakedRayDirection);
+  let layers = baked;
   let g = layers.front;
-  let skyDdxRotated = skyDdx;
-  let skyDdyRotated = skyDdy;
 
   var background = vec3f(0.0);
   if (!g.isBlackHole && g.escaped) {
@@ -181,12 +146,12 @@ fn compositeDisk(under: vec3f, sample: DiskSample) -> vec3f {
   var frontSample = emptyDiskSample();
   if (layers.back.isHit) {
     backSample = shadeDisk(layers.back, disk, shade.time, backFootprint, noiseVolume, noiseSampler);
-    backSample.color *= 0.72;
+    backSample.color *= 0.48;
   }
   if (layers.front.isHit) {
     frontSample = shadeFront(layers.front, frontFootprint, frontAxes.x);
     frontSample.alpha *= layers.front.coverage;
-    if (layers.front.synthesized) { frontSample.color *= 0.6; }
+    if (layers.front.synthesized) { frontSample.color *= 0.42; }
   }
 
   var color = background;

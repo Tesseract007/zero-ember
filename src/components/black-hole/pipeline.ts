@@ -50,6 +50,7 @@ const GBUFFER_FORMATS: readonly GPUTextureFormat[] = [
   "rgba16float",
 ];
 const AA_FORMATS: readonly GPUTextureFormat[] = ["rg8unorm", "rgba16float"];
+const OVERSCAN = 1.12;
 const CLEAR: readonly [number, number, number, number] = [0, 0, 0, 1];
 
 export function createEffects(vgpu: VgpuApi, gpu: Gpu): Effects {
@@ -81,7 +82,7 @@ export function createEffects(vgpu: VgpuApi, gpu: Gpu): Effects {
 }
 
 export function createTargets(vgpu: VgpuApi, gpu: Gpu, size: readonly [number, number]): Targets {
-  const full = normalizeSize(size),
+  const full = normalizeSize([size[0] * OVERSCAN, size[1] * OVERSCAN]),
     half = scaleSize(full, 2),
     quarter = scaleSize(full, 4),
     eighth = scaleSize(full, 8);
@@ -234,15 +235,16 @@ export function setBakeUniforms(
   targets: Targets,
   settings: HeroSettings,
   inclination = 0,
+  azimuth = 0,
 ): void {
   const geometry = {
     resolution: targets.gbuffer.size,
-    yaw: 0,
+    yaw: azimuth,
     pitch: settings.cameraY + inclination,
     orbitRadius: settings.distance,
     diskOuter: settings.diskRadius,
     // Fit the full emitting disk with internal margin even in narrow canvases.
-    fov: settings.fov * Math.min(1, targets.gbuffer.size[0] / targets.gbuffer.size[1]),
+    fov: (settings.fov / OVERSCAN) * Math.min(1, targets.gbuffer.size[0] / targets.gbuffer.size[1]),
     centerX: settings.centerX,
     centerY: settings.centerY,
     roll: settings.cameraRoll,
@@ -297,7 +299,7 @@ export function setPostUniforms(effects: Effects, targets: Targets, settings: He
   effects.bloomBlurV2.set({ bloom: blur(targets.bloomPing2.size, 0, 1) });
   effects.composite.set({
     composite: {
-      params: [Math.max(0, settings.bloom.strength), 0, 0, 0],
+      params: [Math.max(0, settings.bloom.strength), OVERSCAN, 0, 0],
     },
   });
 }
