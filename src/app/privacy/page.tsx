@@ -50,18 +50,18 @@ export default function PrivacyPage() {
                 </p>
               </section>
               <section aria-labelledby="privacy-use">
-                <h2 id="privacy-use">How we use enquiry information</h2>
+                <h2 id="privacy-use">How we use inquiry information</h2>
                 <p className="body-copy">
-                  Zero Ember uses enquiry information to evaluate fit, respond, discuss a possible
+                  Zero Ember uses inquiry information to evaluate fit, respond, discuss a possible
                   audit, maintain relevant business correspondence, prevent abuse and comply with
                   legal obligations.
                 </p>
                 <p className="body-copy">
-                  Submitting an enquiry does not subscribe the visitor to a marketing list. Zero
-                  Ember will not use the enquiry details for unrelated email marketing without
+                  Submitting an inquiry does not subscribe the visitor to a marketing list. Zero
+                  Ember will not use the inquiry details for unrelated email marketing without
                   separate permission.
                 </p>
-                <p className="body-copy">Zero Ember does not sell or rent enquiry information.</p>
+                <p className="body-copy">Zero Ember does not sell or rent inquiry information.</p>
               </section>
               <section aria-labelledby="privacy-providers">
                 <h2 id="privacy-providers">Service providers</h2>
@@ -93,7 +93,7 @@ export default function PrivacyPage() {
               <section aria-labelledby="privacy-customer-data">
                 <h2 id="privacy-customer-data">Customer data for a paid pilot</h2>
                 <p className="body-copy">
-                  The public form is for business enquiries only. If we agree to a paid pilot, the
+                  The public form is for business inquiries only. If we agree to a paid pilot, the
                   scope, transfer method, access, retention and deletion arrangements for customer
                   records are agreed separately before the records are shared.
                 </p>
@@ -127,7 +127,7 @@ export default function PrivacyPage() {
               <section aria-labelledby="privacy-children">
                 <h2 id="privacy-children">Children</h2>
                 <p className="body-copy">
-                  This site is intended for business enquiries and is not directed to children.
+                  This site is intended for business inquiries and is not directed to children.
                 </p>
               </section>
               <section aria-labelledby="privacy-updates">

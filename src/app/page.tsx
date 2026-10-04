@@ -1,39 +1,13 @@
-import {
-  ArrowUpRight,
-  ArrowDown,
-  Check,
-  ShieldCheck,
-  SlidersHorizontal,
-  FileCheck2,
-} from "lucide-react";
+import { ArrowUpRight, ArrowDown } from "lucide-react";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { AuditForm } from "@/components/audit-form";
-import { RecoveryIllustration } from "@/components/recovery-illustration";
 import { BrandStory } from "@/components/brand-story";
+import { SelectionField } from "@/components/selection-field";
+import { SelectionDepth } from "@/components/selection-depth";
+import { OperatingModel } from "@/components/operating-model";
+import { PilotPath } from "@/components/pilot-path";
 import { site } from "@/lib/site";
-
-const steps = [
-  {
-    number: "01",
-    title: "Make the backlog usable.",
-    body: "We clean and prioritise an agreed export of older estimates and dormant leads. Contact restrictions, exclusions and record history help determine what is worth a closer look.",
-    output: "A reviewable shortlist, with reasons.",
-  },
-  {
-    number: "02",
-    title: "Reopen the right conversations.",
-    body: "You approve who we contact and what we say. We begin with a small, supervised email batch, manage the agreed follow-up and review the replies.",
-    output: "Managed follow-up, not another task list.",
-  },
-  {
-    number: "03",
-    title: "Bring your sales team back in.",
-    body: "When a homeowner expresses interest, we hand over the original opportunity, reply context and an agreed next step. Your team handles appointments, estimates and closing.",
-    output: "A clear handoff, not a mystery lead.",
-  },
-];
-
 const questions = [
   {
     q: "What do I get from the free Recovery Audit?",
@@ -45,7 +19,7 @@ const questions = [
   },
   {
     q: "Which businesses are a good fit?",
-    a: "U.S. home improvement businesses with older unsold estimates or qualified homeowner enquiries, a usable record history, permission to contact the selected people, and a sales team able to follow up. Remodeling, kitchens, bathrooms, windows, doors and exterior replacement are the primary focus. This is not a service for buying lists or contacting strangers.",
+    a: "U.S. home improvement businesses with older unsold estimates or qualified homeowner inquiries, a usable record history, permission to contact the selected people, and a sales team able to follow up. Remodeling, kitchens, bathrooms, windows, doors and exterior replacement are the primary focus. This is not a service for buying lists or contacting strangers.",
   },
   {
     q: "Do you need access to our CRM?",
@@ -68,322 +42,145 @@ const questions = [
     a: "No. Results depend on the quality and age of your records, contact eligibility, homeowner interest and your team's follow-through. The pilot is a bounded way to test whether a recovery process is useful for your business. We report what happened without treating every reply as a qualified opportunity.",
   },
 ];
-
 export default function Home() {
   return (
     <>
       <SiteHeader />
       <main id="main" tabIndex={-1}>
-        <section className="hero shell" aria-labelledby="hero-title">
-          <div className="hero-copy">
-            <p className="eyebrow">
-              <span className="status-dot" /> Managed recovery for home improvement
-            </p>
+        <section className="hero" aria-labelledby="hero-title">
+          <div className="hero-copy wrap">
+            <p className="eyebrow">Managed recovery for U.S. home improvement businesses</p>
             <h1 id="hero-title">
-              Good estimates.
+              Older estimates.
               <br />
-              Unfinished stories.
+              Considered
               <br />
-              <em>Let&apos;s follow up.</em>
+              <em>follow-through.</em>
             </h1>
             <p className="hero-description">
-              We manage the follow-up on older unsold estimates and dormant qualified opportunities.
-              From client-approved email outreach to reply handling, we do the recovery work and
-              hand interested homeowners back to your sales team.
+              Zero Ember reviews older unsold estimates and dormant qualified opportunities, manages
+              client-approved email follow-up, and returns interested conversations to your sales
+              team with context intact.
             </p>
-            <div className="hero-actions">
-              <a className="button-primary" href="#audit">
-                {site.primaryCta}
-                <ArrowUpRight aria-hidden="true" />
-              </a>
-              <a className="text-link" href="#audit-example">
-                See the workplan <ArrowDown aria-hidden="true" />
-              </a>
-            </div>
-            <p className="hero-assurance">
-              Start with a free fit assessment. No CRM login. No customer records.
-            </p>
+            <a className="cta" href="#audit">
+              Request a Free Recovery Audit <ArrowUpRight aria-hidden="true" />
+            </a>
+            <p className="reassurance">No CRM credentials. No customer records.</p>
           </div>
-          <RecoveryIllustration />
-          <div className="hero-bottom">
-            <span>More follow-through on the opportunities you already earned.</span>
-            <span>Your CRM. Your customer relationships.</span>
-          </div>
-        </section>
-
-        <section className="industry-strip" aria-label="Businesses we serve">
-          <div className="shell industry-inner">
+          <SelectionDepth>
+            <SelectionField />
+          </SelectionDepth>
+          <div className="field-caption">
             <p>
-              Built for high-ticket
+              Considered selection.
               <br />
-              <strong>home improvement.</strong>
+              Context carried forward.
             </p>
-            <ul>
-              <li>Remodeling</li>
-              <li>Kitchens &amp; baths</li>
-              <li>Windows &amp; doors</li>
-              <li>Exterior replacement</li>
-            </ul>
+            <small>Conceptual paths, not customer data or results.</small>
+          </div>
+          <div className="hero-foot wrap">
+            <p>
+              Remodeling · Kitchens &amp; bathrooms · Windows &amp; doors · Exterior replacement
+            </p>
+            <a href="#how-it-works">
+              See what moves forward <ArrowDown aria-hidden="true" />
+            </a>
           </div>
         </section>
-
-        <section className="section shell opportunity" aria-labelledby="opportunity-title">
-          <div>
-            <p className="eyebrow">A second look, with a real operator</p>
-            <h2 id="opportunity-title">
-              The estimate went quiet.
-              <br />
-              <em>The project may not have.</em>
-            </h2>
-          </div>
-          <div className="section-copy">
-            <p>
-              Budgets shift. Timing changes. A homeowner stops replying, and your team moves on to
-              the next enquiry.
-            </p>
-            <p>
-              Not every old estimate is recoverable. The work is knowing what to leave alone, what
-              deserves a careful follow-up, and who is ready to talk again.
-            </p>
-            <p className="strong-copy">
-              We do that work with you. This is a managed service, not software your team has to
-              operate.
-            </p>
-          </div>
-        </section>
-
-        <section
-          id="how-it-works"
-          className="process-section section"
-          aria-labelledby="process-title"
-        >
-          <div className="shell">
-            <div className="section-heading">
+        <OperatingModel />
+        <section className="pilot" id="pilot">
+          <div className="wrap">
+            <div className="pilot-heading">
               <div>
-                <p className="eyebrow">The operating process</p>
-                <h2 id="process-title">
-                  From a quiet backlog
+                <p className="eyebrow">Paid Recovery Pilot</p>
+                <h2>
+                  A defined engagement.
                   <br />
-                  to a clear next step.
+                  Work carried through.
                 </h2>
               </div>
-              <p>
-                We handle the recovery work.
-                <br />
-                Your team keeps the relationship.
+              <p className="duration">
+                <strong>30</strong>
+                <span>
+                  days
+                  <br />
+                  of managed work
+                </span>
               </p>
             </div>
-            <div className="process-grid">
-              {steps.map((step) => (
-                <article className="process-card" key={step.number}>
-                  <span className="step-number">{step.number}</span>
-                  <h3>{step.title}</h3>
-                  <p>{step.body}</p>
-                  <div className="step-output">
-                    <ArrowUpRight aria-hidden="true" />
-                    <span>{step.output}</span>
-                  </div>
-                </article>
-              ))}
-            </div>
-            <div className="process-boundary">
-              <ShieldCheck aria-hidden="true" />
-              <p>
-                No outreach before your approval. No promise that an old lead will turn into a sale.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section
-          id="audit-example"
-          className="section shell sample-section"
-          aria-labelledby="sample-title"
-        >
-          <div className="sample-copy">
-            <p className="eyebrow">Make the work visible</p>
-            <h2 id="sample-title">
-              You should know
-              <br />
-              <em>what happens next.</em>
-            </h2>
-            <p className="body-copy">
-              Before a pilot starts, we agree what gets reviewed, what stays out and what an
-              interested reply looks like. During the pilot, you can see the decisions and the
-              handoffs.
-            </p>
-            <a className="text-link" href="#pilot">
-              Explore the 30-day pilot <ArrowUpRight aria-hidden="true" />
-            </a>
-            <p className="sample-disclaimer">
-              Illustrative operating example. Not customer results.
-            </p>
-          </div>
-          <div className="workplan">
-            <div className="workplan-top">
-              <span className="mini-brand">ZE / FIELD NOTES</span>
-              <span className="sample-badge">Illustrative</span>
-            </div>
-            <h3>
-              A recovery effort,
-              <br />
-              with boundaries.
-            </h3>
-            <div className="workplan-row">
-              <span>01 / REVIEW</span>
-              <p>Unsold estimates with enough history to understand the original enquiry.</p>
-            </div>
-            <div className="workplan-row">
-              <span>02 / HOLD BACK</span>
-              <p>Opt-outs, closed jobs, ineligible contacts and records needing clarification.</p>
-            </div>
-            <div className="workplan-row">
-              <span>03 / APPROVE</span>
-              <p>A small first batch, email copy, follow-up timing and reply-handling rules.</p>
-            </div>
-            <div className="workplan-row">
-              <span>04 / HAND BACK</span>
-              <p>Homeowner interest, the conversation context and the next action for your team.</p>
-            </div>
-            <div className="workplan-footer">
-              <FileCheck2 aria-hidden="true" />
-              <span>Decisions first. Outreach second.</span>
-            </div>
-          </div>
-        </section>
-
-        <section id="pilot" className="pilot-section section" aria-labelledby="pilot-title">
-          <div className="shell pilot-grid">
-            <div>
-              <p className="eyebrow">Start small. Learn something useful.</p>
-              <h2 id="pilot-title">
-                One backlog.
-                <br />
-                One focused pilot.
-                <br />
-                <em>Thirty days.</em>
-              </h2>
-              <p className="body-copy">
-                For a business with the right records and capacity to follow up, a paid pilot puts
-                the recovery process to work before you consider anything longer term.
-              </p>
-              <div className="pilot-scope">
-                <span>Typical review scope</span>
-                <strong>500 to 2,000 historical records</strong>
-                <p>Agreed CSV export. Not a purchased list. Final scope confirmed together.</p>
+            <div className="pilot-composition">
+              <PilotPath />
+              <div className="pilot-point start">
+                <h3>Agree the start.</h3>
+                <p>
+                  Backlog, exclusions, messaging
+                  <br />
+                  and handoff rules.
+                </p>
+              </div>
+              <div className="pilot-point middle">
+                <h3>Start small. Stay involved.</h3>
+                <p>
+                  A supervised first batch,
+                  <br />
+                  managed follow-up and reply review.
+                </p>
+              </div>
+              <div className="pilot-point end">
+                <h3>Close with context.</h3>
+                <p>
+                  Interested-homeowner handoffs
+                  <br />
+                  and a closing report.
+                </p>
               </div>
             </div>
-            <div className="price-card">
-              <div className="price-header">
-                <span>PAID 30-DAY RECOVERY PILOT</span>
-                <h3 className="pilot-offer-title">
-                  A clear scope.
-                  <br />A controlled start.
-                </h3>
-                <p>Scope and price proposed after your free audit, before any customer export.</p>
-              </div>
-              <ul className="check-list">
-                {[
-                  "Cleaned and prioritised recovery shortlist",
-                  "Exclusions and review decisions made visible",
-                  "Client-approved email follow-up",
-                  "Reply handling throughout the agreed campaign",
-                  "Interested-homeowner handoffs to your team",
-                  "End-of-pilot activity and outcome report",
-                ].map((item) => (
-                  <li key={item}>
-                    <Check aria-hidden="true" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-              <a className="button-primary" href="#audit">
-                {site.primaryCta} <ArrowUpRight aria-hidden="true" />
+            <div className="pilot-bottom">
+              <p>
+                The free audit comes first. If there is a fit, we agree scope and pricing privately
+                before requesting a customer export.
+              </p>
+              <a href="#audit">
+                Begin with the Free Recovery Audit <ArrowUpRight aria-hidden="true" />
               </a>
-              <p className="price-note">
-                The audit is free. You decide whether to proceed with a paid pilot.
-              </p>
             </div>
           </div>
         </section>
-
-        <section className="section shell controls-section" aria-labelledby="controls-title">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">Careful by design</p>
-              <h2 id="controls-title">
-                Your customers.
-                <br />
-                <em>Your call.</em>
-              </h2>
-            </div>
+        <section className="bridge">
+          <div className="wrap">
             <p>
-              Recovery should not come at the expense of customer trust. The boundaries are part of
-              the service.
+              A quiet estimate is not always
+              <br />a finished conversation.
             </p>
-          </div>
-          <div className="controls-grid">
-            <article>
-              <FileCheck2 aria-hidden="true" />
-              <h3>An agreed data boundary.</h3>
-              <p>
-                We work from an agreed export. Your original CRM stays in place. Data transfer,
-                access and retention are settled before records are shared.
-              </p>
-            </article>
-            <article>
-              <SlidersHorizontal aria-hidden="true" />
-              <h3>Your approval before sending.</h3>
-              <p>
-                You approve the records, exclusions, email channel, messaging and handoff rules.
-                Opt-outs and suppression lists stay outside the campaign.
-              </p>
-            </article>
-            <article>
-              <ShieldCheck aria-hidden="true" />
-              <h3>Human review, not blind automation.</h3>
-              <p>
-                Automation supports record preparation. Ambiguous records and replies need human
-                judgement. We start with a small, supervised batch.
-              </p>
-            </article>
+            <span>
+              Why Zero Ember <ArrowDown aria-hidden="true" />
+            </span>
           </div>
         </section>
-
-        <BrandStory />
-
-        <section id="founder" className="founder-section">
-          <div className="shell founder-inner">
-            <div className="founder-monogram" aria-hidden="true">
-              am<span>ZERO EMBER</span>
-            </div>
-            <div>
-              <p className="eyebrow">Founder-led, directly accountable</p>
-              <h2>Aman Motani</h2>
-              <p className="founder-role">Founder, Zero Ember</p>
-              <p>
-                I founded Zero Ember to help home improvement businesses follow through on qualified
-                opportunities already in their pipeline. My focus is practical automation, careful
-                re-engagement and clear commercial reporting, without replacing your sales team or
-                CRM.
-              </p>
-              <div className="founder-meta">
-                <span>Bengaluru, India. Serving clients in the United States.</span>
-                <a className="text-link" href={`mailto:${site.email}`}>
-                  Talk to Aman <ArrowUpRight aria-hidden="true" />
-                </a>
-              </div>
-            </div>
+        <div id="why-zero-ember">
+          <BrandStory />
+        </div>
+        <section id="founder" className="accountability">
+          <div>
+            <p className="eyebrow">Human accountability</p>
+            <h2>Aman Motani</h2>
+            <p>Founder, Zero Ember</p>
           </div>
-        </section>
-
+          <p>
+            Based in Bengaluru, India.
+            <br />
+            Serving clients in the United States.
+            <br />
+            <a href="mailto:aman@zeroember.com">aman@zeroember.com</a>
+          </p>
+        </section>{" "}
         <section id="questions" className="section shell faq-section" aria-labelledby="faq-title">
           <div>
             <p className="eyebrow">Before we work together</p>
             <h2 id="faq-title">
               Fair questions.
               <br />
-              <em>Straight answers.</em>
+              Straight answers.
             </h2>
             <p className="body-copy">
               Something else on your mind?
@@ -404,16 +201,15 @@ export default function Home() {
               </details>
             ))}
           </div>
-        </section>
-
+        </section>{" "}
         <section id="audit" className="audit-section section" aria-labelledby="audit-title">
           <div className="shell audit-grid">
             <div className="audit-intro">
               <p className="eyebrow">A useful first conversation</p>
               <h2 id="audit-title">
-                Find out what&apos;s
+                Start with a free
                 <br />
-                <em>worth reopening.</em>
+                Recovery Audit.
               </h2>
               <p className="body-copy">
                 Request your free Recovery Audit. Tell us a little about your business and

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
 
-test("privacy notice reflects actual providers and separates enquiry from customer data", async () => {
+test("privacy notice reflects actual providers and separates inquiry from customer data", async () => {
   const source = (await readFile("src/app/privacy/page.tsx", "utf8")).replace(/\s+/g, " ");
   for (const expected of [
     "Aman Motani trading as Zero Ember",
@@ -12,7 +12,7 @@ test("privacy notice reflects actual providers and separates enquiry from custom
     "September 22, 2026",
     "does not request CRM credentials or customer records",
     "does not subscribe the visitor to a marketing list",
-    "does not sell or rent enquiry information",
+    "does not sell or rent inquiry information",
     "agreed separately before the records are shared",
   ])
     assert.ok(source.includes(expected), expected);

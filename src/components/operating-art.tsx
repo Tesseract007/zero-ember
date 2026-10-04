@@ -1,0 +1,125 @@
+export function OperatingArt({ description }: { description: string }) {
+  return (
+    <svg
+      className="operating-art"
+      viewBox="0 0 940 460"
+      role="img"
+      aria-labelledby="op-title op-desc"
+    >
+      <title id="op-title">Considered selection and context-preserving handoff</title>
+      <desc id="op-desc">{description}</desc>
+      <defs>
+        <linearGradient id="op-plane">
+          <stop stopColor="var(--review-plane-light)" />
+          <stop offset=".8" stopColor="var(--review-plane-dark)" />
+          <stop offset="1" stopColor="var(--review-plane-edge)" />
+        </linearGradient>
+      </defs>
+      <g className="backlog-lines" fill="none" stroke="var(--backlog-line)" strokeWidth="2">
+        <path d="M 24 92 C 146 82 196 149 290 160" />
+        <path d="M 24 142 C 167 123 183 167 295 186" />
+        <path d="M 24 194 C 151 163 208 199 293 208" />
+        <path d="M 24 252 C 142 220 196 230 293 239" />
+        <path d="M 24 302 C 155 270 230 244 292 265" />
+      </g>
+      <path
+        d="M 317 109 Q 333 88 363 78 L 357 287 Q 340 305 307 315 L 310 231 L 322 228 L 323 197 L 312 192 Z"
+        fill="url(#op-plane)"
+      />
+      <path d="M 363 78 L 379 84 L 373 291 L 357 287 Z" fill="var(--review-edge)" />
+      <g fill="none" stroke="var(--future-path)" strokeWidth="1.6" strokeDasharray="4 8">
+        <path d="M 378 210 C 465 213 479 140 595 140 C 719 140 842 176 840 247 C 838 337 716 322 624 367" />
+        <path d="M 377 220 C 470 224 480 151 595 151 C 708 151 829 184 829 247 C 827 326 706 312 620 357" />
+      </g>
+      <path
+        className="selected-in"
+        pathLength="1"
+        d="M 24 194 C 151 163 208 199 293 208 L 312 212"
+        fill="none"
+        stroke="var(--ember-ink)"
+        strokeWidth="4"
+      />
+      <path
+        className="approval-stop"
+        d="M 389 193 V 235"
+        fill="none"
+        stroke="var(--stop-line)"
+        strokeWidth="4"
+      />
+      <path
+        className="follow-route"
+        pathLength="1"
+        d="M 378 210 C 465 213 479 140 595 140 C 719 140 842 176 840 247"
+      />
+      <path
+        className="context-route"
+        pathLength="1"
+        d="M 377 220 C 470 224 480 151 595 151 C 708 151 829 184 829 247 C 827 326 706 312 620 357"
+      />
+      <path className="handoff-route" pathLength="1" d="M 840 247 C 838 337 716 322 624 367" />
+      <g className="hold-routes">
+        <path
+          className="held-path"
+          pathLength="1"
+          d="M 291 208 C 287 249 265 272 247 292 L 222 320"
+        />
+        <path className="review-path" pathLength="1" d="M 291 208 C 300 267 316 314 351 346" />
+        <path d="M 210 308 L 234 332" strokeWidth="4" />
+        <path d="M 342 337 L 353 349 L 358 333" strokeWidth="2" />
+      </g>
+      <g className="reply-tip">
+        <path
+          d="M 626 352 L 620 369 L 639 368"
+          fill="none"
+          stroke="var(--ember-ink)"
+          strokeWidth="3"
+        />
+      </g>
+      <g
+        className="drawing-labels"
+        fill="var(--diagram-label)"
+        fontFamily="Manrope Variable,sans-serif"
+        fontSize="17"
+      >
+        <text x="24" y="49">
+          Agreed backlog
+        </text>
+        <text x="295" y="47">
+          Review &amp; client decision
+        </text>
+        <text x="569" y="91">
+          Approved follow-up
+        </text>
+        <text x="803" y="255" textAnchor="middle" transform="translate(0 34)">
+          Interested reply
+        </text>
+        <text x="456" y="411">
+          Your sales team, with context
+        </text>
+      </g>
+      <g
+        className="hold-labels"
+        fill="var(--text-held)"
+        fontFamily="Manrope Variable,sans-serif"
+        fontSize="16"
+      >
+        <text x="106" y="354">
+          Opt-out: excluded
+        </text>
+        <text x="240" y="389">
+          Unclear: human review
+        </text>
+      </g>
+      <g
+        className="quiet-label"
+        fill="var(--diagram-label)"
+        fontFamily="Manrope Variable,sans-serif"
+        fontSize="15"
+      >
+        <text x="410" y="259">
+          Hold for approval
+        </text>
+      </g>
+    </svg>
+  );
+}

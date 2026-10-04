@@ -18,7 +18,7 @@ import {
 import { site } from "@/lib/site";
 
 const inputClass =
-  "audit-input h-12 rounded-sm bg-background px-3 text-base dark:bg-background md:text-base";
+  "audit-input rounded-sm bg-background px-3 text-base dark:bg-background md:text-base";
 
 type AuditFormFields = {
   name: string;
@@ -185,9 +185,14 @@ export function AuditForm() {
               className={inputClass}
               aria-invalid={hasFieldError(state.errors, "website")}
               aria-describedby={
-                hasFieldError(state.errors, "website") ? "audit-website-error" : undefined
+                hasFieldError(state.errors, "website")
+                  ? "audit-website-hint audit-website-error"
+                  : "audit-website-hint"
               }
             />
+            <p id="audit-website-hint" className="form-help">
+              Include https://, or leave this blank.
+            </p>
             <ValidationError
               id="audit-website-error"
               field="website"
@@ -248,7 +253,7 @@ export function AuditForm() {
           <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" defaultValue="" />
         </div>
         <p id="form-privacy" className="form-help">
-          We&apos;ll use these details to assess and respond to your enquiry. Formspree processes
+          We&apos;ll use these details to assess and respond to your inquiry. Formspree processes
           and stores submissions. Do not submit homeowner details, customer records, sensitive
           personal information, or CRM exports. See the{" "}
           <Link className="underline" href="/privacy">

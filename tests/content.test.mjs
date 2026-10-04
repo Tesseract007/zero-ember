@@ -35,8 +35,10 @@ test("offer preserves the free assessment and bounded paid service", async () =>
   assert.match(page, /30-day/);
   assert.match(page, /one business day/);
   assert.match(page, /No customer records/);
-  assert.match(page, /No promise that an old lead will turn into a sale/);
-  assert.match(page, /Illustrative operating example\. Not customer results\./);
+  assert.match(page, /Do you guarantee appointments or revenue\?/);
+  assert.match(page, /No\. Results depend on/);
+  const operating = await readFile("src/components/operating-model.tsx", "utf8");
+  assert.match(operating, /Illustrative operating example\. Not customer results\./);
   assert.match(page, /not a service for buying lists/);
   assert.match(page, /approve the audience, email copy and handoff rules/);
 });
