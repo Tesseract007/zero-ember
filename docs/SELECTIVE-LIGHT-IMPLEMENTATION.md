@@ -84,6 +84,16 @@ Only a protected, non-indexable Vercel Preview may be deployed. Production retai
 - The unsigned-in browser redirects to Vercel Authentication. No bypass was created and no protection setting was changed.
 - Production remains `dpl_5Fw8BC7gPkM5kWrdPTh8kcNnCUAg`, with the same four aliases including `zeroember.com` and `www.zeroember.com`.
 - `main` remains at the original checkpoint. Only the implementation branch was pushed. Git integration remains disconnected.
-- Hosted screenshots and authenticated HTML inspection await browser sign-in. Local screenshots and browser evidence are available under the workspace `outputs/selective-light-implementation-2026-10-03` folder and ignored Playwright `test-results`.
+- Hosted browser verification completed after user sign-in on October 4, 2026. Screenshots at 1440, 768 and 390px are saved as `preview-1440.jpg`, `preview-768.jpg` and `preview-390.jpg` under the workspace `outputs/selective-light-implementation-2026-10-03` folder.
 
 The local skip link was also checked at rest: its bottom edge is above the viewport and focus is on the body. A full-page screenshot can include it as a capture artifact; it is not displayed during normal unfocused viewing.
+
+### Authenticated hosted checks
+
+- Homepage and privacy page load with the approved implementation. Both declare `noindex, nofollow` and use the generated Preview origin for their canonical URLs. Homepage social image uses the same HTTPS origin.
+- Hosted operating controls reach held, approved and interested-reply states and reset to quiet/client review.
+- No horizontal overflow at requested screenshot widths. Layout widths are 1425, 753 and 375px after the browser scrollbar.
+- No warnings or errors captured in the browser console during these checks. Fonts report loaded.
+- No live Formspree submission, credentials export, automation bypass, protection change or production deployment.
+- The browser blocked direct `robots.txt` navigation with `ERR_BLOCKED_BY_CLIENT`. Hosted robots and sitemap contents are not claimed as verified; existing configuration and local tests remain the evidence for those endpoints.
+- This is a documentation-only follow-up to the existing Preview. No redeployment is needed.
