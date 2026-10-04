@@ -72,3 +72,18 @@ The dependency audit has no remaining critical finding after the Next patch. It 
 ## Preview gate
 
 Only a protected, non-indexable Vercel Preview may be deployed. Production retains its existing aliases and deployment. The Preview URL and hosted evidence will be appended after deployment. User visual approval remains required before any production promotion.
+
+## Hosted Preview result
+
+- URL: https://zero-ember-lb4jtn959-revenue-recovery.vercel.app
+- Deployment: `dpl_7W1qCRmMqSmU7vY32Wm737KEAPqA`
+- Source: `3b93add660d91085d4d32f89d7a5690f56cc5ead`
+- Target: Preview, Ready. Remote build passed on Next.js 16.3.8.
+- Team/project: ZERO EMBER (`revenue-recovery`) / `zero-ember`.
+- Standard Protection unchanged: `prod_deployment_urls_and_all_previews`.
+- The unsigned-in browser redirects to Vercel Authentication. No bypass was created and no protection setting was changed.
+- Production remains `dpl_5Fw8BC7gPkM5kWrdPTh8kcNnCUAg`, with the same four aliases including `zeroember.com` and `www.zeroember.com`.
+- `main` remains at the original checkpoint. Only the implementation branch was pushed. Git integration remains disconnected.
+- Hosted screenshots and authenticated HTML inspection await browser sign-in. Local screenshots and browser evidence are available under the workspace `outputs/selective-light-implementation-2026-10-03` folder and ignored Playwright `test-results`.
+
+The local skip link was also checked at rest: its bottom edge is above the viewport and focus is on the body. A full-page screenshot can include it as a capture artifact; it is not displayed during normal unfocused viewing.
