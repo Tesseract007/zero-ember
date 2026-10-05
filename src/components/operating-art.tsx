@@ -15,6 +15,10 @@ export function OperatingArt({ description }: { description: string }) {
           <stop offset="1" stopColor="var(--review-plane-edge)" />
         </linearGradient>
       </defs>
+      <g className="operating-ground" fill="var(--boundary)">
+        <ellipse cx="355" cy="307" rx="63" ry="11" opacity=".18" />
+        <path d="M 378 262 L 780 171 L 853 269 L 620 382 L 378 283 Z" opacity=".08" />
+      </g>
       <g className="backlog-lines" fill="none" stroke="var(--backlog-line)" strokeWidth="2">
         <path d="M 24 92 C 146 82 196 149 290 160" />
         <path d="M 24 142 C 167 123 183 167 295 186" />
@@ -22,12 +26,20 @@ export function OperatingArt({ description }: { description: string }) {
         <path d="M 24 252 C 142 220 196 230 293 239" />
         <path d="M 24 302 C 155 270 230 244 292 265" />
       </g>
-      <path
-        d="M 317 109 Q 333 88 363 78 L 357 287 Q 340 305 307 315 L 310 231 L 322 228 L 323 197 L 312 192 Z"
-        fill="url(#op-plane)"
-      />
-      <path d="M 363 78 L 379 84 L 373 291 L 357 287 Z" fill="var(--review-edge)" />
-      <g fill="none" stroke="var(--future-path)" strokeWidth="1.6" strokeDasharray="4 8">
+      <g className="decision-plane">
+        <path
+          d="M 317 109 Q 333 88 363 78 L 357 287 Q 340 305 307 315 L 310 231 L 322 228 L 323 197 L 312 192 Z"
+          fill="url(#op-plane)"
+        />
+        <path d="M 363 78 L 379 84 L 373 291 L 357 287 Z" fill="var(--review-edge)" />
+      </g>
+      <g
+        className="future-routes"
+        fill="none"
+        stroke="var(--future-path)"
+        strokeWidth="1.6"
+        strokeDasharray="4 8"
+      >
         <path d="M 378 210 C 465 213 479 140 595 140 C 719 140 842 176 840 247 C 838 337 716 322 624 367" />
         <path d="M 377 220 C 470 224 480 151 595 151 C 708 151 829 184 829 247 C 827 326 706 312 620 357" />
       </g>
@@ -57,6 +69,10 @@ export function OperatingArt({ description }: { description: string }) {
         d="M 377 220 C 470 224 480 151 595 151 C 708 151 829 184 829 247 C 827 326 706 312 620 357"
       />
       <path className="handoff-route" pathLength="1" d="M 840 247 C 838 337 716 322 624 367" />
+      <g className="carried-context" aria-hidden="true">
+        <rect x="-10" y="-3" width="20" height="4" rx="2" fill="var(--ember-ink)" />
+        <rect x="-10" y="8" width="20" height="2" rx="1" fill="var(--context-path)" />
+      </g>
       <g className="hold-routes">
         <path
           className="held-path"

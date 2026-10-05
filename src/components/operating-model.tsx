@@ -59,6 +59,7 @@ export function OperatingModel() {
     <section
       id="how-it-works"
       className="operation"
+      data-scene="operation"
       data-state={condition}
       data-approved={approved}
       data-instant={instant}
@@ -67,6 +68,12 @@ export function OperatingModel() {
       <div className="wrap">
         <span id="operation" className="anchor-alias" />
         <span id="audit-example" className="anchor-alias" />
+        <div className="selection-arrival" aria-hidden="true">
+          <svg viewBox="0 0 140 48" fill="none">
+            <path d="M 112 -8 C 112 18 72 10 12 40" />
+            <path d="M 120 -8 C 120 24 80 16 20 46" />
+          </svg>
+        </div>
         <div className="section-heading">
           <h2 id="operation-title">
             Not every record
@@ -74,6 +81,8 @@ export function OperatingModel() {
             should move forward.
           </h2>
           <p>
+            Older estimates can fall out of structured follow-up.
+            <br />
             Explore three conditions in the work.
             <br />
             Illustrative operating example. Not customer results.

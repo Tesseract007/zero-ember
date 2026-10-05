@@ -6,7 +6,8 @@ import { BrandStory } from "@/components/brand-story";
 import { SelectionField } from "@/components/selection-field";
 import { SelectionDepth } from "@/components/selection-depth";
 import { OperatingModel } from "@/components/operating-model";
-import { PilotPath } from "@/components/pilot-path";
+import { PilotEngagement } from "@/components/pilot-engagement";
+import { ExperienceScenes } from "@/components/experience-scenes";
 import { site } from "@/lib/site";
 const questions = [
   {
@@ -46,8 +47,9 @@ export default function Home() {
   return (
     <>
       <SiteHeader />
+      <ExperienceScenes />
       <main id="main" tabIndex={-1}>
-        <section className="hero" aria-labelledby="hero-title">
+        <section data-scene="hero" className="hero" aria-labelledby="hero-title">
           <div className="hero-copy wrap">
             <p className="eyebrow">Managed recovery for U.S. home improvement businesses</p>
             <h1 id="hero-title">
@@ -88,65 +90,13 @@ export default function Home() {
           </div>
         </section>
         <OperatingModel />
-        <section className="pilot" id="pilot">
-          <div className="wrap">
-            <div className="pilot-heading">
-              <div>
-                <p className="eyebrow">Paid Recovery Pilot</p>
-                <h2>
-                  A defined engagement.
-                  <br />
-                  Work carried through.
-                </h2>
-              </div>
-              <p className="duration">
-                <strong>30</strong>
-                <span>
-                  days
-                  <br />
-                  of managed work
-                </span>
-              </p>
-            </div>
-            <div className="pilot-composition">
-              <PilotPath />
-              <div className="pilot-point start">
-                <h3>Agree the start.</h3>
-                <p>
-                  Backlog, exclusions, messaging
-                  <br />
-                  and handoff rules.
-                </p>
-              </div>
-              <div className="pilot-point middle">
-                <h3>Start small. Stay involved.</h3>
-                <p>
-                  A supervised first batch,
-                  <br />
-                  managed follow-up and reply review.
-                </p>
-              </div>
-              <div className="pilot-point end">
-                <h3>Close with context.</h3>
-                <p>
-                  Interested-homeowner handoffs
-                  <br />
-                  and a closing report.
-                </p>
-              </div>
-            </div>
-            <div className="pilot-bottom">
-              <p>
-                The free audit comes first. If there is a fit, we agree scope and pricing privately
-                before requesting a customer export.
-              </p>
-              <a href="#audit">
-                Begin with the Free Recovery Audit <ArrowUpRight aria-hidden="true" />
-              </a>
-            </div>
+        <PilotEngagement />
+        <section className="bridge" data-scene="bridge">
+          <div className="bridge-residue" aria-hidden="true">
+            <i />
+            <i />
+            <b />
           </div>
-        </section>
-        <section className="bridge">
           <div className="wrap">
             <p>
               A quiet estimate is not always

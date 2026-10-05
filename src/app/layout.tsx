@@ -3,6 +3,7 @@ import "@fontsource-variable/manrope";
 import { site } from "@/lib/site";
 import { resolveSiteOrigin } from "@/lib/site-origin";
 import "./globals.css";
+import "./cinematic.css";
 
 const origin = resolveSiteOrigin();
 
