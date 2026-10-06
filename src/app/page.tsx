@@ -80,12 +80,25 @@ export default function Home() {
           </div>
           <div className="hero-foot wrap">
             <p>
-              Remodeling Â· Kitchens &amp; bathrooms Â· Windows &amp; doors Â· Exterior replacement
+              {
+                "Remodeling \u00B7 Kitchens & bathrooms \u00B7 Windows & doors \u00B7 Exterior replacement"
+              }
             </p>
             <a href="#how-it-works">
               See what moves forward <ArrowDown aria-hidden="true" />
             </a>
           </div>
+          <svg
+            className="hero-boundary"
+            viewBox="0 0 1440 66"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M 0 0 H 1440 V 44 C 1370 44 1320 66 1200 66 C 1040 66 1010 0 790 0 H 0 Z"
+              fill="var(--surface-deep)"
+            />
+          </svg>
         </section>
         <OperatingModel />
         <PilotEngagement />
@@ -96,7 +109,6 @@ export default function Home() {
               <path d="M -100 72 C 360 65 680 125 1080 258" />
               <path d="M -100 120 C 340 90 540 170 870 235" />
               <path d="M -100 160 C 220 130 480 240 690 260" />
-              <path className="residual-presence" d="M 770 424 Q 816 430 861 413" />
             </svg>
           </div>
           <div className="wrap">
