@@ -77,7 +77,7 @@ export function OperatingModel() {
           <p>
             Your CRM keeps the record. We do the considered follow-through.
             <span className="operating-instruction">
-              Change the fate of one illustrative opportunity.
+              Follow one illustrative opportunity through the decision.
             </span>
           </p>
         </div>

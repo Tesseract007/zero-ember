@@ -9,15 +9,30 @@ export function OperatingArt({ description }: { description: string }) {
       <title id="op-title">Considered selection and context-preserving handoff</title>
       <desc id="op-desc">{description}</desc>
       <defs>
-        <linearGradient id="op-plane">
+        <linearGradient id="op-plane" x1="0" y1="0" x2=".6" y2="1">
           <stop stopColor="var(--review-plane-light)" />
           <stop offset=".8" stopColor="var(--review-plane-dark)" />
           <stop offset="1" stopColor="var(--review-plane-edge)" />
         </linearGradient>
+        <radialGradient id="op-contact-shadow">
+          <stop stopColor="var(--surface-deep)" stopOpacity=".18" />
+          <stop offset="1" stopColor="var(--surface-deep)" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient
+          id="op-selection"
+          gradientUnits="userSpaceOnUse"
+          x1="24"
+          y1="194"
+          x2="312"
+          y2="212"
+        >
+          <stop stopColor="var(--ember-ink)" stopOpacity=".3" />
+          <stop offset=".6" stopColor="var(--ember-ink)" />
+          <stop offset="1" stopColor="var(--text-held)" />
+        </linearGradient>
       </defs>
       <g className="operating-ground" fill="var(--boundary)">
-        <ellipse cx="355" cy="307" rx="63" ry="11" opacity=".18" />
-        <path d="M 378 262 L 780 171 L 853 269 L 620 382 L 378 283 Z" opacity=".08" />
+        <ellipse cx="349" cy="324" rx="105" ry="30" fill="url(#op-contact-shadow)" />
       </g>
       <g className="backlog-lines" fill="none" stroke="var(--backlog-line)" strokeWidth="2">
         <path d="M 24 92 C 146 82 196 149 290 160" />
@@ -34,6 +49,17 @@ export function OperatingArt({ description }: { description: string }) {
         />
         <path d="M 291 222 Q 337 218 377 236 L 359 321 Q 312 302 277 278 Z" fill="url(#op-plane)" />
         <path d="M 377 236 L 382 242 L 365 329 L 359 321 Z" fill="var(--review-edge)" />
+        <path
+          d="M 307 108 Q 364 107 429 143 L 427 147 Q 364 113 307 112 Z"
+          fill="var(--review-plane-edge)"
+          opacity=".65"
+        />
+        <path
+          d="M 291 222 Q 337 218 377 236"
+          fill="none"
+          stroke="var(--review-edge)"
+          strokeWidth="1"
+        />
       </g>
       <g
         className="future-routes"
@@ -50,8 +76,8 @@ export function OperatingArt({ description }: { description: string }) {
         pathLength="1"
         d="M 24 194 C 151 163 208 199 293 208 L 312 212"
         fill="none"
-        stroke="var(--ember-ink)"
-        strokeWidth="4"
+        stroke="url(#op-selection)"
+        strokeWidth="3.7"
       />
       <path
         className="approval-stop"
@@ -105,10 +131,16 @@ export function OperatingArt({ description }: { description: string }) {
         <text x="295" y="47">
           Review &amp; client decision
         </text>
-        <text x="569" y="91">
+        <text className="follow-label" x="569" y="91">
           Approved follow-up
         </text>
-        <text x="803" y="255" textAnchor="middle" transform="translate(0 34)">
+        <text
+          className="return-label"
+          x="803"
+          y="255"
+          textAnchor="middle"
+          transform="translate(0 34)"
+        >
           Interested reply
         </text>
       </g>

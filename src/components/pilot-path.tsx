@@ -2,10 +2,25 @@ export function PilotPath() {
   return (
     <svg viewBox="0 0 1320 600" className="engagement-art" aria-hidden="true">
       <defs>
-        <linearGradient id="interval-surface" x1="0" y1="0" x2=".85" y2="1">
-          <stop stopColor="var(--pilot-plane-light)" stopOpacity=".7" />
-          <stop offset=".65" stopColor="var(--pilot-plane-dark)" stopOpacity=".25" />
-          <stop offset="1" stopColor="var(--surface-black)" stopOpacity=".6" />
+        <linearGradient id="interval-surface" x1=".1" y1="0" x2=".65" y2="1">
+          <stop stopColor="var(--pilot-plane-light)" stopOpacity=".65" />
+          <stop offset=".36" stopColor="var(--pilot-plane-dark)" stopOpacity=".25" />
+          <stop offset=".9" stopColor="var(--surface-black)" stopOpacity=".55" />
+          <stop offset="1" stopColor="var(--pilot-plane-light)" stopOpacity=".2" />
+        </linearGradient>
+        <linearGradient
+          id="interval-selected"
+          gradientUnits="userSpaceOnUse"
+          x1="16"
+          y1="366"
+          x2="1212"
+          y2="235"
+        >
+          <stop stopColor="var(--pilot-trace-in)" stopOpacity=".25" />
+          <stop offset=".25" stopColor="var(--pilot-trace-mid)" />
+          <stop offset=".65" stopColor="var(--pilot-trace-out)" />
+          <stop offset=".93" stopColor="var(--pilot-trace-mid)" />
+          <stop offset="1" stopColor="var(--pilot-trace-end)" />
         </linearGradient>
         <linearGradient id="interval-edge">
           <stop stopColor="var(--pilot-edge-in)" stopOpacity=".15" />
@@ -25,6 +40,18 @@ export function PilotPath() {
         fill="url(#interval-surface)"
       />
       <path
+        d="M 407 499 L 1100 373 L 1100 381 L 410 507 Z"
+        fill="var(--surface-black)"
+        opacity=".45"
+      />
+      <path
+        d="M 236 225 L 920 108"
+        fill="none"
+        stroke="var(--pilot-plane-light)"
+        strokeWidth=".75"
+        opacity=".45"
+      />
+      <path
         d="M 236 225 L 407 499 M 920 108 L 1100 373"
         stroke="url(#interval-edge)"
         strokeWidth="2"
@@ -36,7 +63,7 @@ export function PilotPath() {
         strokeWidth=".7"
         opacity=".2"
       />
-      <g className="interval-route" fill="none" stroke="var(--ember)">
+      <g className="interval-route" fill="none" stroke="url(#interval-selected)">
         <path
           d="M 16 366 C 116 369 208 271 316 299 C 435 331 470 431 591 361 S 847 218 964 255 Q 1079 306 1212 235"
           strokeWidth="2.4"

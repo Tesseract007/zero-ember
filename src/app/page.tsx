@@ -60,7 +60,7 @@ export default function Home() {
               <em>follow-through.</em>
             </h1>
             <p className="hero-intuition">
-              The estimate took work. A second look should be considered.
+              The estimate took work. Some conversations deserve a second look.
             </p>
             <p className="hero-description">
               Zero Ember reviews older unsold estimates and dormant qualified opportunities, manages
