@@ -68,12 +68,6 @@ export function OperatingModel() {
       <div className="wrap">
         <span id="operation" className="anchor-alias" />
         <span id="audit-example" className="anchor-alias" />
-        <div className="selection-arrival" aria-hidden="true">
-          <svg viewBox="0 0 140 48" fill="none">
-            <path d="M 112 -8 C 112 18 72 10 12 40" />
-            <path d="M 120 -8 C 120 24 80 16 20 46" />
-          </svg>
-        </div>
         <div className="section-heading">
           <h2 id="operation-title">
             Not every record
@@ -81,11 +75,10 @@ export function OperatingModel() {
             should move forward.
           </h2>
           <p>
-            Older estimates can fall out of structured follow-up.
-            <br />
-            Explore three conditions in the work.
-            <br />
-            Illustrative operating example. Not customer results.
+            Your CRM keeps the record. We do the considered follow-through.
+            <span className="operating-instruction">
+              Change the fate of one illustrative opportunity.
+            </span>
           </p>
         </div>
         <div className="choices" role="group" aria-label="Choose an operating condition">
@@ -108,6 +101,18 @@ export function OperatingModel() {
         <div className="operating-layout">
           <div className="operation-visual">
             <OperatingArt description={content.description} />
+            <div className="context-folio" aria-hidden={condition !== "reply"}>
+              <p className="folio-label">Context, carried back</p>
+              <div className="folio-leaves">
+                <span>Original inquiry</span>
+                <span>Relevant reply history</span>
+                <span>Relevant response context</span>
+                <span>Agreed next step</span>
+              </div>
+              <p className="folio-destination">
+                Your sales team <CornerDownLeft aria-hidden="true" />
+              </p>
+            </div>
           </div>
           <div className="explanation" id="op-explanation">
             <p className="state-label">{content.label}</p>
@@ -138,16 +143,6 @@ export function OperatingModel() {
                 )}
               </button>
             )}
-            {condition === "reply" && (
-              <div className="context-detail">
-                <p>Context accompanies the handoff:</p>
-                <ul>
-                  <li>Original inquiry</li>
-                  <li>Relevant reply history</li>
-                  <li>Agreed next step</li>
-                </ul>
-              </div>
-            )}
             <p className="status-line" role="status" aria-live="polite" aria-atomic="true">
               <Symbol aria-hidden="true" />
               <span>{content.status}</span>
@@ -162,7 +157,7 @@ export function OperatingModel() {
           </p>
         </noscript>
         <div className="operation-foot">
-          <p>A paired path represents the original context, never a count of records.</p>
+          <p>Illustrative operating example. Not customer records or results.</p>
           <p>
             Zero Ember works the approved scope.
             <br />

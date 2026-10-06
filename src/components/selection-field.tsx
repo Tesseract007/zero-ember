@@ -2,105 +2,109 @@ export function SelectionField() {
   return (
     <svg viewBox="0 0 900 800" className="field-svg" aria-hidden="true">
       <defs>
-        <linearGradient id="dormant">
-          <stop stopColor="var(--field-muted)" stopOpacity="0" />
-          <stop offset=".3" stopColor="var(--field-light)" />
-          <stop offset="1" stopColor="var(--field-dim)" stopOpacity=".1" />
+        <linearGradient id="field-distance" x1="0" y1="1" x2="1" y2="0">
+          <stop stopColor="var(--field-light)" stopOpacity="0" />
+          <stop offset=".55" stopColor="var(--field-light)" stopOpacity=".5" />
+          <stop offset="1" stopColor="var(--field-light)" stopOpacity="0" />
         </linearGradient>
-        <linearGradient id="surface" x1="0" y1="0" x2="1" y2=".2">
-          <stop stopColor="var(--plane-light)" />
-          <stop offset=".48" stopColor="var(--plane-mid)" />
-          <stop offset=".84" stopColor="var(--plane-dark)" />
-          <stop offset="1" stopColor="var(--plane-edge)" />
+        <linearGradient id="selection-face" x1=".15" y1="1" x2=".85" y2="0">
+          <stop stopColor="var(--plane-dark)" />
+          <stop offset=".55" stopColor="var(--plane-mid)" />
+          <stop offset=".88" stopColor="var(--plane-light)" />
+          <stop offset="1" stopColor="var(--plane-dark)" />
         </linearGradient>
-        <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1">
-          <stop stopColor="var(--edge-light)" />
-          <stop offset=".25" stopColor="var(--edge-neutral)" />
-          <stop offset=".5" stopColor="var(--edge-copper)" />
-          <stop offset=".73" stopColor="var(--edge-dark)" />
-          <stop offset="1" stopColor="var(--edge-base)" />
+        <linearGradient id="selection-cut" x1="0" y1="0" x2="1" y2="0">
+          <stop stopColor="var(--plane-dark)" />
+          <stop offset=".65" stopColor="var(--edge-neutral)" />
+          <stop offset=".93" stopColor="var(--edge-copper)" />
+          <stop offset="1" stopColor="var(--edge-dark)" />
         </linearGradient>
-        <linearGradient id="heat">
+        <linearGradient id="selection-trace">
           <stop stopColor="var(--ember)" stopOpacity="0" />
-          <stop offset=".45" stopColor="var(--trace-mid)" />
-          <stop offset=".58" stopColor="var(--ember-highlight)" />
-          <stop offset=".76" stopColor="var(--ember)" />
-          <stop offset="1" stopColor="var(--trace-end)" stopOpacity=".22" />
+          <stop offset=".42" stopColor="var(--trace-mid)" stopOpacity=".5" />
+          <stop offset=".65" stopColor="var(--ember-highlight)" />
+          <stop offset="1" stopColor="var(--ember)" stopOpacity=".12" />
         </linearGradient>
-        <radialGradient id="reflection">
-          <stop stopColor="var(--reflection)" stopOpacity=".16" />
-          <stop offset="1" stopColor="var(--surface-deep)" stopOpacity="0" />
+        <radialGradient id="selection-ground">
+          <stop stopColor="var(--surface-black)" stopOpacity=".8" />
+          <stop offset="1" stopColor="var(--surface-black)" stopOpacity="0" />
         </radialGradient>
+        <filter id="distance-soft" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="1.6" />
+        </filter>
       </defs>
       <ellipse
-        className="field-reflection"
-        cx="530"
-        cy="640"
-        rx="210"
-        ry="140"
-        fill="url(#reflection)"
+        cx="548"
+        cy="626"
+        rx="260"
+        ry="98"
+        fill="url(#selection-ground)"
+        transform="rotate(-14 548 626)"
       />
-      <g className="field-distance">
-        <g className="field-drift" fill="none" stroke="url(#dormant)">
-          <path d="M -30 88 C 175 8 235 23 398 100" strokeWidth="2" opacity="0.2" />
-          <path d="M -30 140 C 175 60 235 75 398 152" strokeWidth="3" opacity="0.3" />
-          <path d="M -30 200 C 175 120 235 135 398 212" strokeWidth="5" opacity="0.3" />
-          <path d="M -30 270 C 175 190 235 205 398 282" strokeWidth="2" opacity="0.4" />
-          <path d="M -30 350 C 175 270 235 285 398 362" strokeWidth="4" opacity="0.28" />
-          <path d="M -30 430 C 175 350 235 365 398 442" strokeWidth="2" opacity="0.4" />
-          <path d="M -30 495 C 175 415 235 430 398 507" strokeWidth="3" opacity="0.27" />
-          <path d="M -30 570 C 175 490 235 505 398 582" strokeWidth="5" opacity="0.25" />
-          <path d="M -30 650 C 175 570 235 585 398 662" strokeWidth="2" opacity="0.35" />
-          <path d="M -30 725 C 175 645 235 660 398 737" strokeWidth="2" opacity="0.18" />
+      <g className="field-distance" fill="none" stroke="url(#field-distance)">
+        <g className="field-drift" filter="url(#distance-soft)" strokeWidth="2">
+          <path d="M 76 152 C 310 57 581 123 821 313" />
+          <path d="M 22 240 C 283 136 540 204 796 331" />
+          <path d="M -26 668 C 215 561 553 394 778 345" />
         </g>
+        <path d="M -18 340 C 214 244 463 246 779 345" strokeWidth="1" opacity=".5" />
+        <path d="M -20 595 C 227 391 462 340 779 345" strokeWidth="1.5" opacity=".55" />
       </g>
       <g className="selection-plane">
         <path
-          d="M 420 115 Q 445 61 498 42 L 534 51 L 526 670 Q 493 717 437 744 L 401 725 L 410 471 L 435 462 L 437 354 L 414 343 Z"
+          d="M 366 153 Q 542 165 765 279 L 547 676 Q 393 637 252 545 Z"
           fill="var(--plane-shadow)"
-          opacity=".7"
-          transform="translate(24 12)"
+          transform="translate(18 9)"
+          opacity=".6"
         />
         <path
-          d="M 420 115 Q 445 61 498 42 L 491 664 Q 458 709 401 725 L 410 471 L 435 462 L 437 354 L 414 343 Z"
-          fill="url(#surface)"
+          d="M 350 145 Q 534 149 755 275 L 564 423 Q 460 367 310 372 Z"
+          fill="url(#selection-face)"
         />
-        <path d="M 498 42 L 534 51 L 526 670 L 491 664 Z" fill="url(#edge)" />
         <path
-          d="M 401 725 L 437 744 Q 493 717 526 670 L 491 664 Q 455 706 401 725"
-          fill="var(--plane-foot)"
+          d="M 350 145 Q 534 149 755 275 L 765 287 Q 548 169 361 160 Z"
+          fill="var(--plane-light)"
+          opacity=".4"
         />
-        <path d="M 498 43 L 491 664" stroke="var(--plane-rim)" strokeWidth="1.4" opacity=".55" />
         <path
-          d="M 424 128 L 419 330 M 414 488 L 407 699"
-          stroke="var(--plane-line)"
-          opacity=".32"
+          d="M 310 372 Q 460 367 564 423 L 571 436 Q 459 388 306 386 Z"
+          fill="url(#selection-cut)"
         />
+        <path d="M 755 275 L 765 287 L 571 436 L 564 423 Z" fill="var(--plane-foot)" />
+        <path d="M 366 172 Q 537 178 718 274" stroke="var(--plane-rim)" opacity=".2" fill="none" />
       </g>
       <g className="field-near">
-        <g className="field-selected" fill="none" stroke="url(#heat)" strokeLinecap="round">
+        <g className="field-selected" fill="none" stroke="url(#selection-trace)">
           <path
-            className="field-secondary"
-            d="M -20 287 C 191 213 254 262 427 355 C 531 412 651 291 912 287"
-            strokeWidth="3"
-          />
-          <path d="M 12 436 C 189 352 306 367 432 426 C 562 487 702 408 927 414" strokeWidth="6" />
-          <path
-            className="field-secondary"
-            d="M 11 563 C 178 490 302 458 423 475 C 544 493 656 551 919 532"
-            strokeWidth="2"
+            d="M -30 559 C 149 425 327 322 474 408 Q 516 436 568 432 C 678 421 752 535 921 495"
+            strokeWidth="3.2"
           />
           <path
-            d="M 30 444 C 189 362 303 377 430 436 C 561 497 702 418 927 424"
-            strokeWidth="1.25"
-            opacity=".7"
+            d="M -30 571 C 149 437 327 334 474 417 Q 516 445 568 441 C 678 430 752 544 921 504"
+            strokeWidth=".85"
+            opacity=".65"
           />
         </g>
       </g>
-      <g fill="var(--ember-highlight)">
-        <path d="M 487 385 l 6 -2 0 5 -6 2 Z" />
-        <path d="M 487 448 l 6 1 0 5 -6 -1 Z" />
+      <g className="selection-lower">
+        <path
+          d="M 306 397 Q 449 396 562 450 L 520 658 Q 405 605 260 530 Z"
+          fill="url(#selection-face)"
+        />
+        <path d="M 562 450 L 571 462 L 531 672 L 520 658 Z" fill="url(#selection-cut)" />
+        <path
+          d="M 260 530 Q 405 605 520 658 L 531 672 Q 386 626 252 545 Z"
+          fill="var(--plane-foot)"
+        />
+        <path
+          d="M 307 397 Q 450 396 562 450"
+          fill="none"
+          stroke="var(--ember)"
+          strokeWidth="1"
+          opacity=".4"
+        />
       </g>
+      <path d="M 562 425 L 568 428" stroke="var(--ember-highlight)" strokeWidth="2" opacity=".7" />
     </svg>
   );
 }

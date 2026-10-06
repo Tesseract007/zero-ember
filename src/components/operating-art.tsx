@@ -2,7 +2,7 @@ export function OperatingArt({ description }: { description: string }) {
   return (
     <svg
       className="operating-art"
-      viewBox="0 0 940 460"
+      viewBox="0 0 940 640"
       role="img"
       aria-labelledby="op-title op-desc"
     >
@@ -27,21 +27,23 @@ export function OperatingArt({ description }: { description: string }) {
         <path d="M 24 302 C 155 270 230 244 292 265" />
       </g>
       <g className="decision-plane">
+        <path d="M 307 108 Q 364 107 429 143 L 378 204 Q 332 186 291 187 Z" fill="url(#op-plane)" />
         <path
-          d="M 317 109 Q 333 88 363 78 L 357 287 Q 340 305 307 315 L 310 231 L 322 228 L 323 197 L 312 192 Z"
-          fill="url(#op-plane)"
+          d="M 291 187 Q 332 186 378 204 L 382 211 Q 332 195 290 195 Z"
+          fill="var(--review-edge)"
         />
-        <path d="M 363 78 L 379 84 L 373 291 L 357 287 Z" fill="var(--review-edge)" />
+        <path d="M 291 222 Q 337 218 377 236 L 359 321 Q 312 302 277 278 Z" fill="url(#op-plane)" />
+        <path d="M 377 236 L 382 242 L 365 329 L 359 321 Z" fill="var(--review-edge)" />
       </g>
       <g
         className="future-routes"
         fill="none"
         stroke="var(--future-path)"
         strokeWidth="1.6"
-        strokeDasharray="4 8"
+        opacity=".25"
       >
-        <path d="M 378 210 C 465 213 479 140 595 140 C 719 140 842 176 840 247 C 838 337 716 322 624 367" />
-        <path d="M 377 220 C 470 224 480 151 595 151 C 708 151 829 184 829 247 C 827 326 706 312 620 357" />
+        <path d="M 378 210 C 465 213 479 140 595 140 C 719 140 842 176 840 247 C 838 337 630 342 520 422" />
+        <path d="M 377 220 C 470 224 480 151 595 151 C 708 151 829 184 829 247 C 827 326 621 333 517 413" />
       </g>
       <path
         className="selected-in"
@@ -66,9 +68,9 @@ export function OperatingArt({ description }: { description: string }) {
       <path
         className="context-route"
         pathLength="1"
-        d="M 377 220 C 470 224 480 151 595 151 C 708 151 829 184 829 247 C 827 326 706 312 620 357"
+        d="M 377 220 C 470 224 480 151 595 151 C 708 151 829 184 829 247 C 827 326 621 333 517 413"
       />
-      <path className="handoff-route" pathLength="1" d="M 840 247 C 838 337 716 322 624 367" />
+      <path className="handoff-route" pathLength="1" d="M 840 247 C 838 337 630 342 520 422" />
       <g className="carried-context" aria-hidden="true">
         <rect x="-10" y="-3" width="20" height="4" rx="2" fill="var(--ember-ink)" />
         <rect x="-10" y="8" width="20" height="2" rx="1" fill="var(--context-path)" />
@@ -85,7 +87,7 @@ export function OperatingArt({ description }: { description: string }) {
       </g>
       <g className="reply-tip">
         <path
-          d="M 626 352 L 620 369 L 639 368"
+          d="M 524 408 L 517 425 L 536 421"
           fill="none"
           stroke="var(--ember-ink)"
           strokeWidth="3"
@@ -109,9 +111,6 @@ export function OperatingArt({ description }: { description: string }) {
         <text x="803" y="255" textAnchor="middle" transform="translate(0 34)">
           Interested reply
         </text>
-        <text x="456" y="411">
-          Your sales team, with context
-        </text>
       </g>
       <g
         className="hold-labels"
@@ -132,8 +131,12 @@ export function OperatingArt({ description }: { description: string }) {
         fontFamily="Manrope Variable,sans-serif"
         fontSize="15"
       >
-        <text x="410" y="259">
+        <text x="409" y="259">
           Hold for approval
+        </text>
+        <path d="M 24 500 H 187" stroke="var(--boundary)" />
+        <text x="24" y="532">
+          One record. A considered decision.
         </text>
       </g>
     </svg>

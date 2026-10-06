@@ -127,38 +127,6 @@ html {
 .operation {
   position: relative;
 }
-.selection-arrival {
-  position: absolute;
-  top: 0;
-  right: max(56px, calc((100% - 1328px) / 2));
-  width: 140px;
-  height: 48px;
-  overflow: hidden;
-  pointer-events: none;
-}
-.selection-arrival svg {
-  width: 100%;
-  height: 100%;
-  stroke: var(--ember-ink);
-  stroke-width: 1;
-  opacity: 0.35;
-}
-.selection-arrival path + path {
-  opacity: 0.45;
-}
-.operation[data-entered="true"] .selection-arrival {
-  animation: arrival var(--motion-narrative) var(--ease-reveal) both;
-}
-@keyframes arrival {
-  from {
-    opacity: 0.35;
-    transform: translateY(-10px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
 .operation-visual {
   perspective: 1200px;
 }
@@ -219,7 +187,7 @@ html {
 }
 .carried-context {
   offset-path: path(
-    "M 378 210 C 465 213 479 140 595 140 C 719 140 842 176 840 247 C 838 337 716 322 624 367"
+    "M 378 210 C 465 213 479 140 595 140 C 719 140 842 176 840 247 C 838 337 630 342 520 422"
   );
   offset-distance: 0%;
   offset-rotate: auto;
@@ -251,164 +219,6 @@ html {
 .choices button:active,
 .approval-button:active {
   transform: translateY(1px);
-}
-.pilot .duration {
-  align-items: baseline;
-  gap: 10px;
-  padding-top: 9px;
-}
-.pilot .duration strong {
-  font-size: 44px;
-  letter-spacing: -0.04em;
-}
-.pilot .duration span {
-  font-size: 13px;
-}
-.pilot-instruction {
-  margin-top: 26px;
-  font-size: 13px;
-  color: var(--pilot-muted);
-}
-.pilot-point {
-  max-width: 29%;
-}
-.pilot-point h3 {
-  margin-bottom: 8px;
-}
-.pilot-point button {
-  position: relative;
-  color: inherit;
-  background: none;
-  border: 0;
-  border-bottom: 1px solid var(--boundary-dark);
-  text-align: left;
-  padding: 9px 0;
-  min-height: 44px;
-  transition:
-    color var(--motion-ui) var(--ease-reveal),
-    border-color var(--motion-ui) var(--ease-reveal);
-}
-.pilot-point button[aria-pressed="true"] {
-  color: var(--ember-highlight);
-  border-color: var(--ember);
-}
-.pilot-point button:focus-visible {
-  outline-color: var(--ember-highlight);
-}
-.pilot-active-mark {
-  position: absolute;
-  left: -20px;
-  top: 50%;
-  width: 14px;
-  height: 14px;
-  transform: translateY(-50%);
-  visibility: hidden;
-}
-.pilot-point button[aria-pressed="true"] .pilot-active-mark {
-  visibility: visible;
-}
-.pilot-detail {
-  color: var(--text-soft-light);
-  font-size: 15px;
-  max-width: 780px;
-  min-height: 78px;
-  padding-top: 20px;
-}
-.pilot-envelope {
-  transform-origin: center;
-}
-.pilot[data-entered="true"] .pilot-envelope {
-  animation: envelope-resolve var(--motion-cinematic) var(--ease-reveal) both;
-}
-@keyframes envelope-resolve {
-  from {
-    opacity: 0.05;
-    transform: scaleY(0.92);
-  }
-  to {
-    opacity: 0.22;
-    transform: scaleY(1);
-  }
-}
-.pilot-carried {
-  offset-path: path("M 240 180 C 302 141 350 145 398 162 S 650 212 780 132 S 929 142 1000 145");
-  offset-distance: 0%;
-  offset-rotate: auto;
-  transition: offset-distance var(--motion-narrative) var(--ease-continue);
-}
-.pilot[data-stage="1"] .pilot-carried {
-  offset-distance: 50%;
-}
-.pilot[data-stage="2"] .pilot-carried {
-  offset-distance: 100%;
-}
-.pilot[data-instant="true"] * {
-  transition: none !important;
-}
-.bridge {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  padding-block: 80px 110px;
-}
-.bridge > .wrap {
-  position: relative;
-  z-index: 1;
-}
-.bridge p {
-  font-size: clamp(23px, 2.5vw, 36px);
-  line-height: 1.35;
-}
-.bridge::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 52px;
-  background: var(--surface-black);
-  clip-path: polygon(0 65%, 57% 65%, 65% 0, 100% 0, 100% 100%, 0 100%);
-}
-.bridge-residue {
-  position: absolute;
-  width: 40%;
-  right: 0;
-  top: 0;
-  bottom: 25px;
-}
-.bridge-residue i {
-  position: absolute;
-  width: 85%;
-  height: 1px;
-  top: 38%;
-  right: -9%;
-  background: var(--boundary);
-  transform: rotate(-14deg);
-  opacity: 0.5;
-}
-.bridge-residue i + i {
-  top: 44%;
-  opacity: 0.22;
-}
-.bridge-residue b {
-  position: absolute;
-  bottom: 24px;
-  left: 20%;
-  width: 25px;
-  height: 2px;
-  background: var(--ember-ink);
-  transform: rotate(-28deg);
-}
-.bridge[data-entered="true"] .bridge-residue i {
-  animation: residue-quiet var(--motion-cinematic) var(--ease-reveal) both;
-}
-@keyframes residue-quiet {
-  from {
-    opacity: 0.5;
-    transform: translateX(-12px) rotate(-14deg);
-  }
-  to {
-    opacity: 0.15;
-    transform: rotate(-14deg);
-  }
 }
 .accountability {
   padding-block: 56px;
@@ -547,5 +357,609 @@ html {
   .selection-plane,
   .field-selected {
     transform: none !important;
+  }
+}
+
+/* Phase 2.5: authored scenes, with stable geometry and no scroll interception. */
+.hero-copy {
+  min-height: 704px;
+}
+.hero-intuition {
+  position: relative;
+  max-width: 410px;
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--surface-light);
+  margin-top: 27px;
+  text-wrap: pretty;
+}
+.hero .hero-description {
+  margin-top: 13px;
+  max-width: 427px;
+  font-size: 15px;
+}
+.hero-object {
+  width: 68%;
+  right: -5%;
+  top: -8px;
+  height: 770px;
+  transform-origin: 63% 53%;
+}
+.field-distance {
+  opacity: 0.64;
+}
+.field-selected {
+  opacity: 1;
+}
+.selection-plane {
+  transform-origin: 58% 52%;
+}
+.hero[data-entered="true"] .selection-plane {
+  animation: none;
+}
+.hero[data-entered="true"] .field-selected {
+  animation: selection-recognition var(--motion-cinematic) var(--ease-reveal) both;
+}
+@keyframes selection-recognition {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.field-caption {
+  right: max(56px, calc((100% - 1328px) / 2));
+  bottom: 115px;
+  max-width: 240px;
+}
+.field-caption small {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--text-muted-light);
+}
+.hero-foot::before {
+  opacity: 0.5;
+}
+.operation {
+  position: relative;
+  padding-top: 100px;
+}
+.operation::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 39%;
+  height: 26px;
+  background: var(--surface-deep);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 22% 100%);
+}
+.operating-instruction {
+  display: block;
+  margin-top: 14px;
+  font-size: 12px;
+}
+.operating-layout {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 38px;
+  align-items: start;
+}
+.operation-visual {
+  position: relative;
+  margin-top: 32px;
+}
+.operating-art {
+  transform: none;
+}
+.explanation {
+  padding-top: 76px;
+  min-height: 400px;
+}
+.backlog-lines {
+  opacity: 0.3;
+}
+.operation[data-state="reply"] .backlog-lines {
+  opacity: 0.12;
+}
+.future-routes {
+  opacity: 0.28;
+}
+.decision-plane {
+  transform: none !important;
+}
+.context-folio {
+  position: absolute;
+  left: 44%;
+  top: 57%;
+  width: 51%;
+  opacity: 0;
+  transform: translate(40px, -24px) rotate(-7deg);
+  transform-origin: 15% 30%;
+  transition:
+    transform var(--motion-narrative) var(--ease-reveal),
+    opacity var(--motion-fast) var(--ease-reveal);
+  pointer-events: none;
+}
+.operation[data-state="reply"] .context-folio {
+  opacity: 1;
+  transform: none;
+}
+.operation[data-state="held"] .context-folio {
+  transition: none;
+}
+.folio-label {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--text-muted-dark);
+  margin-bottom: 10px;
+}
+.folio-leaves {
+  position: relative;
+  transform: rotate(-4deg);
+  padding-bottom: 8px;
+}
+.folio-leaves::before {
+  content: "";
+  position: absolute;
+  inset: 15px 5px -3px 13px;
+  background: var(--surface-deep);
+  opacity: 0.08;
+  transform: skewY(-3deg);
+}
+.folio-leaves span {
+  position: relative;
+  display: block;
+  padding: 10px 16px 10px 24px;
+  margin-top: -1px;
+  font-size: 13px;
+  line-height: 1.2;
+  color: var(--surface-light);
+  background: var(--surface-deep);
+  clip-path: polygon(0 0, 94% 0, 100% 100%, 5% 100%);
+}
+.folio-leaves span:nth-child(2) {
+  margin-left: 11px;
+  background: var(--surface-pilot);
+}
+.folio-leaves span:nth-child(3) {
+  margin-left: 22px;
+  background: var(--plane-mid);
+}
+.folio-leaves span:nth-child(4) {
+  margin-left: 33px;
+  background: var(--surface-pause);
+  color: var(--text-primary-dark);
+  box-shadow: inset 0 -2px var(--ember-ink);
+}
+.folio-destination {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--text-primary-dark);
+  padding-top: 16px;
+  padding-left: 27px;
+}
+.folio-destination svg {
+  width: 17px;
+  height: 17px;
+}
+.pilot {
+  padding-top: 82px;
+}
+.pilot .duration {
+  align-items: baseline;
+  gap: 10px;
+  padding-top: 10px;
+}
+.pilot .duration strong {
+  font-size: 48px;
+  letter-spacing: -0.04em;
+}
+.pilot .duration span {
+  font-size: 13px;
+}
+.engagement-scene {
+  position: relative;
+  min-height: 590px;
+  margin-top: 10px;
+}
+.engagement-art {
+  position: absolute;
+  width: 100%;
+  height: auto;
+  top: 0;
+  left: 0;
+}
+.engagement-note {
+  position: absolute;
+  max-width: 280px;
+  z-index: 1;
+}
+.engagement-note h3 {
+  font-size: 23px;
+  letter-spacing: -0.03em;
+  line-height: 1.3;
+  margin-bottom: 10px;
+}
+.engagement-note p {
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--text-muted-light);
+}
+.engagement-kicker {
+  display: block;
+  font-size: 11px;
+  color: var(--ember);
+  margin-bottom: 15px;
+}
+.engagement-entry {
+  left: 0;
+  top: 67px;
+  max-width: 245px;
+}
+.engagement-work {
+  left: 40%;
+  top: 125px;
+  max-width: 280px;
+}
+.engagement-exit {
+  right: 0;
+  top: 380px;
+  max-width: 290px;
+}
+.engagement-exclusion {
+  position: absolute;
+  left: 0;
+  top: 520px;
+  color: var(--text-muted-light);
+  font-size: 11px;
+}
+.interval-route {
+  opacity: 0.85;
+}
+.pilot[data-entered="true"] .interval-surface {
+  animation: interval-recognition var(--motion-cinematic) var(--ease-reveal) both;
+}
+@keyframes interval-recognition {
+  from {
+    opacity: 0.45;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.pilot-bottom {
+  margin-top: 0;
+  padding-top: 24px;
+  border-top: 1px solid var(--boundary-dark);
+}
+.bridge {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 560px;
+  padding: 200px 0 115px;
+  background: var(--surface-black);
+  color: var(--surface-light);
+}
+.bridge::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    180deg,
+    var(--surface-pilot),
+    var(--surface-deep) 24%,
+    var(--surface-black) 77%
+  );
+}
+.bridge::after {
+  display: none;
+}
+.bridge > .wrap {
+  position: relative;
+  display: block;
+}
+.bridge p {
+  font-size: clamp(32px, 3.4vw, 48px);
+  line-height: 1.25;
+  max-width: 800px;
+  letter-spacing: -0.035em;
+}
+.bridge span {
+  display: inline-flex;
+  align-items: center;
+  gap: 32px;
+  margin-top: 56px;
+  font-size: 12px;
+  color: var(--text-muted-light);
+}
+.bridge-residue {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.bridge-residue svg {
+  width: 100%;
+  height: 100%;
+}
+.bridge-residue path {
+  fill: none;
+  stroke: var(--pilot-muted);
+  stroke-width: 0.8;
+  opacity: 0.12;
+}
+.bridge-residue path:nth-child(2) {
+  opacity: 0.08;
+}
+.bridge-residue path:nth-child(3) {
+  opacity: 0.05;
+}
+.bridge-residue path:nth-child(4) {
+  opacity: 0.03;
+}
+.bridge-residue .residual-presence {
+  stroke: var(--ember);
+  stroke-width: 1.5;
+  opacity: 0.45;
+}
+.bridge[data-entered="true"] .bridge-residue path:not(.residual-presence) {
+  animation: peripheral-falloff 1800ms var(--ease-reveal) both;
+}
+@keyframes peripheral-falloff {
+  to {
+    opacity: 0.015;
+  }
+}
+@media (min-width: 851px) and (max-width: 1200px) {
+  .hero-copy {
+    min-height: 698px;
+  }
+  .hero-object {
+    width: 71%;
+    right: -9%;
+    top: 15px;
+    height: 685px;
+  }
+  .hero-intuition {
+    max-width: 345px;
+    font-size: 17px;
+  }
+  .hero .hero-description {
+    max-width: 345px;
+    font-size: 14px;
+  }
+  .field-caption {
+    right: 36px;
+    bottom: 112px;
+    max-width: 200px;
+  }
+  .operating-layout {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    gap: 24px;
+  }
+  .explanation {
+    padding-top: 54px;
+  }
+  .operation-visual {
+    min-height: 470px;
+  }
+  .context-folio {
+    top: 54%;
+    left: 32%;
+    width: 65%;
+  }
+  .folio-leaves span {
+    font-size: 12px;
+    padding-block: 9px;
+  }
+  .engagement-scene {
+    min-height: 560px;
+  }
+  .engagement-entry {
+    top: 44px;
+    max-width: 220px;
+  }
+  .engagement-work {
+    left: 40%;
+    top: 75px;
+    max-width: 245px;
+  }
+  .engagement-exit {
+    top: 320px;
+    max-width: 260px;
+  }
+  .engagement-exclusion {
+    top: 475px;
+  }
+}
+@media (max-width: 850px) {
+  .hero-copy {
+    min-height: 730px;
+  }
+  .hero-object {
+    right: -26%;
+    top: 125px;
+    width: 85%;
+    height: 610px;
+  }
+  .hero-intuition {
+    max-width: 360px;
+    font-size: 17px;
+  }
+  .hero .hero-description {
+    max-width: 345px;
+    font-size: 14px;
+  }
+  .operating-layout {
+    display: block;
+  }
+  .operation {
+    padding-top: 60px;
+  }
+  .context-folio {
+    left: 44%;
+    width: 50%;
+  }
+  .explanation {
+    padding-top: 30px;
+    min-height: 260px;
+  }
+  .engagement-scene {
+    min-height: 620px;
+  }
+  .engagement-art {
+    top: 140px;
+  }
+  .engagement-entry {
+    top: 36px;
+    max-width: 220px;
+  }
+  .engagement-work {
+    top: 200px;
+    left: 43%;
+    max-width: 245px;
+  }
+  .engagement-exit {
+    top: 450px;
+    max-width: 280px;
+  }
+  .engagement-exclusion {
+    top: 520px;
+    max-width: 170px;
+  }
+  .bridge {
+    min-height: 500px;
+    padding: 170px 0 100px;
+  }
+}
+@media (max-width: 600px) {
+  .hero-copy {
+    min-height: 0;
+  }
+  .hero-intuition {
+    font-size: 16px;
+    margin-top: 24px;
+    max-width: 310px;
+  }
+  .hero .hero-description {
+    max-width: none;
+  }
+  .hero-object {
+    position: relative;
+    top: auto;
+    right: auto;
+    width: 112%;
+    height: 360px;
+    margin: 0 0 -5px -6%;
+  }
+  .field-caption {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    max-width: none;
+    margin: 0 20px 22px;
+  }
+  .field-caption small {
+    max-width: 245px;
+    font-size: 11px;
+  }
+  .operation::before {
+    height: 14px;
+  }
+  .operation-visual {
+    margin-top: 28px;
+    min-height: 340px;
+    padding-bottom: 42px;
+  }
+  .context-folio {
+    top: 52%;
+    left: 28%;
+    width: 69%;
+  }
+  .folio-label {
+    font-size: 10px;
+    margin-bottom: 5px;
+  }
+  .folio-leaves span {
+    font-size: 11px;
+    padding: 7px 10px 7px 16px;
+  }
+  .folio-destination {
+    padding-top: 8px;
+    font-size: 11px;
+  }
+  .explanation {
+    min-height: 315px;
+  }
+  .pilot .duration {
+    margin-top: 24px;
+  }
+  .pilot .duration strong {
+    font-size: 38px;
+  }
+  .engagement-scene {
+    min-height: 720px;
+    margin-top: 25px;
+  }
+  .engagement-art {
+    width: 850px;
+    max-width: none;
+    left: -244px;
+    top: 158px;
+    transform: rotate(72deg);
+    opacity: 0.48;
+  }
+  .engagement-note {
+    left: 42px;
+    right: auto;
+    max-width: calc(100% - 42px);
+  }
+  .engagement-entry {
+    top: 25px;
+  }
+  .engagement-work {
+    top: 250px;
+  }
+  .engagement-exit {
+    top: 485px;
+  }
+  .engagement-note h3 {
+    font-size: 22px;
+  }
+  .engagement-note p {
+    font-size: 14px;
+  }
+  .engagement-exclusion {
+    top: 675px;
+    left: 42px;
+    max-width: none;
+  }
+  .bridge {
+    min-height: 450px;
+    padding: 135px 0 100px;
+  }
+  .bridge p {
+    font-size: 30px;
+  }
+  .bridge span {
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .context-folio {
+    transform: none;
+    transition: none;
+  }
+  .hero[data-entered="true"] .field-selected,
+  .pilot[data-entered="true"] .interval-surface,
+  .bridge[data-entered="true"] .bridge-residue path {
+    animation: none;
   }
 }

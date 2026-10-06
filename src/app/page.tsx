@@ -59,6 +59,9 @@ export default function Home() {
               <br />
               <em>follow-through.</em>
             </h1>
+            <p className="hero-intuition">
+              The estimate took work. A second look should be considered.
+            </p>
             <p className="hero-description">
               Zero Ember reviews older unsold estimates and dormant qualified opportunities, manages
               client-approved email follow-up, and returns interested conversations to your sales
@@ -73,16 +76,11 @@ export default function Home() {
             <SelectionField />
           </SelectionDepth>
           <div className="field-caption">
-            <p>
-              Considered selection.
-              <br />
-              Context carried forward.
-            </p>
-            <small>Conceptual paths, not customer data or results.</small>
+            <small>Conceptual study of selection. Not customer data or results.</small>
           </div>
           <div className="hero-foot wrap">
             <p>
-              Remodeling · Kitchens &amp; bathrooms · Windows &amp; doors · Exterior replacement
+              Remodeling Â· Kitchens &amp; bathrooms Â· Windows &amp; doors Â· Exterior replacement
             </p>
             <a href="#how-it-works">
               See what moves forward <ArrowDown aria-hidden="true" />
@@ -93,9 +91,13 @@ export default function Home() {
         <PilotEngagement />
         <section className="bridge" data-scene="bridge">
           <div className="bridge-residue" aria-hidden="true">
-            <i />
-            <i />
-            <b />
+            <svg viewBox="0 0 1440 600" preserveAspectRatio="none">
+              <path d="M -100 30 C 410 50 750 100 1140 230" />
+              <path d="M -100 72 C 360 65 680 125 1080 258" />
+              <path d="M -100 120 C 340 90 540 170 870 235" />
+              <path d="M -100 160 C 220 130 480 240 690 260" />
+              <path className="residual-presence" d="M 770 424 Q 816 430 861 413" />
+            </svg>
           </div>
           <div className="wrap">
             <p>

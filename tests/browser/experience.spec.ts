@@ -44,22 +44,17 @@ test("rapid approval reversal never leaves outreach visible in a held state", as
   await expect(op.getByRole("status")).toContainText("No outreach");
 });
 
-test("pilot works by keyboard and touch with stable section height", async ({ page }) => {
-  for (const width of [1024, 768, 390, 320]) {
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto("/#pilot");
-    const pilot = page.locator("#pilot");
-    const initialHeight = (await pilot.boundingBox())!.height;
-    await pilot.getByRole("button", { name: "Start small. Stay involved." }).press("Enter");
-    await expect(pilot.getByRole("status")).toContainText("Opt-outs stay excluded");
-    await expect(pilot).toHaveAttribute("data-instant", "true");
-    await pilot.getByRole("button", { name: "Close with context." }).click();
-    await expect(pilot.getByRole("status")).toContainText("continuation is agreed separately");
-    expect(Math.abs((await pilot.boundingBox())!.height - initialHeight)).toBeLessThan(2);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
-      true,
-    );
+test("pilot explains the complete bounded engagement without stage controls", async ({ page }) => {
+  await page.goto("/#pilot");
+  const pilot = page.locator("#pilot");
+  await expect(pilot.getByRole("button")).toHaveCount(0);
+  for (const name of ["Agree the start.", "Start small. Stay involved.", "Close with context."]) {
+    await expect(pilot.getByRole("heading", { name, exact: true })).toBeVisible();
   }
+  await expect(pilot).toContainText("Any continuation is a separate decision");
+  await expect(
+    pilot.getByRole("link", { name: "Begin with the Free Recovery Audit" }),
+  ).toHaveAttribute("href", "#audit");
 });
 
 test("chapter reload and history preserve navigation without scroll interception", async ({

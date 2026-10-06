@@ -1,42 +1,9 @@
-"use client";
-
-import { useState } from "react";
-import { ArrowUpRight, Check } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { PilotPath } from "./pilot-path";
 
-const stages = [
-  {
-    name: "Agree the start.",
-    summary: "Backlog, exclusions, messaging and handoff rules.",
-    detail:
-      "Before any customer export: agree the scope, transfer method and responsibilities. Your team approves the eligible audience and message copy.",
-  },
-  {
-    name: "Start small. Stay involved.",
-    summary: "A supervised first batch, managed follow-up and reply review.",
-    detail:
-      "Zero Ember manages the approved email follow-up. Opt-outs stay excluded, and unclear replies remain in human review.",
-  },
-  {
-    name: "Close with context.",
-    summary: "Interested-homeowner handoffs and a closing report.",
-    detail:
-      "Your sales team receives the inquiry history, relevant replies and agreed next step. The engagement closes with a report; continuation is agreed separately.",
-  },
-] as const;
-
 export function PilotEngagement() {
-  const [stage, setStage] = useState(0);
-  const [instant, setInstant] = useState(false);
   return (
-    <section
-      className="pilot"
-      id="pilot"
-      data-scene="pilot"
-      data-stage={stage}
-      data-instant={instant}
-      aria-labelledby="pilot-title"
-    >
+    <section className="pilot" id="pilot" data-scene="pilot" aria-labelledby="pilot-title">
       <div className="wrap">
         <div className="pilot-heading">
           <div>
@@ -56,42 +23,37 @@ export function PilotEngagement() {
             </span>
           </p>
         </div>
-        <p className="pilot-instruction">Explore the responsibilities within the engagement.</p>
-        <div className="pilot-composition">
+        <div className="engagement-scene">
           <PilotPath />
-          {stages.map((item, index) => (
-            <div className={`pilot-point ${["start", "middle", "end"][index]}`} key={item.name}>
-              <h3>
-                <button
-                  type="button"
-                  aria-pressed={stage === index}
-                  aria-controls="pilot-detail"
-                  onClick={(event) => {
-                    setInstant(event.detail === 0);
-                    setStage(index);
-                  }}
-                >
-                  {item.name}
-                  <Check className="pilot-active-mark" aria-hidden="true" />
-                </button>
-              </h3>
-              <p>{item.summary}</p>
-            </div>
-          ))}
+          <div className="engagement-note engagement-entry">
+            <span className="engagement-kicker">Before the work</span>
+            <h3>Agree the start.</h3>
+            <p>
+              Scope, eligible records, exclusions and messaging. Approved before a customer export.
+            </p>
+          </div>
+          <div className="engagement-note engagement-work">
+            <span className="engagement-kicker">Inside the agreed scope</span>
+            <h3>Start small. Stay involved.</h3>
+            <p>
+              A supervised first batch. Managed email follow-up. Unclear replies stay in human
+              review.
+            </p>
+          </div>
+          <div className="engagement-note engagement-exit">
+            <span className="engagement-kicker">A defined close</span>
+            <h3>Close with context.</h3>
+            <p>
+              Interested conversations return to your team. A closing report completes the
+              engagement.
+            </p>
+          </div>
+          <p className="engagement-exclusion">Opt-outs and exclusions remain outside.</p>
         </div>
-        <p
-          className="pilot-detail"
-          id="pilot-detail"
-          role="status"
-          aria-live="polite"
-          aria-atomic="true"
-        >
-          {stages[stage].detail}
-        </p>
         <div className="pilot-bottom">
           <p>
-            The free audit comes first. If there is a fit, we agree scope and pricing privately
-            before requesting a customer export.
+            The free audit comes first. Scope and pricing are agreed privately. Any continuation is
+            a separate decision.
           </p>
           <a href="#audit">
             Begin with the Free Recovery Audit <ArrowUpRight aria-hidden="true" />
