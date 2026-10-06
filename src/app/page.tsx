@@ -95,7 +95,7 @@ export default function Home() {
             aria-hidden="true"
           >
             <path
-              d="M 0 0 H 1440 V 44 C 1370 44 1320 66 1200 66 C 1040 66 1010 0 790 0 H 0 Z"
+              d="M 0 -1 H 1440 V 66 H 1100 L 910 0 H 0 Z"
               fill="var(--surface-deep)"
             />
           </svg>

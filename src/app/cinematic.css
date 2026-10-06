@@ -418,7 +418,7 @@ html {
   color: var(--text-muted-light);
 }
 .hero-foot::before {
-  opacity: 0;
+  display: none;
 }
 .operation {
   position: relative;
@@ -780,6 +780,8 @@ html {
     height: 66px;
     background: var(--surface-light);
     pointer-events: none;
+    /* Cover fractional-pixel seams above the cut without adding a separator. */
+    box-shadow: 0 -1px var(--surface-deep);
   }
   .hero-foot a {
     transform: translateY(64px);
