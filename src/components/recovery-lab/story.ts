@@ -8,41 +8,41 @@ export const chapters = [
     detail: "One opportunity is selected from an agreed backlog. The rest remain quiet.",
   },
   {
-    time: 2,
+    time: 2.5,
     title: "Under review",
     detail: "The original context is considered before anyone is contacted.",
   },
   {
-    time: 4.2,
+    time: 5,
     title: "Awaiting client approval",
     detail:
       "A deliberate stop. Records, exclusions, channels and messaging remain under client control.",
   },
   {
-    time: 7.1,
+    time: 8.5,
     title: "Approved follow-up",
     detail:
       "For this illustrative path, the client approves continuation. The same estimate moves forward.",
   },
   {
-    time: 10.2,
+    time: 12.3,
     title: "Interested reply",
     detail:
       "The conversation changes direction. Interest returns to the business, not into another outbound sequence.",
   },
   {
-    time: 12.2,
-    title: "Context assembled",
+    time: 14.7,
+    title: "Context comes together",
     detail:
       "The original inquiry, relevant history, response context and agreed next step are kept together.",
   },
   {
-    time: 14.7,
+    time: 19,
     title: "Returned with context",
     detail: "One bound handoff reaches your sales team. Your team takes the next conversation.",
   },
   {
-    time: 17.8,
+    time: 22.4,
     title: "Back with your team",
     detail:
       "The recovery journey ends here. This illustrates the process, not a promised response or customer result.",
@@ -94,9 +94,9 @@ export const contextLayers = [
   "Relevant response context",
   "Agreed next step",
 ];
-export const duration = 18.8;
+export const duration = 23.6;
 // Resolved poses keep manually stepped and reduced-motion chapters meaningful.
-export const chapterPoses = [0, 4.1, 6.7, 10.15, 12.15, 14.6, 17.75, duration];
+export const chapterPoses = [0, 4.9, 8.4, 12.25, 14.65, 18.8, 22.3, duration];
 export const chapterAt = (time: number) =>
   Math.max(
     0,

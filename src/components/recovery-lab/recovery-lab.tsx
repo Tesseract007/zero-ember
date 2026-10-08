@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ArrowLeft, ArrowRight, Pause, Play, RotateCcw } from "lucide-react";
 import {
   chapterAt,
@@ -32,6 +32,7 @@ const modes: { id: Mode; title: string; caption: string }[] = [
 export default function RecoveryLab() {
   const host = useRef<HTMLDivElement>(null);
   const anchorRefs = useRef<Partial<Record<Zone, HTMLButtonElement>>>({});
+  const contextRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const controller = useRef<SceneController | null>(null);
   const [state, setState] = useState<SceneState>(initial);
   const [ready, setReady] = useState(false);
@@ -52,6 +53,7 @@ export default function RecoveryLab() {
           controller.current = createRecoveryScene({
             host: element,
             anchors: anchorRefs.current,
+            contextAnchors: contextRefs.current,
             onState: (value) => {
               if (!cancelled) setState(value);
             },
@@ -124,12 +126,11 @@ export default function RecoveryLab() {
     <main className={styles.lab}>
       <header className={styles.masthead}>
         <span className={styles.wordmark}>ZERO EMBER</span>
-        <span>Recovery system / Spatial study 01</span>
+        <span>Recovery system / Asymmetric decision terrain</span>
         <span className={styles.private}>Private prototype</span>
       </header>
       <div className={styles.intro}>
         <div>
-          <p className={styles.eyebrow}>Selection. Judgment. Continuation.</p>
           <h1>
             One estimate.
             <br />
@@ -144,7 +145,7 @@ export default function RecoveryLab() {
       <section className={styles.experience} aria-label="Interactive recovery system">
         <div className={styles.toolbar}>
           <div className={styles.modes} role="group" aria-label="Experience mode">
-            {modes.map((item, index) => (
+            {modes.map((item) => (
               <button
                 key={item.id}
                 type="button"
@@ -152,11 +153,7 @@ export default function RecoveryLab() {
                 onClick={() => mode(item.id)}
                 disabled={!ready && !failed}
               >
-                <span className={styles.modeNumber}>0{index + 1}</span>
-                <span>
-                  {item.title}
-                  <small>{item.caption}</small>
-                </span>
+                {item.title}
               </button>
             ))}
           </div>
@@ -193,33 +190,52 @@ export default function RecoveryLab() {
                 {zones[zone].label}
               </button>
             ))}
+            {contextLayers.map((label, index) => (
+              <span
+                key={label}
+                hidden
+                aria-hidden="true"
+                className={styles.contextAnchor}
+                style={{ "--layer": index } as CSSProperties}
+                ref={(element) => {
+                  contextRefs.current[index] = element;
+                }}
+              >
+                <small>0{index + 1}</small>
+                {label}
+              </span>
+            ))}
           </div>
           {!ready && (
             <div className={styles.fallback}>
               <svg
                 viewBox="0 0 1000 440"
                 role="img"
-                aria-label="Static recovery landscape: selected estimate, approval boundary, held paths and a bound context handoff."
+                aria-label="Static plan of the asymmetric decision terrain: a closed seam divides selection from follow-up. Exclusions end in a sealed branch. Human review stays held. A separate return leads to a receiving fold."
               >
-                <path d="M90 251 320 112 853 172 925 274 658 395 224 345Z" fill="#193b2c" />
-                <path d="M111 248 322 137 497 174 369 275Z" fill="#cdd5c5" />
-                <path d="m388 260 62-179 74 65-41 124Z" fill="#365448" />
-                <path d="m450 81 104 85-30-20Z" fill="#10241d" />
+                <path d="M65 140 260 70 416 160 350 225 85 216Z" fill="#adb9a3" />
+                <path d="M70 143 260 84 370 149 315 192 100 185Z" fill="#d4d3bf" />
+                <path d="M390 45 432 57 482 247 440 229Z" fill="#15362b" />
+                <path d="M454 90 487 105 552 279 505 260Z" fill="#284c3d" />
+                <path d="M508 168 865 88 910 139 533 223Z" fill="#d4d3bf" />
                 <path
-                  d="M167 243C305 236 360 255 422 253S666 192 803 256C877 308 534 385 313 311"
+                  d="M262 204 276 277 314 269 314 203M335 140 330 80 369 55"
+                  fill="none"
+                  stroke="#677a65"
+                  strokeWidth="13"
+                />
+                <path d="M264 280 318 270" stroke="#15362b" strokeWidth="15" />
+                <path d="M788 270 371 379 211 370 285 310Z" fill="#15362b" />
+                <path d="M212 306 293 288 326 339 223 362Z" fill="#d4d3bf" />
+                <path
+                  d="M137 166 407 185M548 187 850 118M766 286 291 340"
                   fill="none"
                   stroke="#d58a66"
                   strokeWidth="2.5"
                 />
-                <path
-                  d="m437 256 59-92m-48 80 116-39"
-                  fill="none"
-                  stroke="#829581"
-                  strokeWidth="2"
-                />
-                <path d="m499 149-4 28m62 17 17 15" stroke="#10241d" strokeWidth="7" />
+                <path d="M425 149 445 212" fill="none" stroke="#829581" strokeWidth="2" />
                 <g
-                  transform={`translate(${state.mode === "estimate" && chapter >= 5 ? "321 305" : "195 241"})`}
+                  transform={`translate(${state.mode === "estimate" && chapter >= 5 ? "272 333" : "185 166"})`}
                 >
                   <path d="m-23-5 28-12 32 14-29 16Z" fill="#d58a66" />
                   <path d="m-23-11 28-12 32 14-29 16Z" fill="#eef0e4" />
@@ -240,22 +256,16 @@ export default function RecoveryLab() {
               <br />
               Not customer data or results.
             </span>
-            <span>
-              {stepped ? "Manual journey available below" : "Drag gently to change perspective"}
-              <small>Scrolling stays with the page</small>
-            </span>
           </div>
         </div>
 
         <div className={styles.readout}>
           <div className={styles.narrative} aria-live="polite" aria-atomic="true">
-            <p className={styles.eyebrow}>
-              {state.mode === "estimate"
-                ? `One illustrative approved path / ${String(chapter + 1).padStart(2, "0")}`
-                : state.mode === "boundaries"
-                  ? "Client control, made visible"
-                  : "Managed recovery, not indiscriminate outreach"}
-            </p>
+            {state.mode === "estimate" && (
+              <span className={styles.chapter}>
+                Illustrative approved path / {String(chapter + 1).padStart(2, "0")}
+              </span>
+            )}
             <h2>{title}</h2>
             <p>{detail}</p>
           </div>
@@ -319,7 +329,7 @@ export default function RecoveryLab() {
                 <p className={styles.hint}>
                   {stepped
                     ? "Step through without camera animation."
-                    : "19 seconds. Dragging pauses the journey."}
+                    : "24 seconds. Dragging pauses the journey."}
                 </p>
                 {chapter >= 5 && (
                   <ol className={styles.packetLegend} aria-label="Context preserved in the packet">
@@ -359,7 +369,11 @@ export default function RecoveryLab() {
         </div>
       </section>
       <footer className={styles.footer}>
-        <span>Nothing proceeds merely because it can.</span>
+        <span>
+          {stepped
+            ? "Manual journey available"
+            : "Drag gently to inspect. Scroll stays with the page."}
+        </span>
         <span>Prototype only / No customer records / No live outreach</span>
       </footer>
     </main>
