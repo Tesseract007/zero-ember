@@ -1,0 +1,220 @@
+{
+  "milestone": "V3-M0",
+  "canonical": "assets/recovery-v3/recovery-atelier-m0.blend",
+  "recipe": "assets/recovery-v3/author.py",
+  "runtime": [
+    "atelier-core.glb",
+    "atelier-detail.glb"
+  ],
+  "coreMeshes": 91,
+  "detailMeshes": 44,
+  "triangles": 137824,
+  "anchors": {
+    "ARCHIVE_EXTRACT": [
+      -3.62,
+      0.77,
+      1.3
+    ],
+    "REVIEW_REGISTER": [
+      -2.65,
+      0.35,
+      1.76
+    ],
+    "REVIEW_EXCLUDED": [
+      -3.5,
+      -1.1,
+      1.42
+    ],
+    "REVIEW_HUMAN": [
+      -1.6,
+      -1.16,
+      1.2
+    ],
+    "CONSENT_STOP": [
+      -0.84,
+      0.85,
+      2.11
+    ],
+    "CONSENT_TRIGGER": [
+      0,
+      0.85,
+      2.65
+    ],
+    "RELAY_APPROVED": [
+      2,
+      1.2,
+      2.34
+    ],
+    "RETURN_REPLY": [
+      4.8,
+      -0.1,
+      0.9
+    ],
+    "CONTEXT_ASSEMBLY": [
+      0.1,
+      -2.09,
+      1.4
+    ],
+    "DOCK_HANDOFF": [
+      -4.06,
+      -2.96,
+      1.01
+    ]
+  },
+  "views": [
+    {
+      "id": "hero",
+      "position": [
+        -13.6,
+        -18,
+        13.3
+      ],
+      "target": [
+        -0.1,
+        0,
+        1.35
+      ],
+      "lens": 48
+    },
+    {
+      "id": "archive",
+      "position": [
+        -9,
+        -5,
+        6.5
+      ],
+      "target": [
+        -4.1,
+        1.7,
+        1.3
+      ],
+      "lens": 54
+    },
+    {
+      "id": "review",
+      "position": [
+        -7,
+        -6.7,
+        4.9
+      ],
+      "target": [
+        -2.3,
+        0,
+        1.6
+      ],
+      "lens": 57
+    },
+    {
+      "id": "consent",
+      "position": [
+        -7,
+        -3.1,
+        4.1
+      ],
+      "target": [
+        0.05,
+        0.88,
+        2.45
+      ],
+      "lens": 53
+    },
+    {
+      "id": "relay",
+      "position": [
+        9,
+        -5.2,
+        5.8
+      ],
+      "target": [
+        3.45,
+        1.6,
+        2.3
+      ],
+      "lens": 52
+    },
+    {
+      "id": "return",
+      "position": [
+        8,
+        -8,
+        4.3
+      ],
+      "target": [
+        2.5,
+        -0.75,
+        1.2
+      ],
+      "lens": 52
+    },
+    {
+      "id": "context",
+      "position": [
+        4.4,
+        -8.4,
+        5.7
+      ],
+      "target": [
+        0,
+        -2.1,
+        1.25
+      ],
+      "lens": 58
+    },
+    {
+      "id": "dock",
+      "position": [
+        -8.4,
+        -8.6,
+        4.7
+      ],
+      "target": [
+        -3.6,
+        -2.9,
+        1
+      ],
+      "lens": 56
+    }
+  ],
+  "materials": {
+    "stone": {
+      "name": "Warm calcite | honed shell",
+      "roughness": 0.550000011920929
+    },
+    "ivory": {
+      "name": "Ceramic record | satin edge",
+      "roughness": 0.3100000023841858
+    },
+    "green": {
+      "name": "Evergreen enamel | structural castings",
+      "roughness": 0.3100000023841858
+    },
+    "dark": {
+      "name": "Graphite | internal mechanism",
+      "roughness": 0.44999998807907104
+    },
+    "metal": {
+      "name": "Brushed neutral alloy | registration",
+      "roughness": 0.3100000023841858
+    },
+    "copper": {
+      "name": "Burnished copper | earned continuity",
+      "roughness": 0.33000001311302185
+    },
+    "smoke": {
+      "name": "Smoked mineral | context/history",
+      "roughness": 0.30000001192092896
+    }
+  },
+  "scope": "Still world and inspection only. Ambient, Boundaries and One Estimate await M0 approval.",
+  "published": [
+    {
+      "file": "/recovery-v3/atelier-core.glb",
+      "bytes": 672992
+    },
+    {
+      "file": "/recovery-v3/atelier-detail.glb",
+      "bytes": 1457260
+    }
+  ],
+  "compression": "EXT_meshopt_compression, canonical blend retained before optimization"
+}
