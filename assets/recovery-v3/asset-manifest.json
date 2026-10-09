@@ -209,11 +209,11 @@
   "published": [
     {
       "file": "/recovery-v3/atelier-core.glb",
-      "bytes": 672992
+      "bytes": 615080
     },
     {
       "file": "/recovery-v3/atelier-detail.glb",
-      "bytes": 1457260
+      "bytes": 1004148
     }
   ],
   "compression": "EXT_meshopt_compression, canonical blend retained before optimization"

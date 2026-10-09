@@ -24,6 +24,13 @@ await writeFile(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
 if (process.env.ZE_M0_WORK) {
   await sharp(path.join(process.env.ZE_M0_WORK, "hero-blender.png"))
     .webp({ quality: 88 })
-    .withMetadata({ exif: { IFD0: { ImageDescription: "Zero Ember V3 M0. Original authored Blender scene rendered by assets/recovery-v3/author.py. Source: recovery-atelier-m0.blend. No external image or generated image used." } } })
+    .withMetadata({
+      exif: {
+        IFD0: {
+          ImageDescription:
+            "Zero Ember V3 M0. Original authored Blender scene rendered by assets/recovery-v3/author.py. Source: recovery-atelier-m0.blend. No external image or generated image used.",
+        },
+      },
+    })
     .toFile(path.join(publicDir, "hero-poster.webp"));
 }

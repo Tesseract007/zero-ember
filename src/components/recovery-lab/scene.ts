@@ -22,7 +22,7 @@ export function createAtelier({ host, onReady, onDetail, onFailure }: Options): 
   });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
+  renderer.toneMappingExposure = 0.98;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
@@ -44,8 +44,8 @@ export function createAtelier({ host, onReady, onDetail, onFailure }: Options): 
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   controls.enableRotate = !coarse.matches;
 
-  scene.add(new THREE.HemisphereLight("#f4efdc", "#667668", 1.45));
-  const key = new THREE.DirectionalLight("#fff5df", 3.2);
+  scene.add(new THREE.HemisphereLight("#f4efdc", "#667668", 0.8));
+  const key = new THREE.DirectionalLight("#fff5df", 2.0);
   key.position.set(-6, 12, 6);
   key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
@@ -61,10 +61,10 @@ export function createAtelier({ host, onReady, onDetail, onFailure }: Options): 
   key.shadow.normalBias = 0.045;
   key.shadow.radius = 3;
   scene.add(key);
-  const edge = new THREE.DirectionalLight("#f3f7ec", 2.2);
+  const edge = new THREE.DirectionalLight("#f3f7ec", 1.4);
   edge.position.set(5, 7, -7);
   scene.add(edge);
-  const fill = new THREE.DirectionalLight("#b6c8bd", 0.55);
+  const fill = new THREE.DirectionalLight("#b6c8bd", 0.3);
   fill.position.set(-8, 3, -3);
   scene.add(fill);
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -75,7 +75,7 @@ export function createAtelier({ host, onReady, onDetail, onFailure }: Options): 
   room.dispose();
   pmrem.dispose();
   const groundGeometry = new THREE.PlaneGeometry(200, 200);
-  const groundMaterial = new THREE.MeshStandardMaterial({ color: "#bfc6bc", roughness: 0.96 });
+  const groundMaterial = new THREE.ShadowMaterial({ color: "#203529", opacity: 0.2 });
   const ground = new THREE.Mesh(groundGeometry, groundMaterial);
   ground.rotation.x = -Math.PI / 2;
   ground.position.y = -0.08;
@@ -183,9 +183,7 @@ export function createAtelier({ host, onReady, onDetail, onFailure }: Options): 
     renderer.setPixelRatio(Math.min(devicePixelRatio, width < 700 ? 1 : 1.5));
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
-    camera.fov = THREE.MathUtils.radToDeg(
-      2 * Math.atan(36 / (2 * 48 * Math.max(camera.aspect, 1.45))),
-    );
+    camera.fov = 30;
     camera.updateProjectionMatrix();
     setPose(true);
   }

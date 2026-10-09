@@ -5,6 +5,7 @@ Editable .blend is saved before publishing optimized runtime assets.
 import bpy, math, json, sys, os
 from pathlib import Path
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = Path(__file__).resolve().parent
@@ -13,6 +14,7 @@ WORK = Path(os.environ.get('ZE_M0_WORK', str(SOURCE / 'lookdev')))
 OUT.mkdir(parents=True, exist_ok=True)
 WORK.mkdir(parents=True, exist_ok=True)
 bpy.ops.object.select_all(action='SELECT'); bpy.ops.object.delete(use_global=False)
+bpy.context.preferences.filepaths.save_version=0
 for block in list(bpy.data.materials): bpy.data.materials.remove(block)
 
 def rgb(h):
@@ -24,7 +26,9 @@ def material(name, color, rough=.45, metal=0, transmission=0):
     p=m.node_tree.nodes.get('Principled BSDF')
     p.inputs['Base Color'].default_value=(*rgb(color),1)
     p.inputs['Roughness'].default_value=rough; p.inputs['Metallic'].default_value=metal
-    if transmission: p.inputs['Transmission Weight'].default_value=transmission; p.inputs['IOR'].default_value=1.44
+    if transmission:
+        p.inputs['Alpha'].default_value=.91
+        m.surface_render_method='DITHERED'
     m.diffuse_color=(*rgb(color),1)
     return m
 
@@ -337,6 +341,29 @@ def build():
         for o in objs:o.select_set(True)
         bpy.context.view_layer.objects.active=objs[0]
         bpy.ops.object.join();bpy.context.object.name=parent+'_'+mat.split(' |')[0].replace(' ','_')
+    # Publish-only vertex AO captures local contact without a live full-screen AO pass.
+    # Canonical editable source remains unjoined; the recipe reproduces the bake.
+    meshes=[o for o in root.children_recursive if o.type=='MESH']
+    verts=[];faces=[]
+    for o in meshes:
+        offset=len(verts);verts.extend([o.matrix_world@v.co for v in o.data.vertices])
+        faces.extend([tuple(offset+i for i in p.vertices) for p in o.data.polygons])
+    bvh=BVHTree.FromPolygons(verts,faces)
+    for o in meshes:
+        mesh=o.data;ao=mesh.color_attributes.new(name='ContactAO',type='FLOAT_COLOR',domain='POINT')
+        normalMatrix=o.matrix_world.to_3x3().inverted().transposed()
+        for v in mesh.vertices:
+            n=(normalMatrix@v.normal).normalized();p=o.matrix_world@v.co+n*.018
+            t=n.cross(Vector((0,0,1)) if abs(n.z)<.9 else Vector((0,1,0))).normalized();b=n.cross(t)
+            blocked=0
+            for i in range(12):
+                z=.18+.8*(i+.5)/12;a=i*2.399963;rad=math.sqrt(1-z*z)
+                d=t*(math.cos(a)*rad)+b*(math.sin(a)*rad)+n*z
+                hit=bvh.ray_cast(p,d,.7)
+                if hit[0] is not None:blocked+=1-hit[3]/.7
+            value=max(.56,1-blocked/12*.65)
+            ao.data[v.index].color=(value,value,value,1)
+        mesh.color_attributes.active_color=ao
     # Secondary precision geometry loads after the core shell and mechanisms.
     core=[];details=[]
     for o in root.children_recursive:
@@ -349,7 +376,7 @@ def build():
             while p:p.select_set(True);p=p.parent
         for o in bpy.data.objects:
             if o.name.startswith(('ZE_ANCHOR_','ZE_TARGET_','ZE_CAMERA_')):o.select_set(True)
-        bpy.ops.export_scene.gltf(filepath=str(OUT/name),export_format='GLB',use_selection=True,export_cameras=True,export_yup=True,export_extras=True,export_apply=True)
+        bpy.ops.export_scene.gltf(filepath=str(OUT/name),export_format='GLB',use_selection=True,export_cameras=True,export_yup=True,export_extras=True,export_apply=True,export_vertex_color='ACTIVE',export_texcoords=False)
     export('atelier-core.raw.glb',core)
     export('atelier-detail.raw.glb',details)
     triangles=sum(len(o.data.loop_triangles) for o in core+details)
