@@ -406,6 +406,21 @@ def build():
     manifest={'milestone':'V3-M0','canonical':'assets/recovery-v3/recovery-atelier-m0.blend','recipe':'assets/recovery-v3/author.py','runtime':['atelier-core.glb','atelier-detail.glb'],'coreMeshes':len(core),'detailMeshes':len(details),'triangles':sum(len(o.data.loop_triangles) for o in core+details),'anchors':anchors,'views':[{'id':n,'position':list(p),'target':list(t),'lens':l} for n,p,t,l in views],'materials':{k:{'name':v.name,'roughness':v.node_tree.nodes.get('Principled BSDF').inputs['Roughness'].default_value} for k,v in M.items() if k!='floor'},'scope':'Still world and inspection only. Ambient, Boundaries and One Estimate await M0 approval.'}
     (SOURCE/'asset-manifest.json').write_text(json.dumps(manifest,indent=2))
     render(WORK/'hero-blender.png',bpy.data.objects['ZE_CAMERA_hero'])
+    # Static M0 ground contact comes from the same authored area-light rig.
+    # This avoids a live blur pass and keeps distant shadows soft without
+    # variance-shadow contours on the mineral surfaces.
+    scene=bpy.context.scene
+    scene.render.film_transparent=True
+    scene.cycles.samples=64
+    scene.render.image_settings.color_mode='RGBA'
+    floor=bpy.data.objects['Studio floor']
+    floor.location.z=-.18
+    floor.is_shadow_catcher=True
+    for o in root.children_recursive:
+        if o.type=='MESH':o.visible_camera=False
+    shadowCamera=camera('M0 contact bake',(0,0,20),(0,0,0))
+    shadowCamera.data.type='ORTHO';shadowCamera.data.ortho_scale=18
+    render(WORK/'contact-shadow.png',shadowCamera,1024,1024)
 
 if __name__=='__main__':
     if 'studies' in sys.argv:studies()

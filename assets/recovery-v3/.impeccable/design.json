@@ -1,0 +1,541 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-11T08:22:43.086Z",
+  "title": "Design System: Recovery Atelier M0",
+  "extensions": {
+    "scope": "Local V3 M0 extraction only. Root PRODUCT.md and DESIGN.md remain authoritative for the marketing site. No M1 or M2 approval is implied.",
+    "sources": [
+      "src/components/recovery-lab/recovery-lab.module.css",
+      "src/components/recovery-lab/scene.ts",
+      "src/components/recovery-lab/views.ts",
+      "assets/recovery-v3/author.py",
+      "assets/recovery-v3/README.md"
+    ],
+    "colorMeta": {
+      "calcite": {
+        "role": "neutral",
+        "displayName": "Calcite",
+        "tonalRamp": [
+          "oklch(15% 0.03129 88.39)",
+          "oklch(26.43% 0.03129 88.39)",
+          "oklch(37.86% 0.03129 88.39)",
+          "oklch(49.29% 0.03129 88.39)",
+          "oklch(60.71% 0.03129 88.39)",
+          "oklch(72.14% 0.03129 88.39)",
+          "oklch(83.57% 0.03129 88.39)",
+          "oklch(95% 0.03129 88.39)"
+        ]
+      },
+      "ceramic": {
+        "role": "neutral",
+        "displayName": "Ceramic",
+        "tonalRamp": [
+          "oklch(15% 0.02834 86.65)",
+          "oklch(26.43% 0.02834 86.65)",
+          "oklch(37.86% 0.02834 86.65)",
+          "oklch(49.29% 0.02834 86.65)",
+          "oklch(60.71% 0.02834 86.65)",
+          "oklch(72.14% 0.02834 86.65)",
+          "oklch(83.57% 0.02834 86.65)",
+          "oklch(95% 0.02834 86.65)"
+        ]
+      },
+      "enamel": {
+        "role": "secondary",
+        "displayName": "Enamel",
+        "tonalRamp": [
+          "oklch(15% 0.04864 172.18)",
+          "oklch(26.43% 0.04864 172.18)",
+          "oklch(37.86% 0.04864 172.18)",
+          "oklch(49.29% 0.04864 172.18)",
+          "oklch(60.71% 0.04864 172.18)",
+          "oklch(72.14% 0.04864 172.18)",
+          "oklch(83.57% 0.04864 172.18)",
+          "oklch(95% 0.04864 172.18)"
+        ]
+      },
+      "graphite": {
+        "role": "neutral",
+        "displayName": "Graphite",
+        "tonalRamp": [
+          "oklch(15% 0.01591 176.78)",
+          "oklch(26.43% 0.01591 176.78)",
+          "oklch(37.86% 0.01591 176.78)",
+          "oklch(49.29% 0.01591 176.78)",
+          "oklch(60.71% 0.01591 176.78)",
+          "oklch(72.14% 0.01591 176.78)",
+          "oklch(83.57% 0.01591 176.78)",
+          "oklch(95% 0.01591 176.78)"
+        ]
+      },
+      "alloy": {
+        "role": "neutral",
+        "displayName": "Alloy",
+        "tonalRamp": [
+          "oklch(15% 0.01976 160.86)",
+          "oklch(26.43% 0.01976 160.86)",
+          "oklch(37.86% 0.01976 160.86)",
+          "oklch(49.29% 0.01976 160.86)",
+          "oklch(60.71% 0.01976 160.86)",
+          "oklch(72.14% 0.01976 160.86)",
+          "oklch(83.57% 0.01976 160.86)",
+          "oklch(95% 0.01976 160.86)"
+        ]
+      },
+      "copper": {
+        "role": "primary",
+        "displayName": "Copper",
+        "tonalRamp": [
+          "oklch(15% 0.11013 47.25)",
+          "oklch(26.43% 0.11013 47.25)",
+          "oklch(37.86% 0.11013 47.25)",
+          "oklch(49.29% 0.11013 47.25)",
+          "oklch(60.71% 0.11013 47.25)",
+          "oklch(72.14% 0.11013 47.25)",
+          "oklch(83.57% 0.11013 47.25)",
+          "oklch(95% 0.11013 47.25)"
+        ]
+      },
+      "smoked-mineral": {
+        "role": "secondary",
+        "displayName": "Smoked Mineral",
+        "tonalRamp": [
+          "oklch(15% 0.05059 162.90)",
+          "oklch(26.43% 0.05059 162.90)",
+          "oklch(37.86% 0.05059 162.90)",
+          "oklch(49.29% 0.05059 162.90)",
+          "oklch(60.71% 0.05059 162.90)",
+          "oklch(72.14% 0.05059 162.90)",
+          "oklch(83.57% 0.05059 162.90)",
+          "oklch(95% 0.05059 162.90)"
+        ]
+      },
+      "studio-floor": {
+        "role": "neutral",
+        "displayName": "Studio Floor",
+        "tonalRamp": [
+          "oklch(15% 0.01648 130.45)",
+          "oklch(26.43% 0.01648 130.45)",
+          "oklch(37.86% 0.01648 130.45)",
+          "oklch(49.29% 0.01648 130.45)",
+          "oklch(60.71% 0.01648 130.45)",
+          "oklch(72.14% 0.01648 130.45)",
+          "oklch(83.57% 0.01648 130.45)",
+          "oklch(95% 0.01648 130.45)"
+        ]
+      },
+      "lab-background": {
+        "role": "neutral",
+        "displayName": "Lab Background",
+        "tonalRamp": [
+          "oklch(15% 0.01576 136.09)",
+          "oklch(26.43% 0.01576 136.09)",
+          "oklch(37.86% 0.01576 136.09)",
+          "oklch(49.29% 0.01576 136.09)",
+          "oklch(60.71% 0.01576 136.09)",
+          "oklch(72.14% 0.01576 136.09)",
+          "oklch(83.57% 0.01576 136.09)",
+          "oklch(95% 0.01576 136.09)"
+        ]
+      },
+      "lab-ink": {
+        "role": "neutral",
+        "displayName": "Lab Ink",
+        "tonalRamp": [
+          "oklch(15% 0.04793 169.39)",
+          "oklch(26.43% 0.04793 169.39)",
+          "oklch(37.86% 0.04793 169.39)",
+          "oklch(49.29% 0.04793 169.39)",
+          "oklch(60.71% 0.04793 169.39)",
+          "oklch(72.14% 0.04793 169.39)",
+          "oklch(83.57% 0.04793 169.39)",
+          "oklch(95% 0.04793 169.39)"
+        ]
+      },
+      "lab-muted": {
+        "role": "neutral",
+        "displayName": "Lab Muted",
+        "tonalRamp": [
+          "oklch(15% 0.04012 151.20)",
+          "oklch(26.43% 0.04012 151.20)",
+          "oklch(37.86% 0.04012 151.20)",
+          "oklch(49.29% 0.04012 151.20)",
+          "oklch(60.71% 0.04012 151.20)",
+          "oklch(72.14% 0.04012 151.20)",
+          "oklch(83.57% 0.04012 151.20)",
+          "oklch(95% 0.04012 151.20)"
+        ]
+      },
+      "mode-active-text": {
+        "role": "neutral",
+        "displayName": "Mode Active Text",
+        "tonalRamp": [
+          "oklch(15% 0.02296 84.59)",
+          "oklch(26.43% 0.02296 84.59)",
+          "oklch(37.86% 0.02296 84.59)",
+          "oklch(49.29% 0.02296 84.59)",
+          "oklch(60.71% 0.02296 84.59)",
+          "oklch(72.14% 0.02296 84.59)",
+          "oklch(83.57% 0.02296 84.59)",
+          "oklch(95% 0.02296 84.59)"
+        ]
+      },
+      "view-active": {
+        "role": "neutral",
+        "displayName": "View Active",
+        "tonalRamp": [
+          "oklch(15% 0.01506 119.12)",
+          "oklch(26.43% 0.01506 119.12)",
+          "oklch(37.86% 0.01506 119.12)",
+          "oklch(49.29% 0.01506 119.12)",
+          "oklch(60.71% 0.01506 119.12)",
+          "oklch(72.14% 0.01506 119.12)",
+          "oklch(83.57% 0.01506 119.12)",
+          "oklch(95% 0.01506 119.12)"
+        ]
+      },
+      "view-hover": {
+        "role": "neutral",
+        "displayName": "View Hover",
+        "tonalRamp": [
+          "oklch(15% 0.01581 126.84)",
+          "oklch(26.43% 0.01581 126.84)",
+          "oklch(37.86% 0.01581 126.84)",
+          "oklch(49.29% 0.01581 126.84)",
+          "oklch(60.71% 0.01581 126.84)",
+          "oklch(72.14% 0.01581 126.84)",
+          "oklch(83.57% 0.01581 126.84)",
+          "oklch(95% 0.01581 126.84)"
+        ]
+      },
+      "focus": {
+        "role": "neutral",
+        "displayName": "Focus",
+        "tonalRamp": [
+          "oklch(15% 0.09700 40.48)",
+          "oklch(26.43% 0.09700 40.48)",
+          "oklch(37.86% 0.09700 40.48)",
+          "oklch(49.29% 0.09700 40.48)",
+          "oklch(60.71% 0.09700 40.48)",
+          "oklch(72.14% 0.09700 40.48)",
+          "oklch(83.57% 0.09700 40.48)",
+          "oklch(95% 0.09700 40.48)"
+        ]
+      }
+    },
+    "tonalRampNote": "Synthesized inspection swatches only, not additional implemented scene or UI tokens.",
+    "typographyMeta": {
+      "display": {
+        "displayName": "Lab heading",
+        "purpose": "Names the inspection world."
+      },
+      "title": {
+        "displayName": "View title",
+        "purpose": "Identifies the selected shot; 17px at 700px and below."
+      },
+      "body": {
+        "displayName": "View explanation",
+        "purpose": "Accessible DOM copy, maximum 78ch."
+      },
+      "label": {
+        "displayName": "Mode control",
+        "purpose": "Minimal persistent controls."
+      }
+    },
+    "materials": [
+      {
+        "name": "Warm calcite | honed shell",
+        "colorRef": "{colors.calcite}",
+        "roughness": 0.55,
+        "metallic": 0
+      },
+      {
+        "name": "Ceramic record | satin edge",
+        "colorRef": "{colors.ceramic}",
+        "roughness": 0.31,
+        "metallic": 0
+      },
+      {
+        "name": "Evergreen enamel | structural castings",
+        "colorRef": "{colors.enamel}",
+        "roughness": 0.31,
+        "metallic": 0.22,
+        "coatWeight": 0.24,
+        "coatRoughness": 0.28
+      },
+      {
+        "name": "Graphite | internal mechanism",
+        "colorRef": "{colors.graphite}",
+        "roughness": 0.45,
+        "metallic": 0.52
+      },
+      {
+        "name": "Brushed neutral alloy | registration",
+        "colorRef": "{colors.alloy}",
+        "roughness": 0.31,
+        "metallic": 0.75
+      },
+      {
+        "name": "Burnished copper | earned continuity",
+        "colorRef": "{colors.copper}",
+        "roughness": 0.33,
+        "metallic": 0.72
+      },
+      {
+        "name": "Smoked mineral | context/history",
+        "colorRef": "{colors.smoked-mineral}",
+        "roughness": 0.25,
+        "metallic": 0.12,
+        "alpha": 0.58,
+        "surfaceRenderMethod": "DITHERED",
+        "note": "The authoring argument named transmission enables alpha only. No transmission shader input is set."
+      },
+      {
+        "name": "Studio ground",
+        "colorRef": "{colors.studio-floor}",
+        "roughness": 0.8,
+        "metallic": 0,
+        "scope": "Blender stills only"
+      }
+    ],
+    "shadows": [
+      {
+        "name": "ground-contact",
+        "value": "1024px RGBA Cycles area-light bake; MeshBasicMaterial opacity 0.75; 18 x 18 plane at y -0.08",
+        "purpose": "Soft static M0 ground contact. Revisit before moving mechanisms."
+      },
+      {
+        "name": "key-shadow",
+        "value": "PCFSoftShadowMap; 2048 x 2048; bias -0.00015; normalBias 0.045",
+        "purpose": "Core geometry casts shadows; detail geometry receives only."
+      },
+      {
+        "name": "published-contact-ao",
+        "value": "12 vertex rays, range 0.7, normal offset 0.018, strength 0.65, minimum 0.56",
+        "purpose": "Published vertex colors, retained outside editable source."
+      }
+    ],
+    "motion": [
+      {
+        "name": "inspection-camera",
+        "value": "1150ms; t*t*t*(t*(t*6-15)+10)",
+        "purpose": "User-selected view changes only. Immediate with reduced motion."
+      },
+      {
+        "name": "orbit-damping",
+        "value": "0.085 damping factor; 0.42 rotate speed; 1000ms settling window",
+        "purpose": "Fine-pointer inspection. No ambient or guided narrative motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "mobile",
+        "value": "700px"
+      },
+      {
+        "name": "compact-desktop",
+        "value": "1100px"
+      },
+      {
+        "name": "large-desktop",
+        "value": "1600px"
+      }
+    ],
+    "scene": {
+      "browser": {
+        "colorSpace": "SRGBColorSpace",
+        "toneMapping": "ACESFilmicToneMapping",
+        "exposure": 0.98,
+        "environment": "RoomEnvironment",
+        "environmentIntensity": 0.55,
+        "pmremSigma": 0.04,
+        "dprCap": {
+          "below700": 1,
+          "otherwise": 1.5
+        },
+        "lighting": [
+          {
+            "type": "hemisphere",
+            "sky": "#f4efdc",
+            "ground": "#667668",
+            "intensity": 0.6
+          },
+          {
+            "type": "directional",
+            "name": "key",
+            "color": "#fff5df",
+            "intensity": 1.7,
+            "position": [-6, 12, 6]
+          },
+          {
+            "type": "directional",
+            "name": "edge",
+            "color": "#f3f7ec",
+            "intensity": 0.9,
+            "position": [5, 7, -7]
+          },
+          {
+            "type": "directional",
+            "name": "fill",
+            "color": "#b6c8bd",
+            "intensity": 0.3,
+            "position": [-8, 3, -3]
+          }
+        ]
+      },
+      "blender": {
+        "engine": "CYCLES",
+        "samples": 24,
+        "denoising": true,
+        "viewTransform": "AgX",
+        "worldColor": [0.32, 0.32, 0.32],
+        "lights": [
+          {
+            "name": "Key",
+            "position": [-5, -7, 12],
+            "energy": 2100,
+            "size": 8
+          },
+          {
+            "name": "Edge",
+            "position": [6, 5, 9],
+            "energy": 2600,
+            "size": 7
+          },
+          {
+            "name": "Fill",
+            "position": [-8, 4, 6],
+            "energy": 1000,
+            "size": 6
+          }
+        ],
+        "lightShape": "DISK",
+        "lightTarget": [0, 0, 1]
+      },
+      "framing": {
+        "coordinateSpace": "Blender Z-up; runtime [x,z,-y]",
+        "heroFov": 25,
+        "inspectionFov": 30,
+        "heroNarrowAspectDistanceScale": "1.35 / aspect when aspect < 1.35",
+        "orbitAzimuthHalfRange": 0.36,
+        "orbitPolarHalfRange": 0.18,
+        "pan": false,
+        "zoom": false,
+        "coarsePointerRotation": false
+      },
+      "views": [
+        {
+          "id": "hero",
+          "position": [-10, -19, 10],
+          "target": [-0.1, 0, 0.95],
+          "blenderLens": 54
+        },
+        {
+          "id": "archive",
+          "position": [-9, -5, 6.5],
+          "target": [-4.1, 1.7, 1.3],
+          "blenderLens": 54
+        },
+        {
+          "id": "review",
+          "position": [-7, -6.7, 4.9],
+          "target": [-2.3, 0, 1.6],
+          "blenderLens": 57
+        },
+        {
+          "id": "consent",
+          "position": [-7, -3.1, 4.1],
+          "target": [0.05, 0.88, 2.45],
+          "blenderLens": 53
+        },
+        {
+          "id": "relay",
+          "position": [9, -5.2, 5.8],
+          "target": [3.45, 1.6, 2.3],
+          "blenderLens": 52
+        },
+        {
+          "id": "return",
+          "position": [8, -8, 4.3],
+          "target": [2.5, -0.75, 1.2],
+          "blenderLens": 52
+        },
+        {
+          "id": "context",
+          "position": [4.4, -8.4, 5.7],
+          "target": [0, -2.1, 1.25],
+          "blenderLens": 58
+        },
+        {
+          "id": "dock",
+          "position": [-8.4, -8.6, 4.7],
+          "target": [-3.6, -2.9, 1],
+          "blenderLens": 56
+        }
+      ],
+      "state": "Static mechanisms; consent closed; bridge stowed at -76 degrees about authored Y; context leaves spaced 0.265 units vertically. No narrative clock or ambient loop.",
+      "assets": ["/recovery-v3/atelier-core.glb", "/recovery-v3/atelier-detail.glb"]
+    }
+  },
+  "components": [
+    {
+      "name": "Mode control",
+      "kind": "button",
+      "refersTo": "mode",
+      "description": "Unselected mode appearance; later modes stay unavailable in M0.",
+      "html": "<button class=\"ds-mode\" disabled>Boundaries</button>",
+      "css": ".ds-mode { background: transparent; color: #173c30; border: 0; border-radius: 3px; padding: 10px 17px; font-family: \"Manrope Variable\", sans-serif; font-size: 13px; cursor: pointer; } .ds-mode:focus-visible { outline: 2px solid #803f27; outline-offset: 5px; } .ds-mode:disabled { color: #667267; cursor: default; }"
+    },
+    {
+      "name": "Selected mode",
+      "kind": "button",
+      "refersTo": "mode-active",
+      "description": "Explore is the M0 inspection mode.",
+      "html": "<button class=\"ds-mode-active\" aria-pressed=\"true\">Explore</button>",
+      "css": ".ds-mode-active { background: #173c30; color: #f1e9d9; border: 0; border-radius: 3px; padding: 10px 17px; font-family: \"Manrope Variable\", sans-serif; font-size: 13px; cursor: pointer; } .ds-mode-active:focus-visible { outline: 2px solid #803f27; outline-offset: 5px; }"
+    },
+    {
+      "name": "Inspection view",
+      "kind": "button",
+      "refersTo": "view",
+      "description": "Numbered non-drag camera choice.",
+      "html": "<button class=\"ds-view\" aria-pressed=\"false\"><span>02</span>Archive</button>",
+      "css": ".ds-view { display: flex; align-items: center; gap: 9px; background: transparent; color: #49604e; border: 0; border-radius: 2px; padding: 8px 9px; font-family: \"Manrope Variable\", sans-serif; font-size: 12px; cursor: pointer; } .ds-view span { font-size: 10px; font-variant-numeric: tabular-nums; color: #5e7260; } .ds-view:hover:not(:disabled) { background: #d4d9ce; color: #173c30; } .ds-view:focus-visible { outline: 2px solid #803f27; outline-offset: 5px; }"
+    },
+    {
+      "name": "Selected inspection view",
+      "kind": "button",
+      "refersTo": "view-active",
+      "description": "Current camera state.",
+      "html": "<button class=\"ds-view-active\" aria-pressed=\"true\"><span>01</span>Overview</button>",
+      "css": ".ds-view-active { display: flex; align-items: center; gap: 9px; background: #e1e4d9; color: #173c30; border: 0; border-radius: 2px; padding: 8px 9px; font-family: \"Manrope Variable\", sans-serif; font-size: 12px; cursor: pointer; } .ds-view-active span { font-size: 10px; font-variant-numeric: tabular-nums; color: #5e7260; } .ds-view-active:hover:not(:disabled) { background: #d4d9ce; } .ds-view-active:focus-visible { outline: 2px solid #803f27; outline-offset: 5px; }"
+    },
+    {
+      "name": "Scene reset",
+      "kind": "button",
+      "description": "Quiet underlined action in the scene controls.",
+      "html": "<button class=\"ds-reset\">Reset view</button>",
+      "css": ".ds-reset { background: none; color: #173c30; border: 0; border-bottom: 1px solid #6a7a6c; padding: 7px 0; font-family: \"Manrope Variable\", sans-serif; font-size: 11px; cursor: pointer; } .ds-reset:focus-visible { outline: 2px solid #803f27; outline-offset: 5px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Kinetic Recovery Atelier",
+    "overview": "This file describes only the V3 lab world and its inspection shell. It does not replace root `DESIGN.md`, govern the homepage, or establish production approval. The implemented selection is the terraced atelier, paired interlocking consent leaves with pins and a stowed bridge, and a four-material folio with a copper spine.",
+    "keyCharacteristics": [
+      "Asymmetric architectural miniature with detailed, grounded mechanisms.",
+      "Elevated outbound architecture and a distinct lower return layer.",
+      "Static mechanisms, closed consent, and an exploded context inspection pose."
+    ],
+    "rules": [],
+    "dos": [
+      "Do preserve the separate outbound and return levels, closed consent state and six recognizable environments.",
+      "Do keep the editable Blender source separate from optimized runtime assets.",
+      "Do treat these tokens as local to the isolated V3 lab."
+    ],
+    "donts": [
+      "Don't add ambient systems, approval transformations, Boundaries or One Estimate choreography before explicit M0 approval.",
+      "Don't introduce a loop, racetrack, neon, large glowing surfaces, excessive glass or particles as substitute detail.",
+      "Don't change the homepage, root design system, V1, V2 or protected black-hole renderer."
+    ]
+  }
+}

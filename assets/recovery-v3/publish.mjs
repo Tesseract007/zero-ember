@@ -22,6 +22,20 @@ manifest.published = outputs;
 manifest.compression = "EXT_meshopt_compression, canonical blend retained before optimization";
 await writeFile(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
 if (process.env.ZE_M0_WORK) {
+  await sharp(path.join(process.env.ZE_M0_WORK, "contact-shadow.png"))
+    .webp({ quality: 90, alphaQuality: 100 })
+    .toFile(path.join(publicDir, "contact-shadow.webp"));
+  await writeFile(
+    path.join(publicDir, "contact-shadow.webp.json"),
+    JSON.stringify(
+      {
+        prompt:
+          "Origin: Ground shadow catcher rendered from the original Recovery Atelier Blender scene, using its area lights. Orthographic coverage is 18 by 18 scene units. No external or AI-generated imagery.",
+      },
+      null,
+      2,
+    ) + "\n",
+  );
   await sharp(path.join(process.env.ZE_M0_WORK, "hero-blender.png"))
     .webp({ quality: 88 })
     .withMetadata({
@@ -33,4 +47,15 @@ if (process.env.ZE_M0_WORK) {
       },
     })
     .toFile(path.join(publicDir, "hero-poster.webp"));
+  await writeFile(
+    path.join(publicDir, "hero-poster.webp.json"),
+    JSON.stringify(
+      {
+        prompt:
+          "Origin: Original Zero Ember V3 M0 scene authored in Blender by assets/recovery-v3/author.py, rendered from recovery-atelier-m0.blend. No external imagery or image-generation model used.",
+      },
+      null,
+      2,
+    ) + "\n",
+  );
 }

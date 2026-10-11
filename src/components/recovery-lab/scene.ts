@@ -24,7 +24,7 @@ export function createAtelier({ host, onReady, onDetail, onFailure }: Options): 
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.98;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.VSMShadowMap;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = false;
   renderer.domElement.setAttribute("role", "img");
   renderer.domElement.setAttribute(
@@ -59,8 +59,6 @@ export function createAtelier({ host, onReady, onDetail, onFailure }: Options): 
   });
   key.shadow.bias = -0.00015;
   key.shadow.normalBias = 0.045;
-  key.shadow.radius = 4;
-  key.shadow.blurSamples = 8;
   scene.add(key);
   const edge = new THREE.DirectionalLight("#f3f7ec", 0.9);
   edge.position.set(5, 7, -7);
@@ -75,12 +73,17 @@ export function createAtelier({ host, onReady, onDetail, onFailure }: Options): 
   scene.environmentIntensity = 0.55;
   room.dispose();
   pmrem.dispose();
-  const groundGeometry = new THREE.PlaneGeometry(200, 200);
-  const groundMaterial = new THREE.ShadowMaterial({ color: "#203529", opacity: 0.2 });
+  const groundGeometry = new THREE.PlaneGeometry(18, 18);
+  const groundMaterial = new THREE.MeshBasicMaterial({
+    transparent: true,
+    opacity: 0.75,
+    depthWrite: false,
+    toneMapped: false,
+  });
   const ground = new THREE.Mesh(groundGeometry, groundMaterial);
   ground.rotation.x = -Math.PI / 2;
   ground.position.y = -0.08;
-  ground.receiveShadow = true;
+  ground.visible = false;
   scene.add(ground);
 
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -261,6 +264,23 @@ export function createAtelier({ host, onReady, onDetail, onFailure }: Options): 
     request();
   }
   resize();
+  // M0 is still. Regenerate this area-light contact bake if the world changes.
+  new THREE.TextureLoader()
+    .loadAsync("/recovery-v3/contact-shadow.webp")
+    .then((texture) => {
+      if (disposed) {
+        texture.dispose();
+        return;
+      }
+      texture.colorSpace = THREE.SRGBColorSpace;
+      groundMaterial.map = texture;
+      groundMaterial.needsUpdate = true;
+      ground.visible = true;
+      request();
+    })
+    .catch(() => {
+      // The modeled mounting shoes and vertex contact AO remain as fallback.
+    });
   loadAsset("/recovery-v3/atelier-core.glb", false)
     .then(() => {
       if (disposed) return;
@@ -291,6 +311,7 @@ export function createAtelier({ host, onReady, onDetail, onFailure }: Options): 
     controls.dispose();
     roots.forEach(disposeRoot);
     groundGeometry.dispose();
+    groundMaterial.map?.dispose();
     groundMaterial.dispose();
     key.shadow.dispose();
     environment.dispose();
