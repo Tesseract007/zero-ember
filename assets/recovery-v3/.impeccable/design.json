@@ -306,7 +306,7 @@
       },
       {
         "name": "key-shadow",
-        "value": "PCFSoftShadowMap; 2048 x 2048; bias -0.00015; normalBias 0.045",
+          "value": "PCFShadowMap; 2048 x 2048; bias -0.00015; normalBias 0.045",
         "purpose": "Core geometry casts shadows; detail geometry receives only."
       },
       {
