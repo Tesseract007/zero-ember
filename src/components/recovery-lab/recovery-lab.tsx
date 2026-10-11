@@ -118,10 +118,6 @@ export default function RecoveryLab() {
             {status === "failed" && <button onClick={retry}>Retry interactive view</button>}
           </div>
         )}
-        <div className={styles.viewNote} aria-live="polite">
-          <h2>{selected.title}</h2>
-          <p>{selected.detail}</p>
-        </div>
         {status === "ready" && (
           <div className={styles.sceneControls}>
             <span>
@@ -139,6 +135,10 @@ export default function RecoveryLab() {
           </p>
         )}
       </section>
+      <div className={styles.viewNote} aria-live="polite">
+        <h2>{selected.title}</h2>
+        <p>{selected.detail}</p>
+      </div>
       <nav className={styles.views} aria-label="Eight M0 inspection views">
         {views.map((v, index) => (
           <button

@@ -24,7 +24,7 @@ export function createAtelier({ host, onReady, onDetail, onFailure }: Options): 
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.98;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.type = THREE.VSMShadowMap;
   renderer.shadowMap.autoUpdate = false;
   renderer.domElement.setAttribute("role", "img");
   renderer.domElement.setAttribute(
@@ -44,8 +44,8 @@ export function createAtelier({ host, onReady, onDetail, onFailure }: Options): 
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   controls.enableRotate = !coarse.matches;
 
-  scene.add(new THREE.HemisphereLight("#f4efdc", "#667668", 0.8));
-  const key = new THREE.DirectionalLight("#fff5df", 2.0);
+  scene.add(new THREE.HemisphereLight("#f4efdc", "#667668", 0.6));
+  const key = new THREE.DirectionalLight("#fff5df", 1.7);
   key.position.set(-6, 12, 6);
   key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
@@ -59,9 +59,10 @@ export function createAtelier({ host, onReady, onDetail, onFailure }: Options): 
   });
   key.shadow.bias = -0.00015;
   key.shadow.normalBias = 0.045;
-  key.shadow.radius = 3;
+  key.shadow.radius = 4;
+  key.shadow.blurSamples = 8;
   scene.add(key);
-  const edge = new THREE.DirectionalLight("#f3f7ec", 1.4);
+  const edge = new THREE.DirectionalLight("#f3f7ec", 0.9);
   edge.position.set(5, 7, -7);
   scene.add(edge);
   const fill = new THREE.DirectionalLight("#b6c8bd", 0.3);
@@ -81,7 +82,6 @@ export function createAtelier({ host, onReady, onDetail, onFailure }: Options): 
   ground.position.y = -0.08;
   ground.receiveShadow = true;
   scene.add(ground);
-  scene.fog = new THREE.Fog("#bfc6bc", 32, 65);
 
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const roots: THREE.Object3D[] = [];
@@ -97,6 +97,8 @@ export function createAtelier({ host, onReady, onDetail, onFailure }: Options): 
     target: THREE.Vector3;
     to: THREE.Vector3;
     look: THREE.Vector3;
+    fromFov: number;
+    toFov: number;
   } | null = null;
   const convert = (p: readonly number[]) => new THREE.Vector3(p[0], p[2], -p[1]);
   const freeRange = () => {
@@ -120,14 +122,18 @@ export function createAtelier({ host, onReady, onDetail, onFailure }: Options): 
       p.sub(t)
         .multiplyScalar(1.35 / camera.aspect)
         .add(t);
+    // Frame responsive views without putting the model into atmospheric fog.
     return p;
   };
   function setPose(immediate: boolean) {
     freeRange();
+    const toFov = pose.id === "hero" ? 25 : 30;
     const to = targetPosition(),
       look = convert(pose.target);
     if (immediate || reduced.matches) {
       tween = null;
+      camera.fov = toFov;
+      camera.updateProjectionMatrix();
       camera.position.copy(to);
       controls.target.copy(look);
       controls.update();
@@ -139,6 +145,8 @@ export function createAtelier({ host, onReady, onDetail, onFailure }: Options): 
         target: controls.target.clone(),
         to,
         look,
+        fromFov: camera.fov,
+        toFov,
       };
     request();
   }
@@ -150,6 +158,8 @@ export function createAtelier({ host, onReady, onDetail, onFailure }: Options): 
         e = t * t * t * (t * (t * 6 - 15) + 10);
       camera.position.lerpVectors(tween.from, tween.to, e);
       controls.target.lerpVectors(tween.target, tween.look, e);
+      camera.fov = THREE.MathUtils.lerp(tween.fromFov, tween.toFov, e);
+      camera.updateProjectionMatrix();
       if (t === 1) {
         tween = null;
         controls.update();
@@ -183,7 +193,6 @@ export function createAtelier({ host, onReady, onDetail, onFailure }: Options): 
     renderer.setPixelRatio(Math.min(devicePixelRatio, width < 700 ? 1 : 1.5));
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
-    camera.fov = 30;
     camera.updateProjectionMatrix();
     setPose(true);
   }

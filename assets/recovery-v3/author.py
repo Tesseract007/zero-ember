@@ -26,8 +26,11 @@ def material(name, color, rough=.45, metal=0, transmission=0):
     p=m.node_tree.nodes.get('Principled BSDF')
     p.inputs['Base Color'].default_value=(*rgb(color),1)
     p.inputs['Roughness'].default_value=rough; p.inputs['Metallic'].default_value=metal
+    if name.startswith('Evergreen'):
+        p.inputs['Coat Weight'].default_value=.24
+        p.inputs['Coat Roughness'].default_value=.28
     if transmission:
-        p.inputs['Alpha'].default_value=.91
+        p.inputs['Alpha'].default_value=.58
         m.surface_render_method='DITHERED'
     m.diffuse_color=(*rgb(color),1)
     return m
@@ -39,7 +42,7 @@ M={
  'dark':material('Graphite | internal mechanism','26312e',.45,.52),
  'metal':material('Brushed neutral alloy | registration','8d9b93',.31,.75),
  'copper':material('Burnished copper | earned continuity','b46942',.33,.72),
- 'smoke':material('Smoked mineral | context/history','708a7c',.3,.12,.14),
+ 'smoke':material('Smoked mineral | context/history','365a49',.25,.12,.14),
  'floor':material('Studio ground','c1c7bc',.8),
 }
 
@@ -150,7 +153,22 @@ def build():
         blade('ZE_RELAY_Buttress',[(-.05,.18),(.48,.18),(2.75,1.65),(2.75,1.8),(.4,.7)],x,.3,'green',F)
     poly('ZE_CONTEXT_Plinth',[(-1.9,-3.55),(1.7,-3.55),(2.3,-2.75),(1.75,-.7),(-1.5,-.7),(-2.1,-1.45)],.1,.32,'stone',L,.07)
     poly('ZE_DOCK_Foundation',[(-5.5,-4.1),(-2.65,-4.1),(-2.15,-3.4),(-2.5,-1.85),(-5.7,-1.85)],.12,.38,'green',D,.07)
+    # Grounded mounting shoes give every separated casting a visible load path.
+    for prefix,points,top,g in [
+        ('ARCHIVE',[(-5.45,.65),(-5.2,3.3),(-2.65,2.9)],.1,A),
+        ('CONSENT',[(-.85,-.15),(-.8,2.4),(.65,1.7)],.14,C),
+        ('CONTEXT',[(-1.45,-2.95),(1.2,-2.95),(.6,-1.05)],.12,L),
+        ('DOCK',[(-5.05,-3.65),(-2.9,-3.5),(-4.4,-2.25)],.14,D),
+        ('RELAY',[(1.85,.23),(5.05,.23)],.23,F),
+    ]:
+        for x,y in points:
+            box('ZE_'+prefix+'_MountingShoe',(x,y,(top-.08)/2),(.65,.7,top+.08),'dark',g,.025)
+    for x in [-3.85,-1.45]:
+        blade('ZE_REVIEW_UnderCasting',[(-.24,-.08),(.57,-.08),(1.12,.59),(-.44,.59)],x,.28,'green',R)
     # Archive: staggered, individually extractable cartridges in sculpted comb racks.
+    # Continuous stepped castings carry each shelf into the foundation.
+    for x in [-5.68,-2.92]:
+        blade('ZE_ARCHIVE_SteppedCasting',[(.55,.64),(3.03,.64),(3.03,1.63),(2.22,1.63),(2.22,1.21),(1.36,1.21),(1.36,.79),(.55,.79)],x,.16,'green',A)
     for row in range(3):
         y=.95+row*.85;z=.78+row*.42
         poly('ZE_ARCHIVE_Shelf'+str(row),[(-5.75,y-.32),(-2.8,y-.32),(-2.65,y+.35),(-5.75,y+.35)],z,.16,'green',A)
@@ -242,6 +260,10 @@ def build():
     # Relay: three related articulated guides, varied orientations/heights instead of identical boxes.
     for i,(x,y,h) in enumerate([(2.0,1.2,2.06),(3.25,1.58,2.31),(4.55,1.96,2.53)]):
         g=group(f'ZE_RELAY_GUIDE_{i}',(x,y,h),F)
+        # Raised mechanisms sit on paired splayed castings, never in free space.
+        if i:
+            for dx in [-.3,.31]:
+                blade('ZE_RELAY_Riser',[(y-.62,1.91),(y+.57,1.91),(y+.43,h-.16),(y-.47,h-.16)],x+dx,.17,'green',F)
         poly('RelayFoot',[(-.42,-.7),(.5,-.62),(.6,.52),(-.3,.64)],-.18,.15,'green',g)
         for sy in [-.5,.46]:
             box('PrecisionUpright',(.08,sy,.49),(.18,.19,.96),'dark',g)
@@ -310,7 +332,7 @@ def build():
     anchors={'ARCHIVE_EXTRACT':(-3.62,.77,1.3),'REVIEW_REGISTER':(-2.65,.35,1.76),'REVIEW_EXCLUDED':(-3.5,-1.1,1.42),'REVIEW_HUMAN':(-1.6,-1.16,1.2),'CONSENT_STOP':(-.84,.85,2.11),'CONSENT_TRIGGER':(0,.85,2.65),'RELAY_APPROVED':(2,1.2,2.34),'RETURN_REPLY':(4.8,-.1,.9),'CONTEXT_ASSEMBLY':(.1,-2.09,1.4),'DOCK_HANDOFF':(-4.06,-2.96,1.01)}
     for name,pos in anchors.items():group('ZE_ANCHOR_'+name,pos,root)
     views=[
-      ('hero',(-13.6,-18.0,13.3),(-.1,0,1.35),48),
+      ('hero',(-10,-19,10),(-.1,0,.95),54),
       ('archive',(-9,-5.0,6.5),(-4.1,1.7,1.3),54),
       ('review',(-7,-6.7,4.9),(-2.3,.0,1.6),57),
       ('consent',(-7,-3.1,4.1),(.05,.88,2.45),53),

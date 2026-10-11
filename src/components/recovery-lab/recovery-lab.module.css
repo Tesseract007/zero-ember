@@ -100,8 +100,8 @@
 }
 .stage {
   position: relative;
-  height: calc(100svh - 275px);
-  min-height: 540px;
+  height: calc(100svh - 340px);
+  min-height: 480px;
   max-height: 1000px;
   isolation: isolate;
 }
@@ -139,17 +139,19 @@
   border: 0;
 }
 .viewNote {
-  position: absolute;
-  left: 40px;
-  bottom: 29px;
-  width: 270px;
-  pointer-events: none;
+  display: flex;
+  align-items: baseline;
+  gap: 30px;
+  margin: 0 40px;
+  padding: 12px 0 17px;
+  min-height: 68px;
 }
 .viewNote h2 {
   font-size: 18px;
   font-weight: 600;
   letter-spacing: -0.02em;
-  margin: 0 0 9px;
+  margin: 0;
+  flex: 0 0 255px;
 }
 .viewNote p {
   font-size: 12px;
@@ -157,15 +159,19 @@
   margin: 0;
   color: #3e5645;
   text-wrap: pretty;
+  max-width: 78ch;
 }
 .sceneControls {
   position: absolute;
   right: 40px;
-  bottom: 30px;
+  top: 12px;
+  bottom: auto;
   display: flex;
   align-items: center;
   gap: 22px;
   font-size: 11px;
+  background: #bfc6bc;
+  padding: 3px 0 3px 12px;
 }
 .sceneControls > span,
 .sceneControls button {
@@ -260,9 +266,6 @@
     text-align: right;
     line-height: 1.5;
   }
-  .viewNote {
-    width: 230px;
-  }
   .sceneControls > span {
     display: none;
   }
@@ -305,19 +308,20 @@
     padding: 10px 13px;
   }
   .stage {
-    height: 520px;
+    height: 370px;
     min-height: 0;
   }
   .poster {
     object-fit: contain;
   }
   .viewNote {
-    left: 20px;
-    bottom: 25px;
-    width: 260px;
+    margin: 0 20px;
+    display: block;
+    padding: 8px 0 18px;
   }
   .viewNote h2 {
     font-size: 17px;
+    margin-bottom: 8px;
   }
   .sceneControls {
     right: 20px;

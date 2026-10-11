@@ -3,8 +3,8 @@ export const views = [
     id: "hero",
     title: "The complete atelier",
     short: "Overview",
-    position: [-13.6, -18, 13.3],
-    target: [-0.1, 0, 1.35],
+    position: [-10, -19, 10],
+    target: [-0.1, 0, 0.95],
     detail: "One route out. A separate return. Permission is built into the architecture.",
   },
   {
