@@ -67,7 +67,7 @@ export default function RecoveryLab() {
     <main
       className={styles.lab}
       id="main"
-      data-milestone="v3-m0.1"
+      data-milestone="v3-m0.2"
       data-ready={status === "ready"}
       data-view={view}
     >
@@ -77,7 +77,7 @@ export default function RecoveryLab() {
         </a>
         <span>Recovery System Lab</span>
         <span className={styles.private}>
-          V3 / M0.1 <span>Private visual study</span>
+          V3 / M0.2 <span>Private visual study</span>
         </span>
       </header>
       <div className={styles.experience}>

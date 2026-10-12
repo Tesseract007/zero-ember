@@ -119,6 +119,11 @@ export function createAtelier({
     controls.maxPolarAngle = Math.PI / 2 - 0.04;
   };
   const clampRange = () => {
+    // Overview supports all-angle architectural inspection; close-ups stay restrained.
+    if (pose.id === "hero") {
+      freeRange();
+      return;
+    }
     const a = controls.getAzimuthalAngle(),
       p = controls.getPolarAngle();
     controls.minAzimuthAngle = a - 0.36;
@@ -291,7 +296,7 @@ export function createAtelier({
       request();
     })
     .catch(() => {
-      // The modeled mounting shoes and vertex contact AO remain as fallback.
+      // Grounded architectural masses and vertex contact AO remain as fallback.
     });
   loadAsset("/recovery-v3/atelier-core.glb", false)
     .then(() => {

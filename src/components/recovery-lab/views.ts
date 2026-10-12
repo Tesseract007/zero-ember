@@ -12,9 +12,9 @@ export const views = [
     title: "Archive Field",
     short: "Archive",
     position: [-9, -5, 6.5],
-    target: [-4.1, 1.7, 1.3],
+    target: [-4.1, 1.7, 1.15],
     detail:
-      "Stepped record racks keep the backlog quiet. One identifiable cartridge can be extracted for review.",
+      "Quiet folios rest on stepped stone terraces. One estimate is set apart for considered review.",
   },
   {
     id: "review",
@@ -29,8 +29,8 @@ export const views = [
     id: "consent",
     title: "Consent Lock",
     short: "Consent",
-    position: [-7.9, -3.7, 4.8],
-    target: [0.05, 0.88, 2.45],
+    position: [-7.6, -5.6, 6.2],
+    target: [0.1, 0.9, 2.18],
     detail:
       "Pins hold interlocking leaves closed. The bridge is stowed. Client approval must create passage.",
   },
@@ -41,7 +41,7 @@ export const views = [
     position: [9, -5.2, 5.8],
     target: [3.45, 1.6, 2.5],
     detail:
-      "Three recessed correspondence bays share one elevated terrace. Managed follow-up begins only beyond client approval.",
+      "Three sheltered correspondence spaces share one carved terrace. Managed follow-up begins only beyond client approval.",
   },
   {
     id: "return",
@@ -56,8 +56,8 @@ export const views = [
     id: "context",
     title: "Context Loom",
     short: "Context",
-    position: [4.4, -8.4, 5.7],
-    target: [0, -2.1, 1.25],
+    position: [2.5, -9.6, 5.7],
+    target: [-1.45, -2.3, 0.9],
     detail:
       "Original inquiry, relevant reply history, response context and agreed next step. Four layers, one bound handoff.",
   },
@@ -66,7 +66,7 @@ export const views = [
     title: "Your sales team",
     short: "Sales dock",
     position: [-8.4, -8.6, 4.7],
-    target: [-3.6, -2.9, 1],
+    target: [-3.7, -2.6, 0.95],
     detail:
       "An open receiving court for one complete context package. The journey ends with your sales team, with no onward processing route.",
   },
