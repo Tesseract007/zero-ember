@@ -63,6 +63,15 @@
   isolation: isolate;
   overflow: clip;
 }
+.experience::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 0;
+  height: 100px;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgb(191 198 188 / 94%) 70%, #bfc6bc);
+}
 .intro {
   position: relative;
   z-index: 2;
