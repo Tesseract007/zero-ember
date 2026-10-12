@@ -192,15 +192,16 @@
   content: "";
   position: absolute;
   z-index: -1;
-  inset: -35px -40px -55px;
+  inset: -12px -40px -14px;
   pointer-events: none;
+  max-width: 1180px;
   background: linear-gradient(
-    180deg,
-    transparent,
-    rgb(191 198 188 / 32%) 30%,
-    rgb(191 198 188 / 64%) 80%,
-    rgb(191 198 188 / 82%)
+    90deg,
+    rgb(191 198 188 / 98%),
+    rgb(191 198 188 / 94%) 82%,
+    transparent
   );
+  mask-image: linear-gradient(180deg, transparent, black 24%, black 78%, transparent);
 }
 .viewNote h2 {
   font-size: 18px;
