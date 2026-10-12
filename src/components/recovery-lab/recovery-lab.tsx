@@ -6,6 +6,7 @@ import styles from "./recovery-lab.module.css";
 
 export default function RecoveryLab() {
   const host = useRef<HTMLDivElement>(null),
+    interaction = useRef<HTMLDivElement>(null),
     controller = useRef<AtelierController | null>(null);
   const [view, setView] = useState<ViewId>("hero");
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
@@ -14,7 +15,8 @@ export default function RecoveryLab() {
   const selected = views.find((v) => v.id === view) ?? views[0];
   useEffect(() => {
     const el = host.current;
-    if (!el) return;
+    const surface = interaction.current;
+    if (!el || !surface) return;
     let cancelled = false;
     const observer = new IntersectionObserver(
       async ([entry]) => {
@@ -25,6 +27,7 @@ export default function RecoveryLab() {
           if (cancelled) return;
           controller.current = createAtelier({
             host: el,
+            interaction: surface,
             onReady: () => {
               if (!cancelled) setStatus("ready");
             },
@@ -64,7 +67,7 @@ export default function RecoveryLab() {
     <main
       className={styles.lab}
       id="main"
-      data-milestone="v3-m0"
+      data-milestone="v3-m0.1"
       data-ready={status === "ready"}
       data-view={view}
     >
@@ -74,85 +77,90 @@ export default function RecoveryLab() {
         </a>
         <span>Recovery System Lab</span>
         <span className={styles.private}>
-          V3 / M0 <span>Private visual study</span>
+          V3 / M0.1 <span>Private visual study</span>
         </span>
       </header>
-      <div className={styles.heading}>
-        <h1>The Recovery Atelier.</h1>
-        <p>
-          A world built around permission.
-          <br />A return with context intact.
-        </p>
-      </div>
-      <div className={styles.modebar} role="group" aria-label="Experience modes">
-        <button type="button" aria-pressed="true" onClick={() => inspect("hero")}>
-          Explore
-        </button>
-        <button type="button" disabled title="Available after M0 visual approval">
-          Boundaries <small>M1</small>
-        </button>
-        <button type="button" disabled title="Available after M1 approval">
-          One Estimate <small>M2</small>
-        </button>
-        <span>Architecture, material and light. Motion comes after visual signoff.</span>
-      </div>
-      <section className={styles.stage} aria-label="Interactive architectural study">
-        {/* Poster rendered from the canonical Blender scene. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          className={styles.poster}
-          src="/recovery-v3/hero-poster.webp"
-          alt="The Recovery Atelier: stepped archive at left, tall interlocking consent structure, elevated follow-up and lower context return."
-          width="1440"
-          height="900"
-          hidden={status === "ready"}
-        />
-        <div ref={host} className={styles.canvas} aria-busy={status === "loading"} />
-        {status !== "ready" && (
-          <div className={styles.loading} role="status">
+      <div className={styles.experience}>
+        <div className={styles.intro}>
+          <div className={styles.heading}>
+            <h1>The Recovery Atelier.</h1>
             <p>
-              {status === "failed"
-                ? "Interactive view unavailable. The full process is described below."
-                : "Opening the atelier..."}
+              A world built around permission.
+              <br />A return with context intact.
             </p>
-            {status === "failed" && <button onClick={retry}>Retry interactive view</button>}
           </div>
-        )}
-        {status === "ready" && (
-          <div className={styles.sceneControls}>
-            <span>
-              <Move size={14} aria-hidden="true" /> Drag gently to inspect
-            </span>
-            <button type="button" onClick={() => controller.current?.reset()}>
-              <RotateCcw size={14} aria-hidden="true" /> Reset view
+          <div className={styles.modebar} role="group" aria-label="Experience modes">
+            <button type="button" aria-pressed="true" onClick={() => inspect("hero")}>
+              Explore
             </button>
+            <button type="button" disabled title="Available after M0 visual approval">
+              Boundaries <small>M1</small>
+            </button>
+            <button type="button" disabled title="Available after M1 approval">
+              One Estimate <small>M2</small>
+            </button>
+            <span>Architecture, material and light. Motion comes after visual signoff.</span>
           </div>
-        )}
-        {detail === "failed" && (
-          <p className={styles.detailWarning}>
-            Core view loaded. Some precision details could not load.{" "}
-            <button onClick={retry}>Retry</button>
-          </p>
-        )}
-      </section>
-      <div className={styles.viewNote} aria-live="polite">
-        <h2>{selected.title}</h2>
-        <p>{selected.detail}</p>
+        </div>
+        <section className={styles.stage} aria-label="Interactive architectural study">
+          {/* Poster rendered from the canonical Blender scene. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            className={styles.poster}
+            src="/recovery-v3/hero-poster.webp"
+            alt="The Recovery Atelier: stepped archive at left, tall interlocking consent structure, elevated follow-up and lower context return."
+            width="1440"
+            height="900"
+            hidden={status === "ready"}
+          />
+          <div ref={host} className={styles.canvas} aria-busy={status === "loading"} />
+          <div ref={interaction} className={styles.interaction} aria-hidden="true" />
+          {status !== "ready" && (
+            <div className={styles.loading} role="status">
+              <p>
+                {status === "failed"
+                  ? "Interactive view unavailable. The full process is described below."
+                  : "Opening the atelier..."}
+              </p>
+              {status === "failed" && <button onClick={retry}>Retry interactive view</button>}
+            </div>
+          )}
+          {status === "ready" && (
+            <div className={styles.sceneControls}>
+              <span>
+                <Move size={14} aria-hidden="true" /> Drag gently to inspect
+              </span>
+              <button type="button" onClick={() => controller.current?.reset()}>
+                <RotateCcw size={14} aria-hidden="true" /> Reset view
+              </button>
+            </div>
+          )}
+          {detail === "failed" && (
+            <p className={styles.detailWarning}>
+              Core view loaded. Some precision details could not load.{" "}
+              <button onClick={retry}>Retry</button>
+            </p>
+          )}
+        </section>
+        <div className={styles.viewNote} aria-live="polite">
+          <h2>{selected.title}</h2>
+          <p>{selected.detail}</p>
+        </div>
+        <nav className={styles.views} aria-label="Eight M0 inspection views">
+          {views.map((v, index) => (
+            <button
+              key={v.id}
+              type="button"
+              aria-pressed={view === v.id}
+              onClick={() => inspect(v.id)}
+              disabled={status !== "ready"}
+            >
+              <span>{String(index + 1).padStart(2, "0")}</span>
+              {v.short}
+            </button>
+          ))}
+        </nav>
       </div>
-      <nav className={styles.views} aria-label="Eight M0 inspection views">
-        {views.map((v, index) => (
-          <button
-            key={v.id}
-            type="button"
-            aria-pressed={view === v.id}
-            onClick={() => inspect(v.id)}
-            disabled={status !== "ready"}
-          >
-            <span>{String(index + 1).padStart(2, "0")}</span>
-            {v.short}
-          </button>
-        ))}
-      </nav>
       <footer className={styles.footer}>
         <p>Illustrative operating architecture. Not customer data or results.</p>
         <details>

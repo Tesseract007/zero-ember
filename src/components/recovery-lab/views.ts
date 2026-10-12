@@ -41,7 +41,7 @@ export const views = [
     position: [9, -5.2, 5.8],
     target: [3.45, 1.6, 2.3],
     detail:
-      "Three articulated guides occupy the elevated outbound level. Their mechanisms are modeled but remain still in M0.",
+      "Sheltered correspondence terraces occupy the approved outbound level. Deliberate intervals, not an automatic production line.",
   },
   {
     id: "return",

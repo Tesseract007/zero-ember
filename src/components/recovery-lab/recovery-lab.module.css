@@ -58,6 +58,29 @@
   padding: 25px 40px 23px;
   gap: 25px;
 }
+.experience {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+.intro {
+  position: relative;
+  z-index: 2;
+}
+.intro::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 -95px;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgb(191 198 188 / 96%),
+    rgb(191 198 188 / 82%) 38%,
+    rgb(191 198 188 / 50%) 67%,
+    transparent
+  );
+}
 .heading h1 {
   font-size: clamp(28px, 2.65vw, 42px);
   font-weight: 520;
@@ -103,11 +126,18 @@
   height: calc(100svh - 340px);
   min-height: 480px;
   max-height: 1000px;
-  isolation: isolate;
 }
 .canvas {
   position: absolute;
+  inset: -160px 0 -160px;
+  z-index: 0;
+  pointer-events: none;
+}
+.interaction {
+  position: absolute;
   inset: 0;
+  z-index: 1;
+  touch-action: pan-y;
 }
 .lab[data-ready="false"] .canvas {
   visibility: hidden;
@@ -127,6 +157,7 @@
 }
 .loading {
   position: absolute;
+  z-index: 2;
   top: 30px;
   left: 40px;
   font-size: 13px;
@@ -139,12 +170,28 @@
   border: 0;
 }
 .viewNote {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: baseline;
   gap: 30px;
   margin: 0 40px;
   padding: 12px 0 17px;
   min-height: 68px;
+}
+.viewNote::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -65px -40px -55px;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgb(191 198 188 / 72%) 38%,
+    rgb(191 198 188 / 91%) 70%,
+    #bfc6bc
+  );
 }
 .viewNote h2 {
   font-size: 18px;
@@ -163,6 +210,7 @@
 }
 .sceneControls {
   position: absolute;
+  z-index: 2;
   right: 40px;
   top: 12px;
   bottom: auto;
@@ -170,7 +218,7 @@
   align-items: center;
   gap: 22px;
   font-size: 11px;
-  background: #bfc6bc;
+  background: linear-gradient(90deg, transparent, rgb(191 198 188 / 82%) 28%);
   padding: 3px 0 3px 12px;
 }
 .sceneControls > span,
@@ -188,6 +236,7 @@
 }
 .detailWarning {
   position: absolute;
+  z-index: 2;
   top: 12px;
   right: 40px;
   font-size: 12px;
@@ -198,6 +247,8 @@
   text-decoration: underline;
 }
 .views {
+  position: relative;
+  z-index: 2;
   margin: 0 40px;
   padding: 14px 0;
   border-top: 1px solid #9eac9b;
@@ -318,6 +369,9 @@
     margin: 0 20px;
     display: block;
     padding: 8px 0 18px;
+  }
+  .viewNote::before {
+    inset-inline: -20px;
   }
   .viewNote h2 {
     font-size: 17px;

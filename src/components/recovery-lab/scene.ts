@@ -7,13 +7,20 @@ import { views, type ViewId, type AtelierController } from "./views";
 
 type Options = {
   host: HTMLDivElement;
+  interaction: HTMLDivElement;
   onReady: () => void;
   onDetail: (success: boolean) => void;
   onFailure: () => void;
 };
 
 // M0 has no narrative clock, mechanism animation, or ambient loop.
-export function createAtelier({ host, onReady, onDetail, onFailure }: Options): AtelierController {
+export function createAtelier({
+  host,
+  interaction,
+  onReady,
+  onDetail,
+  onFailure,
+}: Options): AtelierController {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color("#bfc6bc");
   const renderer = new THREE.WebGLRenderer({
@@ -33,13 +40,14 @@ export function createAtelier({ host, onReady, onDetail, onFailure }: Options): 
   );
   host.appendChild(renderer.domElement);
   const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 150);
-  const controls = new OrbitControls(camera, renderer.domElement);
+  // Keep the original interaction rectangle and drag sensitivity, independent of render overscan.
+  const controls = new OrbitControls(camera, interaction);
   controls.enableDamping = true;
   controls.dampingFactor = 0.085;
   controls.enablePan = false;
   controls.enableZoom = false;
   controls.rotateSpeed = 0.42;
-  renderer.domElement.style.touchAction = "pan-y";
+  interaction.style.touchAction = "pan-y";
   const coarse = matchMedia("(pointer: coarse)");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   controls.enableRotate = !coarse.matches;
@@ -191,16 +199,20 @@ export function createAtelier({ host, onReady, onDetail, onFailure }: Options): 
   controls.addEventListener("start", start);
   controls.addEventListener("end", end);
   function resize() {
-    const { width, height } = host.getBoundingClientRect();
-    if (!width || !height) return;
+    const renderBounds = host.getBoundingClientRect();
+    const frame = interaction.getBoundingClientRect();
+    const { width, height } = renderBounds;
+    if (!width || !height || !frame.height) return;
     renderer.setPixelRatio(Math.min(devicePixelRatio, width < 700 ? 1 : 1.5));
     renderer.setSize(width, height, false);
-    camera.aspect = width / height;
-    camera.updateProjectionMatrix();
+    // Expand the same projection above and below its original frame. Poses, FOV,
+    // central framing, orbit limits and transition timing remain unchanged.
+    camera.setViewOffset(width, frame.height, 0, renderBounds.top - frame.top, width, height);
     setPose(true);
   }
   const resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(host);
+  resizeObserver.observe(interaction);
   const intersection = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     if (!visible && raf) {

@@ -21,28 +21,25 @@ def rgb(h):
     vals = [int(h[i:i+2],16)/255 for i in (0,2,4)]
     return tuple(v/12.92 if v < .04045 else ((v+.055)/1.055)**2.4 for v in vals)
 
-def material(name, color, rough=.45, metal=0, transmission=0):
+def material(name, color, rough=.45, metal=0):
     m=bpy.data.materials.new(name); m.use_nodes=True
     p=m.node_tree.nodes.get('Principled BSDF')
     p.inputs['Base Color'].default_value=(*rgb(color),1)
     p.inputs['Roughness'].default_value=rough; p.inputs['Metallic'].default_value=metal
     if name.startswith('Evergreen'):
-        p.inputs['Coat Weight'].default_value=.24
-        p.inputs['Coat Roughness'].default_value=.28
-    if transmission:
-        p.inputs['Alpha'].default_value=.58
-        m.surface_render_method='DITHERED'
+        p.inputs['Coat Weight'].default_value=.1
+        p.inputs['Coat Roughness'].default_value=.42
     m.diffuse_color=(*rgb(color),1)
     return m
 
 M={
  'stone':material('Warm calcite | honed shell','d9d0ba',.55),
- 'ivory':material('Ceramic record | satin edge','ede4d0',.31),
- 'green':material('Evergreen enamel | structural castings','183f34',.31,.22),
- 'dark':material('Graphite | internal mechanism','26312e',.45,.52),
- 'metal':material('Brushed neutral alloy | registration','8d9b93',.31,.75),
+ 'ivory':material('Ceramic record | satin edge','ede4d0',.48),
+ 'green':material('Evergreen enamel | structural castings','183f34',.48,.1),
+ 'dark':material('Graphite | internal mechanism','26312e',.56,.28),
+ 'metal':material('Brushed neutral alloy | registration','8d9b93',.5,.5),
  'copper':material('Burnished copper | earned continuity','b46942',.33,.72),
- 'smoke':material('Smoked mineral | context/history','365a49',.25,.12,.14),
+ 'smoke':material('Opaque mineral | context/history','365a49',.53,.08),
  'floor':material('Studio ground','c1c7bc',.8),
 }
 
@@ -185,10 +182,10 @@ def build():
             box('RecordFoot',(0,0,-.3),(.35,.57,.045),'metal',p,.01)
         for j in range(8):box('ZE_ARCHIVE_IndexComb',(-5.55+j*.38,y+.32,z+.04),(.04,.16,.21),'metal',A,.008)
         box('ZE_ARCHIVE_RackBack',(-4.22,y+.39,z+.2),(3.04,.11,.48),'green',A)
-        screw('ZE_ARCHIVE_IndexSpindle',(-5.5,y+.52,z+.14),(-2.85,y+.52,z+.14),.049,A)
+        rail('ZE_ARCHIVE_IndexSeam',(-5.5,y+.48,z+.14),(-2.85,y+.48,z+.14),.027,.03,'dark',A)
     # Archive extraction fork and rail down to review.
     for y in [.46,.79]:rail('ZE_ARCHIVE_ExtractGuide',(-3.6,y,1.19),(-2.8,y,1.37),.065,.08,'metal',A)
-    # Review works: two outboard calipers and a registration bed.
+    # Review works: an open reading terrace and a single sheltered inspection recess.
     box('ZE_REVIEW_Bed',(-2.6,.35,1.26),(2.8,1.5,.12),'metal',R)
     box('ZE_REVIEW_Recess',(-2.6,.35,1.335),(2.6,1.28,.035),'dark',R,.015)
     for y in [-.15,.85]:
@@ -197,16 +194,13 @@ def build():
     box('InspectionShoe',(0,0,0),(.64,1.25,.16),'green',carriage)
     for x in [-.25,.25]:
         box('ShoeGuide',(x,0,.13),(.09,.92,.14),'metal',carriage,.015)
-    for x in [-3.6,-1.55]:
-        for y in [-.38,1.08]:
-            blade('ZE_REVIEW_CaliperCheek',[(y-.15,1.15),(y+.15,1.15),(y+.12,2.35),(y-.12,2.51)],x,.17,'stone',R)
-            cylinder('ZE_REVIEW_Pivot',(x+.1,y,2.13),.15,.14,'dark',R,'X')
-            cylinder('ZE_REVIEW_Axle',(x+.18,y,2.13),.078,.15,'metal',R,'X')
-        box('ZE_REVIEW_CaliperCrosshead',(x,.35,2.39),(.27,1.62,.19),'green',R)
-        box('ZE_REVIEW_InspectionAperture',(x,.35,2.23),(.16,.78,.075),'metal',R)
-        screw('ZE_REVIEW_Calibration',(x,-.33,2.57),(x,1.05,2.57),.061,R)
-        for z in [1.32,1.55,1.78,2.01]:
-            box('ZE_REVIEW_DatumTick',(x-.01,-.487,z),(.095,.013,.014),'metal',R,.003)
+    blade('ZE_REVIEW_ShelteredFold',[(.88,1.2),(1.3,1.2),(1.3,2.58),(.95,2.58),(-.42,2.19),(-.42,2.04),(.88,2.38)],-3.58,.38,'stone',R)
+    blade('ZE_REVIEW_RecessLiner',[(.9,1.3),(1.04,1.3),(1.04,2.37),(-.34,2.02),(-.34,1.96),(.9,2.26)],-3.61,.09,'green',R)
+    poly('ZE_REVIEW_ReadingLedge',[(-2.1,.96),(-1.05,.96),(-.93,.75),(-1.08,-.26),(-1.43,-.26),(-1.55,.55),(-2.1,.55)],1.29,.23,'stone',R)
+    for i in range(4):
+        box('ZE_REVIEW_RecessJoint',(-3.605,1.075,1.45+i*.22),(.06,.014,.025),'dark',R,.003)
+    for x in [-2.1,-1.72,-1.34]:
+        box('ZE_REVIEW_LedgeDatum',(x,.95,1.537),(.023,.3,.016),'dark',R,.003)
     # A visibly capped exclusion receiver, not a route that silently rejoins.
     exclusion=group('ZE_REVIEW_EXCLUSION',(-3.5,-.83,1.16),R)
     box('ExcludedReceiver',(0,-.3,0),(.85,.7,.12),'dark',exclusion)
@@ -217,66 +211,70 @@ def build():
     box('HoldingBase',(0,0,0),(1.03,.83,.16),'stone',hold)
     for x in [-.41,.41]:box('HoldingJaw',(x,0,.2),(.15,.65,.3),'green',hold)
     box('HoldingTray',(0,.06,.12),(.72,.48,.05),'metal',hold,.014)
-    cylinder('ZE_REVIEW_DiverterPivot',(-2.32,-.24,1.58),.18,.12,'metal',R)
-    bar('ZE_REVIEW_Selector',(-2.32,-.24,1.66),(-1.75,-.76,1.2),.057,'green',R)
+    poly('ZE_REVIEW_HoldSpur',[(-2.42,-.3),(-2.18,-.3),(-1.5,-.97),(-1.74,-1.12)],1.13,.09,'green',R)
     # Consent: paired interlocking blades, independent retractable pins and bridge pivot.
-    # The asymmetric tall spine is the hero landmark; the inspection opening remains legible.
+    # Asymmetric rebated stone wings enclose a sealed, interlocking permission threshold.
     for y,height in [(-.18,4.15),(1.94,4.7)]:
         blade('ZE_CONSENT_CastWing',[(y-.28,.5),(y+.27,.5),(y+.27,height-.5),(y+.06,height),(y-.28,height-.28)],-.25,.5,'stone',C)
         box('ZE_CONSENT_InternalSpine',(.05,y,2.36),(.54,.14,3.2),'green',C)
-        for z in [1.12,1.62,2.12,2.62,3.12,3.62]:
-            box('ZE_CONSENT_Rib',(.36,y,z),(.43,.42,.105),'green',C,.02)
-    box('ZE_CONSENT_Crown',(.02,.85,4.08),(.8,2.35,.28),'green',C,.055,rot=(.06,0,0))
-    box('ZE_CONSENT_RecessedHeader',(-.08,.85,3.81),(.26,1.78,.18),'dark',C)
-    # Open gearing cavities and pin housings stay readable in the still locked condition.
+        blade('ZE_CONSENT_ReturnRib',[(y-.2,.62),(y+.15,.62),(y+.15,height-.6),(y-.03,height-.38),(y-.2,height-.52)],.37,.16,'green',C)
+        for z in [1.15,2.04,3.35]:
+            box('ZE_CONSENT_StoneJoint',(-.267,y,z),(.014,.46,.023),'dark',C,.003)
+    blade('ZE_CONSENT_FoldedLintel',[(-.47,3.64),(2.19,4.15),(2.19,4.48),(1.86,4.48),(-.47,3.86)],-.19,.61,'green',C)
+    blade('ZE_CONSENT_LintelSoffit',[(-.25,3.59),(1.86,3.99),(1.86,4.07),(-.25,3.67)],-.12,.36,'stone',C)
+    # Fine rebates and blind pin sockets replace exposed gearing and cooling fins.
     for y in [-.18,1.94]:
         box('ZE_CONSENT_ServiceRecess',(-.283,y,3.52),(.04,.27,.73),'dark',C,.028)
-        screw('ZE_CONSENT_TensionSpindle',(-.37,y,3.23),(-.37,y,3.79),.062,C)
-        for z in [1.04,1.51,3.09,3.94]:
-            cylinder('ZE_CONSENT_FaceCollar',(-.286,y,z),.058,.035,'metal',C,'X',16)
-        bar('ZE_CONSENT_OuterTie',(.49,y,1.0),(.49,y,3.75),.041,'metal',C)
-    for y in [.15,.5,.85,1.2,1.55]:
-        box('ZE_CONSENT_CrownFin',(.12,y,4.3),(.65,.07,.32),'metal',C,.015)
+        box('ZE_CONSENT_RecessInlay',(-.309,y,3.52),(.02,.065,.59),'stone',C,.008)
+        for z in [1.51,3.09]:
+            cylinder('ZE_CONSENT_BlindPin',(-.286,y,z),.043,.024,'metal',C,'X',16)
+    blade('ZE_CONSENT_RearAbutment',[(.15,.52),(1.62,.52),(1.62,1.56),(.15,1.56)],.31,.24,'green',C)
     for side in [-1,1]:
-        leaf=group('ZE_CONSENT_LEAF_'+('A' if side<0 else 'B'),(0,.85,1.86),C)
-        pts=[(-.88,0),(-.1,0),(.05,.26),(-.1,.61),(.08,.9),(-.1,1.16),(-.1,1.42),(-.88,1.42)] if side<0 else [(.9,0),(.01,0),(.17,.26),(.01,.61),(.2,.9),(.01,1.16),(.01,1.42),(.9,1.42)]
+        leaf=group('ZE_CONSENT_LEAF_'+('A' if side<0 else 'B'),(0,.85,1.57),C)
+        pts=[(-.88,0),(-.08,0),(.08,.36),(-.08,.77),(.08,1.13),(-.08,1.48),(-.08,1.78),(-.88,1.78)] if side<0 else [(.9,0),(-.05,0),(.11,.36),(-.05,.77),(.11,1.13),(-.05,1.48),(-.05,1.78),(.9,1.78)]
         blade('InterlockingBlade',pts,-.37,.29,'green',leaf)
-        for y in ([-.7,-.47] if side<0 else [.42,.67]):box('BladeRegistration',(-.395,y,.69),(.06,.07,1.13),'metal',leaf,.012)
+        for y in ([-.7,-.47] if side<0 else [.42,.67]):box('BladeRebate',(-.389,y,.89),(.03,.045,1.37),'dark',leaf,.007)
+        box('BladeStoneInlay',(-.394,-.68 if side<0 else .68,.92),(.026,.11,1.15),'stone',leaf,.009)
     for y in [.06,1.66]:
         pin=group('ZE_CONSENT_PIN_'+str(y),(-.48,y,2.54),C)
-        cylinder('LockCollar',(0,0,0),.17,.19,'dark',pin,'X')
-        cylinder('LockPin',(-.14,0,0),.09,.47,'metal',pin,'X')
-        cylinder('WitnessRing',(-.37,0,0),.107,.045,'copper',pin,'X')
+        cylinder('LockCollar',(.04,0,0),.115,.11,'dark',pin,'X')
+        cylinder('LockPin',(-.015,0,0),.068,.2,'metal',pin,'X')
+        cylinder('WitnessRing',(-.12,0,0),.075,.018,'copper',pin,'X')
     box('ZE_CONSENT_Registration',(-.82,.85,1.77),(.62,1.12,.16),'stone',C)
     for y in [.37,1.34]:rail('ZE_CONSENT_Approach',(-1.55,y,1.63),(-.45,y,1.84),.075,.09,'metal',C)
     bridge=group('ZE_CONSENT_BRIDGE',(1.37,.86,1.92),C)
     bridge.rotation_euler[1]=math.radians(-76)
     box('BridgeTongue',(-.49,0,0),(.98,1.0,.12),'green',bridge)
     for y in [-.36,.36]:box('BridgeGuide',(-.49,y,.09),(.93,.085,.085),'metal',bridge,.012)
-    cylinder('ZE_CONSENT_BridgeTrunnion',(1.36,.85,1.91),.14,1.33,'metal',C,'Y')
+    cylinder('ZE_CONSENT_BridgeTrunnion',(1.36,.85,1.91),.09,1.12,'dark',C,'Y')
     for y in [.15,1.57]:
         bar('ZE_CONSENT_BridgeLink',(.63,y,1.3),(1.35,y,1.9),.053,'dark',C)
         cylinder('ZE_CONSENT_LinkPin',(.63,y,1.3),.09,.14,'metal',C,'Y')
-    # Relay: three related articulated guides, varied orientations/heights instead of identical boxes.
+    # Follow-up: a correspondence gallery with three distinct, grounded architectural folds.
     for i,(x,y,h) in enumerate([(2.0,1.2,2.06),(3.25,1.58,2.31),(4.55,1.96,2.53)]):
         g=group(f'ZE_RELAY_GUIDE_{i}',(x,y,h),F)
-        # Raised mechanisms sit on paired splayed castings, never in free space.
+        # Terraced reading surfaces rise together, with a readable load path below each.
         if i:
             for dx in [-.3,.31]:
                 blade('ZE_RELAY_Riser',[(y-.62,1.91),(y+.57,1.91),(y+.43,h-.16),(y-.47,h-.16)],x+dx,.17,'green',F)
         poly('RelayFoot',[(-.42,-.7),(.5,-.62),(.6,.52),(-.3,.64)],-.18,.15,'green',g)
-        for sy in [-.5,.46]:
-            box('PrecisionUpright',(.08,sy,.49),(.18,.19,.96),'dark',g)
-            cylinder('GuidePivot',(.08,sy,.83),.18,.13,'metal',g,'Y')
-            bar('ArticulatedArm',(.08,sy,.83),(-.36,sy,.35),.065,'green',g)
-            box('GuideJaw',(-.36,sy*.6,.3),(.45,.24,.14),'ivory',g,.025)
-        box('CrossRegistration',(.06,-.01,1.01),(.25,1.29,.12),'green',g)
-        for sy in [-.27,.27]:rail('LocalGuide',(-.52,sy,.13),(.64,sy,.13),.07,.085,'metal',g)
-        box('Shutter',(.52,0,.4),(.07,.68,.47),'smoke',g,.018)
-        screw('RelayLeadScrew',(-.54,.69,.08),(.52,.69,.08),.045,g)
-        for z in [.29,.41,.53,.65]:
-            box('GuideRegistrationMark',(-.016,-.606,z),(.025,.02,.015),'metal',g,.002)
-        bolts('RelayAnchor',[(-.3,-.52,-.01),(.38,.42,-.01)],g)
+        poly('CorrespondenceLeaf',[(-.43,-.47),(.42,-.47),(.55,-.27),(.55,.36),(-.43,.36)],.015,.105,'ivory',g)
+        box('CorrespondenceMargin',(-.38,-.015,.127),(.032,.64,.012),'dark',g,.003)
+        if i==0:
+            blade('GalleryEntryFold',[(-.55,-.05),(.66,-.05),(.66,.96),(.48,1.07),(.32,.93),(.32,.14),(-.55,.14)],-.16,.32,'stone',g)
+            box('EntryRebate',(-.18,.35,.56),(.025,.035,.66),'dark',g,.004)
+        elif i==1:
+            blade('GallerySuspendedSpan',[(-.65,.58),(.7,.9),(.7,1.08),(-.65,.77)],-.48,1.04,'stone',g)
+            blade('GalleryRearPier',[(.43,-.03),(.71,-.03),(.71,1.03),(.43,.91)],-.37,.74,'green',g)
+            for dx in [-.3,.0,.3]:
+                blade('GallerySoffitRib',[(-.56,.58),(.44,.82),(.44,.88),(-.56,.64)],dx,.045,'dark',g)
+        else:
+            blade('GalleryReplyFold',[(-.53,-.04),(.64,-.04),(.64,.68),(.37,.81),(.28,.69),(.39,.54),(.39,.14),(-.53,.14)],-.43,.95,'green',g)
+            box('ReplyStoneCoping',(.04,.55,.76),(.85,.21,.105),'stone',g,.022)
+        box('GalleryDatum',(.37,-.482,.064),(.15,.019,.02),'metal',g,.004)
+    # A recessed rear parapet and joints unify the three unlike correspondence spaces.
+    blade('ZE_RELAY_RearParapet',[(2.9,1.91),(3.09,1.91),(3.09,2.48),(2.9,2.39)],1.7,3.62,'green',F)
+    for x in [2.3,3.7,4.8]:box('ZE_RELAY_ParapetJoint',(x,2.885,2.19),(.028,.028,.49),'dark',F,.004)
     # Distinct lower return: open two-part channel, with gaps and shadows under the outbound overhang.
     poly('ZE_RETURN_LowerChannel',[(4.85,.65),(5.22,.34),(4.85,-1.46),(1.35,-1.97),(.94,-1.35),(4.2,-.89)],.58,.14,'green',T)
     rail('ZE_RETURN_GuideOuter',(4.72,.25,.85),(4.43,-1.11,.85),.055,.07,'metal',T)
@@ -284,8 +282,9 @@ def build():
     for x in [2.25,3.2,4.15]:
         box('ZE_RETURN_ChannelBrace',(x,-1.22,.41),(.1,.82,.47),'dark',T,.018,rot=(0,0,.15))
     lift=group('ZE_RELAY_RETURN_TRANSFER',(5.0,.55,1.22),F)
-    for y in [-.2,.2]:bar('TransferGuide',(0,y,-.53),(0,y,1.3),.053,'metal',lift)
-    box('ReturnTransfer',(0,0,0),(.46,.75,.18),'green',lift)
+    for y in [-.28,.28]:
+        box('ReturnRecessCheek',(.12,y,.24),(.2,.13,1.46),'stone',lift,.025)
+    box('ReturnTransfer',(0,0,0),(.46,.65,.13),'green',lift)
     # Context Loom: nested four-axis registration, bound folio as separate modeled leaves.
     box('ZE_CONTEXT_Well',(.1,-2.11,.5),(2.4,1.81,.17),'dark',L,.055)
     for x in [-1.03,1.23]:
@@ -306,12 +305,12 @@ def build():
     spine=group('ZE_CONTEXT_COPPER_SPINE',(-.91,-2.08,1.45),L)
     box('BindingWeb',(0,0,0),(.075,.38,1.05),'copper',spine,.018)
     for z in [-.5,.5]:box('BindingFold',(.13,0,z),(.34,.38,.045),'copper',spine,.012)
-    screw('ZE_CONTEXT_Compression',(-1.23,-2.08,.53),(-1.23,-2.08,1.7),.065,L)
-    for z in [.72,1.15,1.57]:box('ZE_CONTEXT_CompressionCollar',(-1.23,-2.08,z),(.23,.22,.13),'green',L,.025)
+    blade('ZE_CONTEXT_BindingRebate',[(-2.38,.57),(-1.82,.57),(-1.82,1.91),(-2.02,2.0),(-2.38,1.85)],-1.29,.15,'stone',L)
+    box('ZE_CONTEXT_BindingSeam',(-1.305,-2.08,1.29),(.017,.031,.96),'dark',L,.004)
     for y in [-2.62,-1.63]:
         arm=group('ZE_CONTEXT_GUIDE_'+str(y),(.12,y,1.62),L)
-        bar('ArticulatedClamp',(-1.1,0,-.62),(-.86,0,.25),.06,'metal',arm)
-        box('AlignmentJaw',(-.63,0,.24),(.46,.12,.16),'green',arm,.019)
+        blade('FolioRegistrationFold',[(-.06,-.72),(.09,-.72),(.09,.23),(-.06,.31)],-1.1,.13,'green',arm)
+        box('AlignmentJaw',(-.87,0,.24),(.35,.12,.09),'green',arm,.019)
     # Support spine underneath the loom shows the mechanics from the return view.
     for i in range(7):box('ZE_CONTEXT_UnderRib',(-.83+i*.31,-2.05,.36),(.075,1.37,.2),'green',L,.012)
     # Sales dock: open receiving book, deep inset saddle, substantial fork rather than a station box.
@@ -319,7 +318,7 @@ def build():
     box('ZE_DOCK_ReceivingWell',(-4.08,-2.96,.79),(1.7,1.17,.095),'dark',D,.035)
     for x in [-5.1,-3.02]:
         blade('ZE_DOCK_FoldedCheek',[(-3.55,.71),(-3.55,1.15),(-3.16,1.38),(-2.5,1.1),(-2.28,.71)],x,.16,'green',D)
-        cylinder('ZE_DOCK_ClampPivot',(x,-3.08,1.12),.12,.18,'metal',D,'X')
+        cylinder('ZE_DOCK_RecessedPin',(x+.09,-3.08,1.12),.049,.025,'metal',D,'X')
     for y in [-3.43,-2.48]:
         g=group('ZE_DOCK_CLAMP_'+str(y),(-4.06,y,.95),D)
         box('CaptureJaw',(0,0,0),(1.46,.18,.24),'metal',g,.025)

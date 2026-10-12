@@ -6,9 +6,9 @@
     "atelier-core.glb",
     "atelier-detail.glb"
   ],
-  "coreMeshes": 92,
-  "detailMeshes": 44,
-  "triangles": 142344,
+  "coreMeshes": 97,
+  "detailMeshes": 39,
+  "triangles": 70368,
   "anchors": {
     "ARCHIVE_EXTRACT": [
       -3.62,
@@ -182,38 +182,38 @@
     },
     "ivory": {
       "name": "Ceramic record | satin edge",
-      "roughness": 0.3100000023841858
+      "roughness": 0.47999998927116394
     },
     "green": {
       "name": "Evergreen enamel | structural castings",
-      "roughness": 0.3100000023841858
+      "roughness": 0.47999998927116394
     },
     "dark": {
       "name": "Graphite | internal mechanism",
-      "roughness": 0.44999998807907104
+      "roughness": 0.5600000023841858
     },
     "metal": {
       "name": "Brushed neutral alloy | registration",
-      "roughness": 0.3100000023841858
+      "roughness": 0.5
     },
     "copper": {
       "name": "Burnished copper | earned continuity",
       "roughness": 0.33000001311302185
     },
     "smoke": {
-      "name": "Smoked mineral | context/history",
-      "roughness": 0.25
+      "name": "Opaque mineral | context/history",
+      "roughness": 0.5299999713897705
     }
   },
   "scope": "Still world and inspection only. Ambient, Boundaries and One Estimate await M0 approval.",
   "published": [
     {
       "file": "/recovery-v3/atelier-core.glb",
-      "bytes": 686216
+      "bytes": 679496
     },
     {
       "file": "/recovery-v3/atelier-detail.glb",
-      "bytes": 999904
+      "bytes": 290556
     }
   ],
   "compression": "EXT_meshopt_compression, canonical blend retained before optimization"
