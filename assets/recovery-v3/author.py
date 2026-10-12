@@ -27,19 +27,18 @@ def material(name, color, rough=.45, metal=0):
     p.inputs['Base Color'].default_value=(*rgb(color),1)
     p.inputs['Roughness'].default_value=rough; p.inputs['Metallic'].default_value=metal
     if name.startswith('Evergreen'):
-        p.inputs['Coat Weight'].default_value=.1
-        p.inputs['Coat Roughness'].default_value=.42
+        p.inputs['Coat Weight'].default_value=0
     m.diffuse_color=(*rgb(color),1)
     return m
 
 M={
- 'stone':material('Warm calcite | honed shell','d9d0ba',.55),
- 'ivory':material('Ceramic record | satin edge','ede4d0',.48),
- 'green':material('Evergreen enamel | structural castings','183f34',.48,.1),
- 'dark':material('Graphite | internal mechanism','26312e',.56,.28),
- 'metal':material('Brushed neutral alloy | registration','8d9b93',.5,.5),
- 'copper':material('Burnished copper | earned continuity','b46942',.33,.72),
- 'smoke':material('Opaque mineral | context/history','365a49',.53,.08),
+ 'stone':material('Warm calcite | honed architecture','d9d0ba',.83),
+ 'ivory':material('Limestone record | fine edge','ede4d0',.72),
+ 'green':material('Evergreen mineral | structural folds','183f34',.74,.02),
+ 'dark':material('Graphite | recessed joints','26312e',.72,.18),
+ 'metal':material('Patinated alloy | quiet registration','64766b',.67,.34),
+ 'copper':material('Burnished copper | earned continuity','a65f3b',.46,.65),
+ 'smoke':material('Opaque mineral | context/history','365a49',.76),
  'floor':material('Studio ground','c1c7bc',.8),
 }
 
@@ -50,7 +49,7 @@ def group(name, pos=(0,0,0), parent=None):
 def finish(o,name,mat,parent=None,bevel=.035):
     o.name=name; o.data.materials.append(M[mat]); o.parent=parent
     if bevel:
-        mod=o.modifiers.new('Machined edge radius','BEVEL');mod.width=bevel;mod.segments=3
+        mod=o.modifiers.new('Dressed arris','BEVEL');mod.width=bevel*.7;mod.segments=3
         mod=o.modifiers.new('Area weighted normals','WEIGHTED_NORMAL');mod.keep_sharp=True;mod.weight=40
     return o
 
@@ -114,7 +113,7 @@ def studio():
     s=bpy.context.scene;s.render.engine='CYCLES';s.cycles.samples=24;s.cycles.use_denoising=True
     s.world.color=(.32,.32,.32)
     s.view_settings.view_transform='AgX'
-    for name,pos,energy,size,target in [('Key',(-5,-7,12),2100,8,(0,0,1)),('Edge',(6,5,9),2600,7,(0,0,1)),('Fill',(-8,4,6),1000,6,(0,0,1))]:
+    for name,pos,energy,size,target in [('Key',(-5,-7,12),2400,7,(0,0,1)),('Edge',(6,5,9),2000,7,(0,0,1)),('Fill',(-8,4,6),800,6,(0,0,1))]:
         bpy.ops.object.light_add(type='AREA',location=pos);o=bpy.context.object;o.name=name;o.data.energy=energy;o.data.shape='DISK';o.data.size=size;aim(o,target)
     box('Studio floor',(0,0,-.25),(200,200,.2),'floor',bevel=0)
 
@@ -183,17 +182,14 @@ def build():
         for j in range(8):box('ZE_ARCHIVE_IndexComb',(-5.55+j*.38,y+.32,z+.04),(.04,.16,.21),'metal',A,.008)
         box('ZE_ARCHIVE_RackBack',(-4.22,y+.39,z+.2),(3.04,.11,.48),'green',A)
         rail('ZE_ARCHIVE_IndexSeam',(-5.5,y+.48,z+.14),(-2.85,y+.48,z+.14),.027,.03,'dark',A)
-    # Archive extraction fork and rail down to review.
-    for y in [.46,.79]:rail('ZE_ARCHIVE_ExtractGuide',(-3.6,y,1.19),(-2.8,y,1.37),.065,.08,'metal',A)
+    # A joined stone landing carries the selected record toward the reading terrace.
+    poly('ZE_ARCHIVE_ReadingLanding',[(-3.9,.28),(-3.2,.28),(-2.85,.86),(-3.72,.86)],1.14,.14,'stone',A)
     # Review works: an open reading terrace and a single sheltered inspection recess.
-    box('ZE_REVIEW_Bed',(-2.6,.35,1.26),(2.8,1.5,.12),'metal',R)
-    box('ZE_REVIEW_Recess',(-2.6,.35,1.335),(2.6,1.28,.035),'dark',R,.015)
-    for y in [-.15,.85]:
-        rail('ZE_REVIEW_InspectionRail',(-3.95,y,1.48),(-1.05,y,1.48),.09,.1,'metal',R)
-    carriage=group('ZE_REVIEW_CARRIAGE',(-2.65,.35,1.54),R)
-    box('InspectionShoe',(0,0,0),(.64,1.25,.16),'green',carriage)
-    for x in [-.25,.25]:
-        box('ShoeGuide',(x,0,.13),(.09,.92,.14),'metal',carriage,.015)
+    poly('ZE_REVIEW_ReadingFloor',[(-3.95,-.3),(-1.08,-.3),(-.92,.5),(-1.45,1.02),(-3.95,1.02)],1.23,.12,'stone',R,.025)
+    poly('ZE_REVIEW_JudgmentRecess',[(-3.13,-.14),(-2.12,-.14),(-2.12,.77),(-3.13,.77)],1.352,.018,'dark',R,.008)
+    carriage=group('ZE_REVIEW_SELECTED',(-2.67,.3,1.4),R)
+    box('ReadingFolio',(0,0,0),(.56,.69,.055),'ivory',carriage,.012)
+    box('ReadingSpine',(-.266,0,.03),(.018,.65,.018),'copper',carriage,.003)
     blade('ZE_REVIEW_ShelteredFold',[(.88,1.2),(1.3,1.2),(1.3,2.58),(.95,2.58),(-.42,2.19),(-.42,2.04),(.88,2.38)],-3.58,.38,'stone',R)
     blade('ZE_REVIEW_RecessLiner',[(.9,1.3),(1.04,1.3),(1.04,2.37),(-.34,2.02),(-.34,1.96),(.9,2.26)],-3.61,.09,'green',R)
     poly('ZE_REVIEW_ReadingLedge',[(-2.1,.96),(-1.05,.96),(-.93,.75),(-1.08,-.26),(-1.43,-.26),(-1.55,.55),(-2.1,.55)],1.29,.23,'stone',R)
@@ -203,15 +199,17 @@ def build():
         box('ZE_REVIEW_LedgeDatum',(x,.95,1.537),(.023,.3,.016),'dark',R,.003)
     # A visibly capped exclusion receiver, not a route that silently rejoins.
     exclusion=group('ZE_REVIEW_EXCLUSION',(-3.5,-.83,1.16),R)
-    box('ExcludedReceiver',(0,-.3,0),(.85,.7,.12),'dark',exclusion)
-    box('TerminalEnd',(0,-.64,.25),(.89,.14,.62),'green',exclusion)
-    for x in [-.36,.36]:box('TerminalCheek',(x,-.25,.19),(.1,.67,.48),'metal',exclusion,.015)
-    # Human review is a lateral accessible holding cradle.
-    hold=group('ZE_REVIEW_HUMAN_CRADLE',(-1.6,-1.16,.98),R)
-    box('HoldingBase',(0,0,0),(1.03,.83,.16),'stone',hold)
-    for x in [-.41,.41]:box('HoldingJaw',(x,0,.2),(.15,.65,.3),'green',hold)
-    box('HoldingTray',(0,.06,.12),(.72,.48,.05),'metal',hold,.014)
-    poly('ZE_REVIEW_HoldSpur',[(-2.42,-.3),(-2.18,-.3),(-1.5,-.97),(-1.74,-1.12)],1.13,.09,'green',R)
+    box('BlindRecessFloor',(0,-.3,0),(.9,.87,.16),'stone',exclusion,.025)
+    box('UnbrokenTerminalWall',(0,-.68,.29),(1.05,.23,.72),'green',exclusion,.025)
+    box('ExclusionEndSeam',(0,-.555,.34),(.58,.015,.035),'dark',exclusion,.002)
+    box('ExcludedRecord',(0,-.25,.11),(.48,.43,.055),'smoke',exclusion,.012)
+    # A separate side alcove holds uncertainty for a human, with no forward exit.
+    hold=group('ZE_REVIEW_HUMAN_HOLD',(-1.6,-1.16,.98),R)
+    poly('HoldingAlcove',[(-.66,-.54),(.55,-.54),(.67,.2),(.4,.54),(-.66,.54)],0,.21,'stone',hold,.025)
+    poly('HoldingSideWall',[(.36,-.54),(.55,-.54),(.67,.2),(.4,.54),(.2,.54),(.47,.12)],.2,.53,'green',hold,.018)
+    box('HeldRecord',(-.1,-.04,.256),(.55,.48,.07),'ivory',hold,.012)
+    box('HoldMargin',(-.365,-.04,.297),(.022,.46,.01),'dark',hold,.002)
+    poly('ZE_REVIEW_HoldLanding',[(-2.52,-.27),(-2.18,-.27),(-1.5,-.97),(-1.88,-1.12)],1.13,.12,'stone',R)
     # Consent: paired interlocking blades, independent retractable pins and bridge pivot.
     # Asymmetric rebated stone wings enclose a sealed, interlocking permission threshold.
     for y,height in [(-.18,4.15),(1.94,4.7)]:
@@ -241,58 +239,51 @@ def build():
         cylinder('LockPin',(-.015,0,0),.068,.2,'metal',pin,'X')
         cylinder('WitnessRing',(-.12,0,0),.075,.018,'copper',pin,'X')
     box('ZE_CONSENT_Registration',(-.82,.85,1.77),(.62,1.12,.16),'stone',C)
-    for y in [.37,1.34]:rail('ZE_CONSENT_Approach',(-1.55,y,1.63),(-.45,y,1.84),.075,.09,'metal',C)
+    poly('ZE_CONSENT_StopLanding',[(-1.59,.25),(-.49,.25),(-.49,1.44),(-1.59,1.44)],1.48,.12,'stone',C)
+    box('ZE_CONSENT_ClosedSill',(-.39,.85,1.57),(.14,1.8,.18),'dark',C,.012)
     bridge=group('ZE_CONSENT_BRIDGE',(1.37,.86,1.92),C)
-    bridge.rotation_euler[1]=math.radians(-76)
-    box('BridgeTongue',(-.49,0,0),(.98,1.0,.12),'green',bridge)
-    for y in [-.36,.36]:box('BridgeGuide',(-.49,y,.09),(.93,.085,.085),'metal',bridge,.012)
+    bridge.rotation_euler[1]=math.radians(-88)
+    box('BridgeTongue',(-.49,0,0),(.98,1.0,.16),'green',bridge)
+    box('StowedBridgeFace',(-.49,0,.085),(.86,.84,.025),'stone',bridge,.008)
     cylinder('ZE_CONSENT_BridgeTrunnion',(1.36,.85,1.91),.09,1.12,'dark',C,'Y')
+    # The bridge is upright inside the far abutment; the open air gap is deliberate.
     for y in [.15,1.57]:
-        bar('ZE_CONSENT_BridgeLink',(.63,y,1.3),(1.35,y,1.9),.053,'dark',C)
-        cylinder('ZE_CONSENT_LinkPin',(.63,y,1.3),.09,.14,'metal',C,'Y')
-    # Follow-up: a correspondence gallery with three distinct, grounded architectural folds.
-    for i,(x,y,h) in enumerate([(2.0,1.2,2.06),(3.25,1.58,2.31),(4.55,1.96,2.53)]):
-        g=group(f'ZE_RELAY_GUIDE_{i}',(x,y,h),F)
-        # Terraced reading surfaces rise together, with a readable load path below each.
-        if i:
-            for dx in [-.3,.31]:
-                blade('ZE_RELAY_Riser',[(y-.62,1.91),(y+.57,1.91),(y+.43,h-.16),(y-.47,h-.16)],x+dx,.17,'green',F)
-        poly('RelayFoot',[(-.42,-.7),(.5,-.62),(.6,.52),(-.3,.64)],-.18,.15,'green',g)
-        poly('CorrespondenceLeaf',[(-.43,-.47),(.42,-.47),(.55,-.27),(.55,.36),(-.43,.36)],.015,.105,'ivory',g)
-        box('CorrespondenceMargin',(-.38,-.015,.127),(.032,.64,.012),'dark',g,.003)
-        if i==0:
-            blade('GalleryEntryFold',[(-.55,-.05),(.66,-.05),(.66,.96),(.48,1.07),(.32,.93),(.32,.14),(-.55,.14)],-.16,.32,'stone',g)
-            box('EntryRebate',(-.18,.35,.56),(.025,.035,.66),'dark',g,.004)
-        elif i==1:
-            blade('GallerySuspendedSpan',[(-.65,.58),(.7,.9),(.7,1.08),(-.65,.77)],-.48,1.04,'stone',g)
-            blade('GalleryRearPier',[(.43,-.03),(.71,-.03),(.71,1.03),(.43,.91)],-.37,.74,'green',g)
-            for dx in [-.3,.0,.3]:
-                blade('GallerySoffitRib',[(-.56,.58),(.44,.82),(.44,.88),(-.56,.64)],dx,.045,'dark',g)
-        else:
-            blade('GalleryReplyFold',[(-.53,-.04),(.64,-.04),(.64,.68),(.37,.81),(.28,.69),(.39,.54),(.39,.14),(-.53,.14)],-.43,.95,'green',g)
-            box('ReplyStoneCoping',(.04,.55,.76),(.85,.21,.105),'stone',g,.022)
-        box('GalleryDatum',(.37,-.482,.064),(.15,.019,.02),'metal',g,.004)
-    # A recessed rear parapet and joints unify the three unlike correspondence spaces.
-    blade('ZE_RELAY_RearParapet',[(2.9,1.91),(3.09,1.91),(3.09,2.48),(2.9,2.39)],1.7,3.62,'green',F)
-    for x in [2.3,3.7,4.8]:box('ZE_RELAY_ParapetJoint',(x,2.885,2.19),(.028,.028,.49),'dark',F,.004)
-    # Distinct lower return: open two-part channel, with gaps and shadows under the outbound overhang.
-    poly('ZE_RETURN_LowerChannel',[(4.85,.65),(5.22,.34),(4.85,-1.46),(1.35,-1.97),(.94,-1.35),(4.2,-.89)],.58,.14,'green',T)
-    rail('ZE_RETURN_GuideOuter',(4.72,.25,.85),(4.43,-1.11,.85),.055,.07,'metal',T)
-    rail('ZE_RETURN_GuideHome',(4.43,-1.11,.85),(1.26,-1.62,.85),.055,.07,'metal',T)
-    for x in [2.25,3.2,4.15]:
-        box('ZE_RETURN_ChannelBrace',(x,-1.22,.41),(.1,.82,.47),'dark',T,.018,rot=(0,0,.15))
-    lift=group('ZE_RELAY_RETURN_TRANSFER',(5.0,.55,1.22),F)
-    for y in [-.28,.28]:
-        box('ReturnRecessCheek',(.12,y,.24),(.2,.13,1.46),'stone',lift,.025)
-    box('ReturnTransfer',(0,0,0),(.46,.65,.13),'green',lift)
+        box('ZE_CONSENT_BridgePocket',(1.43,y,1.47),(.22,.18,1.03),'green',C,.02)
+    # Follow-up is one inhabited terrace, not three freestanding fixtures.
+    # Full-depth piers and a shared folded roof enclose three recessed bays.
+    poly('ZE_RELAY_GalleryPodium',[(1.61,.64),(5.48,.64),(5.65,2.7),(5.32,3.05),(1.61,3.05)],1.91,.18,'green',F,.025)
+    poly('ZE_RELAY_RearWall',[(1.61,2.72),(5.61,2.72),(5.32,3.05),(1.61,3.05)],2.08,1.35,'stone',F,.025)
+    for i,(x,w,z) in enumerate([(1.83,1.0,2.1),(3.06,1.0,2.22),(4.29,.99,2.34)]):
+        g=group(f'ZE_RELAY_BAY_{i}',parent=F)
+        poly('RecessedCorrespondenceFloor',[(x,.8),(x+w,.8),(x+w,2.74),(x,2.74)],2.08,z-2.08+.12,'stone',g,.018)
+        box('BayShadowRebate',(x+w/2,2.704,z+.64),(w-.12,.026,.79),'dark',g,.008)
+        box('MineralRecessFace',(x+w/2,2.678,z+.64),(w-.24,.022,.64),'green',g,.008)
+        # A single quiet sheet is recessed into the working surface, with no legs or back.
+        poly('CorrespondenceLeaf',[(x+.21,1.25),(x+w-.15,1.25),(x+w-.15,1.88),(x+.21,1.88)],z+.125,.032,'ivory',g,.008)
+        box('LeafMargin',(x+.24,1.56,z+.16),(.016,.55,.008),'dark',g,.002)
+        box('BayThreshold',(x+w/2,.83,z+.062),(w,.14,.045),'smoke',g,.012)
+    for i,x in enumerate([1.61,2.83,4.06,5.28]):
+        blade('ZE_RELAY_GalleryPier',[(.67,2.08),(2.88,2.08),(2.88,3.47),(.99,3.14),(.67,3.14)],x,.22,'green',F)
+        box('ZE_RELAY_PierStoneEdge',(x+.112,.662,2.61),(.18,.055,.87),'stone',F,.008)
+    # One long asymmetric canopy establishes the gallery silhouette; joints stay recessed.
+    blade('ZE_RELAY_ContinuousFold',[(.61,3.13),(2.9,3.49),(3.07,3.42),(3.07,3.62),(.61,3.32)],1.57,3.99,'stone',F)
+    blade('ZE_RELAY_DarkSoffit',[(.67,3.1),(2.75,3.43),(2.75,3.46),(.67,3.15)],1.7,3.71,'green',F)
+    for x in [2.94,4.17]:
+        blade('ZE_RELAY_RoofJoint',[(.63,3.323),(2.92,3.614),(2.92,3.622),(.63,3.331)],x,.017,'dark',F)
+    # A side aperture leads down, rather than around a perimeter circuit.
+    poly('ZE_RELAY_ReplyLanding',[(5.23,.6),(5.69,.6),(5.83,1.35),(5.52,1.58),(5.23,1.58)],1.93,.12,'stone',F,.02)
+    blade('ZE_RETURN_Descent',[(.64,.73),(.98,.73),(1.57,1.94),(1.33,2.04)],5.16,.58,'stone',T)
+    blade('ZE_RETURN_DescentEdge',[(.66,.73),(.8,.73),(1.42,2.05),(1.34,2.12)],5.7,.09,'green',T)
+    # An open lower passage has an explicit origin and terminates at the context landing.
+    poly('ZE_RETURN_LowerChannel',[(4.85,.75),(5.73,.65),(5.07,-1.44),(1.35,-1.97),(.94,-1.35),(4.49,-.81)],.57,.18,'stone',T,.025)
+    poly('ZE_RETURN_OuterFold',[(5.58,.64),(5.73,.65),(5.07,-1.44),(1.35,-1.97),(1.3,-1.8),(4.91,-1.29)],.75,.18,'green',T,.018)
+    for x in [2.55,4.08]:
+        blade('ZE_RETURN_LoadWall',[(-1.58,.08),(-.93,.08),(-.79,.59),(-1.45,.59)],x,.21,'green',T)
+    poly('ZE_RETURN_ContextLanding',[(.75,-1.88),(1.5,-1.88),(1.61,-1.33),(.75,-1.33)],.42,.16,'stone',T,.02)
     # Context Loom: nested four-axis registration, bound folio as separate modeled leaves.
     box('ZE_CONTEXT_Well',(.1,-2.11,.5),(2.4,1.81,.17),'dark',L,.055)
-    for x in [-1.03,1.23]:
-        box('ZE_CONTEXT_RailBed',(x,-2.1,.73),(.28,1.82,.26),'green',L)
-        bar('ZE_CONTEXT_AlignmentRail',(x,-2.86,.91),(x,-1.34,.91),.065,'metal',L)
-    for y in [-2.84,-1.34]:
-        box('ZE_CONTEXT_EndCasting',(.1,y,.81),(2.38,.24,.55),'stone',L)
-        for x in [-.78,.98]:cylinder('ZE_CONTEXT_RegistrationPin',(x,y,1.15),.073,.36,'metal',L)
+    poly('ZE_CONTEXT_RecessSurround',[(-1.17,-2.98),(1.37,-2.98),(1.37,-1.17),(1.14,-1.17),(1.14,-2.73),(-1.17,-2.73)],.54,.25,'stone',L,.018)
+    box('ZE_CONTEXT_RearRebate',(.1,-1.22,.72),(2.54,.16,.18),'green',L,.02)
     layerMats=['ivory','smoke','green','stone']
     layerLabels=['OriginalInquiry','RelevantReplyHistory','RelevantResponseContext','AgreedNextStep']
     # Exploded assembly in the inspection pose. These belong to one shared packet root.
@@ -307,35 +298,31 @@ def build():
     for z in [-.5,.5]:box('BindingFold',(.13,0,z),(.34,.38,.045),'copper',spine,.012)
     blade('ZE_CONTEXT_BindingRebate',[(-2.38,.57),(-1.82,.57),(-1.82,1.91),(-2.02,2.0),(-2.38,1.85)],-1.29,.15,'stone',L)
     box('ZE_CONTEXT_BindingSeam',(-1.305,-2.08,1.29),(.017,.031,.96),'dark',L,.004)
-    for y in [-2.62,-1.63]:
-        arm=group('ZE_CONTEXT_GUIDE_'+str(y),(.12,y,1.62),L)
-        blade('FolioRegistrationFold',[(-.06,-.72),(.09,-.72),(.09,.23),(-.06,.31)],-1.1,.13,'green',arm)
-        box('AlignmentJaw',(-.87,0,.24),(.35,.12,.09),'green',arm,.019)
-    # Support spine underneath the loom shows the mechanics from the return view.
-    for i in range(7):box('ZE_CONTEXT_UnderRib',(-.83+i*.31,-2.05,.36),(.075,1.37,.2),'green',L,.012)
-    # Sales dock: open receiving book, deep inset saddle, substantial fork rather than a station box.
-    poly('ZE_DOCK_Saddle',[(-5.3,-3.73),(-2.78,-3.73),(-2.51,-3.2),(-2.89,-2.15),(-5.44,-2.15)],.54,.23,'stone',D,.055)
-    box('ZE_DOCK_ReceivingWell',(-4.08,-2.96,.79),(1.7,1.17,.095),'dark',D,.035)
-    for x in [-5.1,-3.02]:
-        blade('ZE_DOCK_FoldedCheek',[(-3.55,.71),(-3.55,1.15),(-3.16,1.38),(-2.5,1.1),(-2.28,.71)],x,.16,'green',D)
-        cylinder('ZE_DOCK_RecessedPin',(x+.09,-3.08,1.12),.049,.025,'metal',D,'X')
-    for y in [-3.43,-2.48]:
-        g=group('ZE_DOCK_CLAMP_'+str(y),(-4.06,y,.95),D)
-        box('CaptureJaw',(0,0,0),(1.46,.18,.24),'metal',g,.025)
-        box('ContactPad',(0,.08 if y< -3 else -.08,0),(1.13,.1,.12),'green',g,.015)
-    for y in [-3.29,-2.67]:rail('ZE_DOCK_EntryGuide',(-2.68,y,.89),(-1.68,y,.93),.07,.065,'metal',D)
-    box('ZE_DOCK_LandingDatum',(-4.93,-2.95,.863),(.045,.75,.035),'copper',D,.008)
-    # Structural attachment detail is sparse but consistent throughout.
-    for prefix,points,g in [('ARCHIVE',[(-5.6,.4,.7),(-2.65,.5,.7)],A),('CONSENT',[(-.8,-.32,.56),(.68,2.42,.56)],C),('CONTEXT',[(-1.47,-3.17,.47),(1.48,-3.17,.47)],L),('DOCK',[(-5.18,-3.73,.8),(-2.92,-3.7,.8)],D)]:bolts('ZE_'+prefix+'_Fastener',points,g)
+    # The folio is supported by a single recessed wall, not registration jaws.
+    box('ZE_CONTEXT_FolioSupport',(-.96,-2.11,.95),(.2,1.02,.61),'green',L,.018)
+    for i in range(5):box('ZE_CONTEXT_UnderRib',(-.72+i*.4,-2.05,.36),(.065,1.37,.2),'green',L,.01)
+    # A broad arrival span ends inside a quiet court. There is no onward route.
+    poly('ZE_DOCK_ArrivalSpan',[(-2.76,-3.14),(-1.73,-2.96),(-1.73,-2.47),(-2.64,-2.57)],.52,.17,'stone',D,.025)
+    poly('ZE_DOCK_CourtFloor',[(-5.44,-3.87),(-2.84,-3.87),(-2.44,-3.15),(-2.69,-2.07),(-5.44,-2.07)],.5,.18,'stone',D,.035)
+    poly('ZE_DOCK_ReceivingInset',[(-4.84,-3.44),(-3.32,-3.44),(-3.15,-3.12),(-3.32,-2.52),(-4.84,-2.52)],.682,.022,'ivory',D,.01)
+    # One continuous terminal wall shelters the west and rear edges, leaving the arrival open.
+    poly('ZE_DOCK_TerminalWall',[(-5.47,-3.85),(-5.23,-3.85),(-5.23,-2.3),(-3.02,-2.3),(-2.75,-2.08),(-5.47,-2.08)],.67,.59,'green',D,.022)
+    poly('ZE_DOCK_StoneCoping',[(-5.5,-3.85),(-5.2,-3.85),(-5.2,-2.33),(-3.05,-2.33),(-2.74,-2.05),(-5.5,-2.05)],1.26,.09,'stone',D,.018)
+    poly('ZE_DOCK_FrontStep',[(-5.23,-4.08),(-2.94,-4.08),(-2.84,-3.87),(-5.23,-3.87)],.5,.085,'stone',D,.016)
+    box('ZE_DOCK_TerminalSeam',(-5.214,-2.97,.98),(.013,.88,.018),'dark',D,.003)
+    box('ZE_DOCK_ContextLandingMark',(-4.81,-2.98,.711),(.025,.57,.012),'copper',D,.003)
+    # Quiet dressed-stone joints carry the same architectural scale across the world.
+    for x,y,z,w,g in [(-5.72,2.0,.671,.42,A),(-.78,-.3,.526,.46,C),(.92,-3.52,.423,.48,L),(-4.72,-3.85,.691,.32,D)]:
+        box('ZE_StoneExpansionJoint',(x,y,z),(w,.014,.009),'dark',g,.002)
     # Semantic anchors, authored in the same coordinate space as the canonical scene.
     anchors={'ARCHIVE_EXTRACT':(-3.62,.77,1.3),'REVIEW_REGISTER':(-2.65,.35,1.76),'REVIEW_EXCLUDED':(-3.5,-1.1,1.42),'REVIEW_HUMAN':(-1.6,-1.16,1.2),'CONSENT_STOP':(-.84,.85,2.11),'CONSENT_TRIGGER':(0,.85,2.65),'RELAY_APPROVED':(2,1.2,2.34),'RETURN_REPLY':(4.8,-.1,.9),'CONTEXT_ASSEMBLY':(.1,-2.09,1.4),'DOCK_HANDOFF':(-4.06,-2.96,1.01)}
     for name,pos in anchors.items():group('ZE_ANCHOR_'+name,pos,root)
     views=[
-      ('hero',(-10,-19,10),(-.1,0,.95),54),
+      ('hero',(-10,-19,10),(-.1,0,1.2),57),
       ('archive',(-9,-5.0,6.5),(-4.1,1.7,1.3),54),
       ('review',(-7,-6.7,4.9),(-2.3,.0,1.6),57),
-      ('consent',(-7,-3.1,4.1),(.05,.88,2.45),53),
-      ('relay',(9,-5.2,5.8),(3.45,1.6,2.3),52),
+      ('consent',(-7.9,-3.7,4.8),(.05,.88,2.45),53),
+      ('relay',(9,-5.2,5.8),(3.45,1.6,2.5),52),
       ('return',(8,-8,4.3),(2.5,-.75,1.2),52),
       ('context',(4.4,-8.4,5.7),(.0,-2.1,1.25),58),
       ('dock',(-8.4,-8.6,4.7),(-3.6,-2.9,1.0),56),
@@ -382,7 +369,10 @@ def build():
                 d=t*(math.cos(a)*rad)+b*(math.sin(a)*rad)+n*z
                 hit=bvh.ray_cast(p,d,.7)
                 if hit[0] is not None:blocked+=1-hit[3]/.7
-            value=max(.56,1-blocked/12*.65)
+            value=max(.48,1-blocked/12*.76)
+            # Low-amplitude mineral variation, baked into vertices without extra textures.
+            if o.data.materials[0] in [M['stone'],M['ivory']]:
+                value*=.985+.015*math.sin(p.x*9.1+p.y*7.3+p.z*6.7)
             ao.data[v.index].color=(value,value,value,1)
         mesh.color_attributes.active_color=ao
     # Secondary precision geometry loads after the core shell and mechanisms.
@@ -402,7 +392,7 @@ def build():
     export('atelier-detail.raw.glb',details)
     triangles=sum(len(o.data.loop_triangles) for o in core+details)
     for o in core+details:o.data.calc_loop_triangles()
-    manifest={'milestone':'V3-M0','canonical':'assets/recovery-v3/recovery-atelier-m0.blend','recipe':'assets/recovery-v3/author.py','runtime':['atelier-core.glb','atelier-detail.glb'],'coreMeshes':len(core),'detailMeshes':len(details),'triangles':sum(len(o.data.loop_triangles) for o in core+details),'anchors':anchors,'views':[{'id':n,'position':list(p),'target':list(t),'lens':l} for n,p,t,l in views],'materials':{k:{'name':v.name,'roughness':v.node_tree.nodes.get('Principled BSDF').inputs['Roughness'].default_value} for k,v in M.items() if k!='floor'},'scope':'Still world and inspection only. Ambient, Boundaries and One Estimate await M0 approval.'}
+    manifest={'milestone':'V3-M0.1','canonical':'assets/recovery-v3/recovery-atelier-m0.blend','recipe':'assets/recovery-v3/author.py','runtime':['atelier-core.glb','atelier-detail.glb'],'coreMeshes':len(core),'detailMeshes':len(details),'triangles':sum(len(o.data.loop_triangles) for o in core+details),'anchors':anchors,'views':[{'id':n,'position':list(p),'target':list(t),'lens':l} for n,p,t,l in views],'materials':{k:{'name':v.name,'roughness':v.node_tree.nodes.get('Principled BSDF').inputs['Roughness'].default_value} for k,v in M.items() if k!='floor'},'scope':'Still world and inspection only. Ambient, Boundaries and One Estimate await M0 approval.'}
     (SOURCE/'asset-manifest.json').write_text(json.dumps(manifest,indent=2))
     render(WORK/'hero-blender.png',bpy.data.objects['ZE_CAMERA_hero'])
     # Static M0 ground contact comes from the same authored area-light rig.

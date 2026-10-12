@@ -4,7 +4,7 @@ export const views = [
     title: "The complete atelier",
     short: "Overview",
     position: [-10, -19, 10],
-    target: [-0.1, 0, 0.95],
+    target: [-0.1, 0, 1.2],
     detail: "One route out. A separate return. Permission is built into the architecture.",
   },
   {
@@ -23,13 +23,13 @@ export const views = [
     position: [-7, -6.7, 4.9],
     target: [-2.3, 0, 1.6],
     detail:
-      "A registration carriage, capped exclusion receiver and separate human-review cradle. Not every estimate continues.",
+      "A reading terrace, a held record and a closed exclusion recess. Human judgment determines what can continue.",
   },
   {
     id: "consent",
     title: "Consent Lock",
     short: "Consent",
-    position: [-7, -3.1, 4.1],
+    position: [-7.9, -3.7, 4.8],
     target: [0.05, 0.88, 2.45],
     detail:
       "Pins hold interlocking leaves closed. The bridge is stowed. Client approval must create passage.",
@@ -39,9 +39,9 @@ export const views = [
     title: "Managed Follow-up Relay",
     short: "Follow-up",
     position: [9, -5.2, 5.8],
-    target: [3.45, 1.6, 2.3],
+    target: [3.45, 1.6, 2.5],
     detail:
-      "Sheltered correspondence terraces occupy the approved outbound level. Deliberate intervals, not an automatic production line.",
+      "Three recessed correspondence bays share one elevated terrace. Managed follow-up begins only beyond client approval.",
   },
   {
     id: "return",
@@ -68,7 +68,7 @@ export const views = [
     position: [-8.4, -8.6, 4.7],
     target: [-3.6, -2.9, 1],
     detail:
-      "A receiving saddle with open capture jaws and an alignment datum. A destination, not another circulation path.",
+      "An open receiving court for one complete context package. The journey ends with your sales team, with no onward processing route.",
   },
 ] as const;
 export type ViewId = (typeof views)[number]["id"];

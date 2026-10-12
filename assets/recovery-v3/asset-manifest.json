@@ -1,14 +1,14 @@
 {
-  "milestone": "V3-M0",
+  "milestone": "V3-M0.1",
   "canonical": "assets/recovery-v3/recovery-atelier-m0.blend",
   "recipe": "assets/recovery-v3/author.py",
   "runtime": [
     "atelier-core.glb",
     "atelier-detail.glb"
   ],
-  "coreMeshes": 97,
-  "detailMeshes": 39,
-  "triangles": 70368,
+  "coreMeshes": 101,
+  "detailMeshes": 26,
+  "triangles": 59436,
   "anchors": {
     "ARCHIVE_EXTRACT": [
       -3.62,
@@ -72,9 +72,9 @@
       "target": [
         -0.1,
         0,
-        0.95
+        1.2
       ],
-      "lens": 54
+      "lens": 57
     },
     {
       "id": "archive",
@@ -107,9 +107,9 @@
     {
       "id": "consent",
       "position": [
-        -7,
-        -3.1,
-        4.1
+        -7.9,
+        -3.7,
+        4.8
       ],
       "target": [
         0.05,
@@ -128,7 +128,7 @@
       "target": [
         3.45,
         1.6,
-        2.3
+        2.5
       ],
       "lens": 52
     },
@@ -177,43 +177,43 @@
   ],
   "materials": {
     "stone": {
-      "name": "Warm calcite | honed shell",
-      "roughness": 0.550000011920929
+      "name": "Warm calcite | honed architecture",
+      "roughness": 0.8299999833106995
     },
     "ivory": {
-      "name": "Ceramic record | satin edge",
-      "roughness": 0.47999998927116394
+      "name": "Limestone record | fine edge",
+      "roughness": 0.7200000286102295
     },
     "green": {
-      "name": "Evergreen enamel | structural castings",
-      "roughness": 0.47999998927116394
+      "name": "Evergreen mineral | structural folds",
+      "roughness": 0.7400000095367432
     },
     "dark": {
-      "name": "Graphite | internal mechanism",
-      "roughness": 0.5600000023841858
+      "name": "Graphite | recessed joints",
+      "roughness": 0.7200000286102295
     },
     "metal": {
-      "name": "Brushed neutral alloy | registration",
-      "roughness": 0.5
+      "name": "Patinated alloy | quiet registration",
+      "roughness": 0.6700000166893005
     },
     "copper": {
       "name": "Burnished copper | earned continuity",
-      "roughness": 0.33000001311302185
+      "roughness": 0.46000000834465027
     },
     "smoke": {
       "name": "Opaque mineral | context/history",
-      "roughness": 0.5299999713897705
+      "roughness": 0.7599999904632568
     }
   },
   "scope": "Still world and inspection only. Ambient, Boundaries and One Estimate await M0 approval.",
   "published": [
     {
       "file": "/recovery-v3/atelier-core.glb",
-      "bytes": 679496
+      "bytes": 691248
     },
     {
       "file": "/recovery-v3/atelier-detail.glb",
-      "bytes": 290556
+      "bytes": 145032
     }
   ],
   "compression": "EXT_meshopt_compression, canonical blend retained before optimization"

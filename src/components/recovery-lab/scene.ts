@@ -52,8 +52,8 @@ export function createAtelier({
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   controls.enableRotate = !coarse.matches;
 
-  scene.add(new THREE.HemisphereLight("#f4efdc", "#667668", 0.6));
-  const key = new THREE.DirectionalLight("#fff5df", 1.7);
+  scene.add(new THREE.HemisphereLight("#f4efdc", "#667668", 0.45));
+  const key = new THREE.DirectionalLight("#fff5df", 2.1);
   key.position.set(-6, 12, 6);
   key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
@@ -68,7 +68,7 @@ export function createAtelier({
   key.shadow.bias = -0.00015;
   key.shadow.normalBias = 0.045;
   scene.add(key);
-  const edge = new THREE.DirectionalLight("#f3f7ec", 0.9);
+  const edge = new THREE.DirectionalLight("#f3f7ec", 0.7);
   edge.position.set(5, 7, -7);
   scene.add(edge);
   const fill = new THREE.DirectionalLight("#b6c8bd", 0.3);
@@ -78,7 +78,7 @@ export function createAtelier({
   const room = new RoomEnvironment();
   const environment = pmrem.fromScene(room, 0.04);
   scene.environment = environment.texture;
-  scene.environmentIntensity = 0.55;
+  scene.environmentIntensity = 0.32;
   room.dispose();
   pmrem.dispose();
   const groundGeometry = new THREE.PlaneGeometry(18, 18);
@@ -138,7 +138,7 @@ export function createAtelier({
   };
   function setPose(immediate: boolean) {
     freeRange();
-    const toFov = pose.id === "hero" ? 25 : 30;
+    const toFov = pose.id === "hero" ? 23.5 : 33;
     const to = targetPosition(),
       look = convert(pose.target);
     if (immediate || reduced.matches) {
@@ -205,8 +205,8 @@ export function createAtelier({
     if (!width || !height || !frame.height) return;
     renderer.setPixelRatio(Math.min(devicePixelRatio, width < 700 ? 1 : 1.5));
     renderer.setSize(width, height, false);
-    // Expand the same projection above and below its original frame. Poses, FOV,
-    // central framing, orbit limits and transition timing remain unchanged.
+    // Overscan extends the projection behind the editorial overlays while the
+    // original interaction area preserves orbit sensitivity and transition timing.
     camera.setViewOffset(width, frame.height, 0, renderBounds.top - frame.top, width, height);
     setPose(true);
   }
