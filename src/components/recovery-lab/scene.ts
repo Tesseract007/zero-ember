@@ -3,24 +3,29 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { views, type ViewId, type AtelierController } from "./views";
+import { views, type ViewId } from "./views";
+import { M1Model, type M1Controller, type M1Snapshot, type Quality } from "./m1";
+import { AtelierKinetics, makeBoundaryArchitecture } from "./kinetics";
 
 type Options = {
   host: HTMLDivElement;
   interaction: HTMLDivElement;
+  annotations: HTMLDivElement;
   onReady: () => void;
   onDetail: (success: boolean) => void;
   onFailure: () => void;
+  onState: (state: M1Snapshot) => void;
 };
 
-// M0 has no narrative clock, mechanism animation, or ambient loop.
 export function createAtelier({
   host,
   interaction,
+  annotations,
   onReady,
   onDetail,
   onFailure,
-}: Options): AtelierController {
+  onState,
+}: Options): M1Controller {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color("#bfc6bc");
   const renderer = new THREE.WebGLRenderer({
@@ -51,12 +56,20 @@ export function createAtelier({
   const coarse = matchMedia("(pointer: coarse)");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   controls.enableRotate = !coarse.matches;
+  const strategies = {
+    high: { dpr: 1.5, shadow: 2048 },
+    balanced: { dpr: 1.15, shadow: 1024 },
+    reduced: { dpr: 0.85, shadow: 0 },
+  };
+  let automaticQuality = true;
+  let quality: Quality =
+    coarse.matches || (navigator.hardwareConcurrency || 8) <= 4 ? "balanced" : "high";
 
   scene.add(new THREE.HemisphereLight("#f4efdc", "#667668", 0.45));
   const key = new THREE.DirectionalLight("#fff5df", 2.1);
   key.position.set(-6, 12, 6);
   key.castShadow = true;
-  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.mapSize.set(strategies[quality].shadow, strategies[quality].shadow);
   Object.assign(key.shadow.camera, {
     left: -10,
     right: 10,
@@ -95,13 +108,36 @@ export function createAtelier({
   scene.add(ground);
 
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const kinetics = new AtelierKinetics();
+  const boundaryArchitecture = makeBoundaryArchitecture();
+  scene.add(boundaryArchitecture.root);
   const roots: THREE.Object3D[] = [];
   let disposed = false,
     visible = true,
     ready = false,
     raf = 0,
     settle = 0;
-  let pose: (typeof views)[number] = views[0];
+  type Pose = { id: string; position: readonly number[]; target: readonly number[]; fov?: number };
+  let pose: Pose = views[0];
+  let clock = 0,
+    previousFrame = 0,
+    ambientTime = 0,
+    ambientStrength = 1,
+    permission = 0;
+  let permissionTween: { from: number; to: number; start: number } | null = null;
+  let lastShadow = 0,
+    cameraKey = "",
+    profileStart = 0;
+  const intervals: number[] = [];
+  const model = new M1Model(reduced.matches, stateChanged);
+  const boundaryPoses: Record<string, Pose> = {
+    excluded: { id: "review", position: [-7.8, -6.6, 6.7], target: [-3.32, -0.8, 1.35], fov: 34 },
+    held: { id: "review", position: [-4.7, -6.3, 5.7], target: [-1.75, -1.0, 1.22], fov: 35 },
+    consent: { ...views[3], fov: 36 },
+    relationships: { id: "hero", position: [-10, -17, 12.7], target: [-0.1, 0, 1.2], fov: 25.5 },
+  };
+  const annotationNodes = Array.from(annotations.querySelectorAll<HTMLElement>("[data-anchor]"));
+  const projected = new THREE.Vector3();
   let tween: {
     start: number;
     from: THREE.Vector3;
@@ -110,6 +146,7 @@ export function createAtelier({
     look: THREE.Vector3;
     fromFov: number;
     toFov: number;
+    duration?: number;
   } | null = null;
   const convert = (p: readonly number[]) => new THREE.Vector3(p[0], p[2], -p[1]);
   const freeRange = () => {
@@ -143,7 +180,8 @@ export function createAtelier({
   };
   function setPose(immediate: boolean) {
     freeRange();
-    const toFov = pose.id === "hero" ? 23.5 : ["archive", "review"].includes(pose.id) ? 36 : 33;
+    const toFov =
+      pose.fov ?? (pose.id === "hero" ? 23.5 : ["archive", "review"].includes(pose.id) ? 36 : 33);
     const to = targetPosition(),
       look = convert(pose.target);
     if (immediate || reduced.matches) {
@@ -156,7 +194,7 @@ export function createAtelier({
       clampRange();
     } else
       tween = {
-        start: performance.now(),
+        start: clock,
         from: camera.position.clone(),
         target: controls.target.clone(),
         to,
@@ -169,8 +207,32 @@ export function createAtelier({
   function render(now: number) {
     raf = 0;
     if (disposed || !visible || document.hidden) return;
+    const frameInterval = previousFrame ? now - previousFrame : 0;
+    const delta = Math.min(frameInterval / 1000, 0.25);
+    previousFrame = now;
+    clock += delta * 1000;
+    model.advance(delta);
+    const state = model.state;
+    const ambientActive =
+      ready && !state.reduced && state.ambient && (state.mode === "explore" || state.playing);
+    if (ambientActive) ambientTime += delta * (state.mode === "explore" ? 1 : 0.2);
+    const targetStrength = state.reduced ? 0 : state.mode === "explore" ? 1 : 0.12;
+    ambientStrength = THREE.MathUtils.damp(ambientStrength, targetStrength, 4, delta);
+    if (Math.abs(ambientStrength - targetStrength) < 0.001) ambientStrength = targetStrength;
+    if (permissionTween) {
+      const t = Math.min(1, (clock - permissionTween.start) / 1450);
+      const e = t * t * (3 - 2 * t);
+      permission = THREE.MathUtils.lerp(permissionTween.from, permissionTween.to, e);
+      if (t === 1) permissionTween = null;
+      if (clock - lastShadow > 100 || !permissionTween) {
+        renderer.shadowMap.needsUpdate = true;
+        lastShadow = clock;
+      }
+    }
+    kinetics.sample(ambientTime, ambientStrength, permission);
+    boundaryArchitecture.sample(state, permission);
     if (tween) {
-      const t = Math.min(1, (now - tween.start) / 1150),
+      const t = Math.min(1, (clock - tween.start) / (tween.duration ?? 1150)),
         e = t * t * t * (t * (t * 6 - 15) + 10);
       camera.position.lerpVectors(tween.from, tween.to, e);
       controls.target.lerpVectors(tween.target, tween.look, e);
@@ -184,16 +246,35 @@ export function createAtelier({
     }
     controls.update();
     renderer.render(scene, camera);
+    projectAnnotations();
     host.dataset.drawCalls = String(renderer.info.render.calls);
     host.dataset.triangles = String(renderer.info.render.triangles);
-    if (tween || now < settle) request();
+    host.dataset.permission = permission.toFixed(3);
+    host.dataset.ambientTime = ambientTime.toFixed(3);
+    host.dataset.boundaryTime = model.time.toFixed(2);
+    if (ambientActive || state.playing) measure(now, frameInterval);
+    else {
+      profileStart = 0;
+      intervals.length = 0;
+    }
+    if (
+      ambientActive ||
+      state.playing ||
+      tween ||
+      permissionTween ||
+      ambientStrength !== targetStrength ||
+      now < settle
+    )
+      request();
   }
   function request() {
     if (!disposed && visible && !document.hidden && !raf) raf = requestAnimationFrame(render);
   }
   const change = () => request();
   const start = () => {
+    model.pause();
     tween = null;
+    previousFrame = 0;
     settle = performance.now() + 1000;
   };
   const end = () => {
@@ -208,7 +289,7 @@ export function createAtelier({
     const frame = interaction.getBoundingClientRect();
     const { width, height } = renderBounds;
     if (!width || !height || !frame.height) return;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, width < 700 ? 1 : 1.5));
+    renderer.setPixelRatio(Math.min(devicePixelRatio, width < 700 ? 1 : strategies[quality].dpr));
     renderer.setSize(width, height, false);
     // Overscan extends the projection behind the editorial overlays while the
     // original interaction area preserves orbit sensitivity and transition timing.
@@ -223,21 +304,32 @@ export function createAtelier({
     if (!visible && raf) {
       cancelAnimationFrame(raf);
       raf = 0;
-    } else request();
+      previousFrame = 0;
+    } else {
+      previousFrame = 0;
+      request();
+    }
   });
   intersection.observe(host);
   const visibility = () => {
     if (document.hidden && raf) {
       cancelAnimationFrame(raf);
       raf = 0;
+      previousFrame = 0;
     } else {
-      if (tween) setPose(true);
+      previousFrame = 0;
       request();
     }
   };
   const preference = () => {
     controls.enableRotate = !coarse.matches;
-    if (reduced.matches) setPose(true);
+    model.preference(reduced.matches);
+    if (reduced.matches) {
+      permissionTween = null;
+      permission = model.state.approved ? 1 : 0;
+      ambientStrength = 0;
+      setPose(true);
+    }
   };
   document.addEventListener("visibilitychange", visibility);
   coarse.addEventListener("change", preference);
@@ -277,11 +369,13 @@ export function createAtelier({
     });
     roots.push(gltf.scene);
     scene.add(gltf.scene);
+    kinetics.bind(gltf.scene);
+    kinetics.sample(ambientTime, reduced.matches ? 0 : ambientStrength, permission);
     renderer.shadowMap.needsUpdate = true;
     request();
   }
   resize();
-  // M0 is still. Regenerate this area-light contact bake if the world changes.
+  // The architectural ground bake stays static. Large permission changes update object shadows.
   new THREE.TextureLoader()
     .loadAsync("/recovery-v3/contact-shadow.webp")
     .then((texture) => {
@@ -302,6 +396,8 @@ export function createAtelier({
     .then(() => {
       if (disposed) return;
       ready = true;
+      previousFrame = 0;
+      onState({ ...model.state });
       onReady();
       return loadAsset("/recovery-v3/atelier-detail.glb", true).then(() => {
         if (!disposed) onDetail(true);
@@ -327,6 +423,7 @@ export function createAtelier({
     renderer.domElement.removeEventListener("webglcontextlost", lost);
     controls.dispose();
     roots.forEach(disposeRoot);
+    disposeRoot(boundaryArchitecture.root);
     groundGeometry.dispose();
     groundMaterial.map?.dispose();
     groundMaterial.dispose();
@@ -338,12 +435,174 @@ export function createAtelier({
   }
   return {
     view(id: ViewId) {
-      pose = views.find((v) => v.id === id) ?? views[0];
-      setPose(false);
+      cameraKey = "";
+      model.inspect(id);
+    },
+    zoom(direction, immediate = false) {
+      model.pause();
+      tween = null;
+      previousFrame = 0;
+      const offset = camera.position.clone().sub(controls.target);
+      const intended = targetPosition().distanceTo(convert(pose.target));
+      offset.setLength(
+        THREE.MathUtils.clamp(
+          offset.length() * (direction < 0 ? 0.9 : 1.1),
+          intended * 0.78,
+          intended * 1.28,
+        ),
+      );
+      const to = controls.target.clone().add(offset);
+      if (immediate || reduced.matches) {
+        camera.position.copy(to);
+        controls.update();
+      } else
+        tween = {
+          start: clock,
+          from: camera.position.clone(),
+          target: controls.target.clone(),
+          to,
+          look: controls.target.clone(),
+          fromFov: camera.fov,
+          toFov: camera.fov,
+          duration: 250,
+        };
+      request();
+    },
+    mode(mode) {
+      previousFrame = 0;
+      cameraKey = "";
+      if (mode === "explore") model.explore();
+      else model.boundaries();
+    },
+    boundary(id) {
+      model.select(id);
+    },
+    play() {
+      previousFrame = 0;
+      model.play();
+      request();
+    },
+    pause() {
+      model.pause();
+      tween = null;
+      clampRange();
+      request();
+    },
+    replay() {
+      cameraKey = "";
+      previousFrame = 0;
+      model.boundaries();
+      ambientTime = 0;
+      request();
+    },
+    approval(approved) {
+      model.approval(approved);
+    },
+    ambient() {
+      previousFrame = 0;
+      model.toggleAmbient();
+      request();
+    },
+    quality(tier) {
+      automaticQuality = tier === "auto";
+      applyQuality(tier === "auto" ? (coarse.matches ? "balanced" : "high") : tier);
     },
     reset() {
-      setPose(false);
+      ambientTime = 0;
+      permissionTween = null;
+      permission = 0;
+      renderer.shadowMap.needsUpdate = true;
+      cameraKey = "";
+      model.reset();
     },
     dispose,
   };
+
+  function stateChanged(state: M1Snapshot) {
+    onState(state);
+    const nextCameraKey = `${state.view}:${state.boundary}`;
+    if (nextCameraKey !== cameraKey) {
+      cameraKey = nextCameraKey;
+      pose =
+        (state.mode === "boundaries" && state.boundary && boundaryPoses[state.boundary]) ||
+        views.find((v) => v.id === state.view) ||
+        views[0];
+      setPose(false);
+    }
+    const desired = state.approved ? 1 : 0;
+    if ((permissionTween?.to ?? permission) !== desired) {
+      if (state.reduced || state.mode === "explore" || state.boundary !== "consent") {
+        permission = desired;
+        permissionTween = null;
+        renderer.shadowMap.needsUpdate = true;
+      } else permissionTween = { from: permission, to: desired, start: clock };
+    }
+    host.dataset.condition = state.condition;
+    request();
+  }
+
+  function applyQuality(tier: Quality) {
+    quality = tier;
+    renderer.shadowMap.enabled = strategies[tier].shadow > 0;
+    if (strategies[tier].shadow)
+      key.shadow.mapSize.set(strategies[tier].shadow, strategies[tier].shadow);
+    key.shadow.map?.dispose();
+    key.shadow.map = null;
+    renderer.shadowMap.needsUpdate = true;
+    host.dataset.quality = tier;
+    resize();
+  }
+
+  function measure(now: number, interval: number) {
+    if (!profileStart) {
+      profileStart = now;
+      return;
+    }
+    if (interval > 0 && interval < 500) intervals.push(interval);
+    if (now - profileStart < 4000 || intervals.length < 30) return;
+    const sorted = intervals.slice().sort((a, b) => a - b);
+    const average = intervals.reduce((a, b) => a + b, 0) / intervals.length;
+    const fps = 1000 / average;
+    const p95 = sorted[Math.floor(sorted.length * 0.95)];
+    host.dataset.fps = fps.toFixed(1);
+    host.dataset.frameP95 = p95.toFixed(1);
+    host.dataset.measuredFrames = String(intervals.length);
+    host.dataset.quality = quality;
+    intervals.length = 0;
+    profileStart = now;
+    if (automaticQuality && fps < 29) applyQuality(quality === "high" ? "balanced" : "reduced");
+  }
+
+  function projectAnnotations() {
+    const state = model.state;
+    const bounds = host.getBoundingClientRect();
+    const frame = interaction.getBoundingClientRect();
+    const summary = state.boundary === "overview" || state.boundary === "relationships";
+    for (const node of annotationNodes) {
+      const kind = node.dataset.kind;
+      const show =
+        state.mode === "boundaries" &&
+        (kind === state.boundary ||
+          (summary && ["excluded", "held", "consent"].includes(kind ?? "")) ||
+          (kind === "return" && (state.boundary === "relationships" || state.view === "return")) ||
+          (kind === "context" && ["context", "dock"].includes(state.view)));
+      const anchor = roots[0]?.getObjectByName(node.dataset.anchor!);
+      if (!show || !anchor) {
+        node.hidden = true;
+        continue;
+      }
+      anchor.getWorldPosition(projected);
+      projected.project(camera);
+      const x = (projected.x * 0.5 + 0.5) * bounds.width;
+      const y = (-projected.y * 0.5 + 0.5) * bounds.height + bounds.top - frame.top;
+      node.hidden =
+        projected.z < -1 ||
+        projected.z > 1 ||
+        x < 90 ||
+        x > bounds.width - 90 ||
+        y < 35 ||
+        y > frame.height - 35;
+      node.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
+    }
+  }
 }

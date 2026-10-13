@@ -1,22 +1,37 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, RotateCcw, Move } from "lucide-react";
-import { views, type ViewId, type AtelierController } from "./views";
+import Link from "next/link";
+import { ArrowUpRight, RotateCcw, Move, Pause, Play, Plus, Minus } from "lucide-react";
+import { views, type ViewId } from "./views";
+import { boundarySteps, type M1Controller, type M1Snapshot, type Quality } from "./m1";
 import styles from "./recovery-lab.module.css";
 
 export default function RecoveryLab() {
   const host = useRef<HTMLDivElement>(null),
     interaction = useRef<HTMLDivElement>(null),
-    controller = useRef<AtelierController | null>(null);
-  const [view, setView] = useState<ViewId>("hero");
+    annotations = useRef<HTMLDivElement>(null),
+    controller = useRef<M1Controller | null>(null);
+  const [state, setState] = useState<M1Snapshot>({
+    mode: "explore",
+    view: "hero",
+    boundary: null,
+    condition: "idle",
+    playing: false,
+    completed: false,
+    approved: false,
+    reduced: false,
+    ambient: true,
+  });
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
   const [detail, setDetail] = useState<"loading" | "ready" | "failed">("loading");
   const [attempt, setAttempt] = useState(0);
-  const selected = views.find((v) => v.id === view) ?? views[0];
+  const selected = views.find((v) => v.id === state.view) ?? views[0];
+  const chapter = state.mode === "boundaries" && boundarySteps.find((s) => s.id === state.boundary);
   useEffect(() => {
     const el = host.current;
     const surface = interaction.current;
-    if (!el || !surface) return;
+    const labels = annotations.current;
+    if (!el || !surface || !labels) return;
     let cancelled = false;
     const observer = new IntersectionObserver(
       async ([entry]) => {
@@ -28,6 +43,10 @@ export default function RecoveryLab() {
           controller.current = createAtelier({
             host: el,
             interaction: surface,
+            annotations: labels,
+            onState: (next) => {
+              if (!cancelled) setState(next);
+            },
             onReady: () => {
               if (!cancelled) setStatus("ready");
             },
@@ -53,12 +72,10 @@ export default function RecoveryLab() {
     };
   }, [attempt]);
   function inspect(id: ViewId) {
-    setView(id);
     controller.current?.view(id);
   }
   function retry() {
     controller.current?.dispose();
-    setView("hero");
     setStatus("loading");
     setDetail("loading");
     setAttempt((v) => v + 1);
@@ -67,17 +84,21 @@ export default function RecoveryLab() {
     <main
       className={styles.lab}
       id="main"
-      data-milestone="v3-m0.2"
+      data-milestone="v3-m1"
       data-ready={status === "ready"}
-      data-view={view}
+      data-view={state.view}
+      data-mode={state.mode}
+      data-condition={state.condition}
+      data-playing={state.playing}
+      data-reduced={state.reduced}
     >
       <header className={styles.masthead}>
-        <a href="/" className={styles.wordmark}>
+        <Link href="/" className={styles.wordmark}>
           ZERO EMBER <ArrowUpRight size={14} aria-hidden="true" />
-        </a>
+        </Link>
         <span>Recovery System Lab</span>
         <span className={styles.private}>
-          V3 / M0.2 <span>Private visual study</span>
+          V3 / M1 <span>Private kinetic study</span>
         </span>
       </header>
       <div className={styles.experience}>
@@ -90,16 +111,32 @@ export default function RecoveryLab() {
             </p>
           </div>
           <div className={styles.modebar} role="group" aria-label="Experience modes">
-            <button type="button" aria-pressed="true" onClick={() => inspect("hero")}>
+            <button
+              type="button"
+              aria-pressed={state.mode === "explore"}
+              onClick={() => controller.current?.mode("explore")}
+              disabled={status !== "ready"}
+            >
               Explore
             </button>
-            <button type="button" disabled title="Available after M0 visual approval">
-              Boundaries <small>M1</small>
+            <button
+              type="button"
+              aria-pressed={state.mode === "boundaries"}
+              onClick={() => controller.current?.mode("boundaries")}
+              disabled={status !== "ready"}
+            >
+              Boundaries
             </button>
             <button type="button" disabled title="Available after M1 approval">
               One Estimate <small>M2</small>
             </button>
-            <span>Architecture, material and light. Motion comes after visual signoff.</span>
+            <span>
+              {state.reduced
+                ? "Reduced motion. Inspect each condition at your own pace."
+                : state.mode === "explore"
+                  ? "Local readiness. The permission threshold stays closed."
+                  : "A 20-second discovery. Pause or inspect any condition."}
+            </span>
           </div>
         </div>
         <section className={styles.stage} aria-label="Interactive architectural study">
@@ -115,6 +152,23 @@ export default function RecoveryLab() {
           />
           <div ref={host} className={styles.canvas} aria-busy={status === "loading"} />
           <div ref={interaction} className={styles.interaction} aria-hidden="true" />
+          <div ref={annotations} className={styles.annotations} aria-hidden="true">
+            <span hidden data-anchor="ZE_ANCHOR_REVIEW_EXCLUDED" data-kind="excluded">
+              No onward path
+            </span>
+            <span hidden data-anchor="ZE_ANCHOR_REVIEW_HUMAN" data-kind="held">
+              Held for judgment
+            </span>
+            <span hidden data-anchor="ZE_ANCHOR_CONSENT_STOP" data-kind="consent">
+              {state.approved ? "Illustrative approval only" : "Eligible. Not approved."}
+            </span>
+            <span hidden data-anchor="ZE_ANCHOR_RETURN_REPLY" data-kind="return">
+              Separate return
+            </span>
+            <span hidden data-anchor="ZE_ANCHOR_CONTEXT_ASSEMBLY" data-kind="context">
+              One bound handoff
+            </span>
+          </div>
           {status !== "ready" && (
             <div className={styles.loading} role="status">
               <p>
@@ -130,6 +184,32 @@ export default function RecoveryLab() {
               <span>
                 <Move size={14} aria-hidden="true" /> Drag gently to inspect
               </span>
+              <button
+                type="button"
+                aria-label="Zoom in"
+                title="Zoom in"
+                onClick={(event) => controller.current?.zoom(-1, event.detail === 0)}
+              >
+                <Plus size={14} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                aria-label="Zoom out"
+                title="Zoom out"
+                onClick={(event) => controller.current?.zoom(1, event.detail === 0)}
+              >
+                <Minus size={14} aria-hidden="true" />
+              </button>
+              {state.mode === "explore" && !state.reduced && (
+                <button type="button" onClick={() => controller.current?.ambient()}>
+                  {state.ambient ? (
+                    <Pause size={13} aria-hidden="true" />
+                  ) : (
+                    <Play size={13} aria-hidden="true" />
+                  )}
+                  {state.ambient ? "Pause world" : "Resume world"}
+                </button>
+              )}
               <button type="button" onClick={() => controller.current?.reset()}>
                 <RotateCcw size={14} aria-hidden="true" /> Reset view
               </button>
@@ -143,15 +223,68 @@ export default function RecoveryLab() {
           )}
         </section>
         <div className={styles.viewNote} aria-live="polite">
-          <h2>{selected.title}</h2>
-          <p>{selected.detail}</p>
+          <h2>
+            {state.approved ? "Passage, by permission." : chapter ? chapter.title : selected.title}
+          </h2>
+          <p>
+            {state.approved
+              ? "Illustrative client approval opens the leaves and connects the gap. No record moves and no real outreach is authorized."
+              : chapter
+                ? chapter.detail
+                : selected.detail}
+          </p>
         </div>
-        <nav className={styles.views} aria-label="Eight M0 inspection views">
+        {state.mode === "boundaries" && (
+          <div className={styles.boundaryTools}>
+            <div className={styles.conditions} role="group" aria-label="Boundary conditions">
+              {boundarySteps.map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  aria-pressed={state.boundary === s.id}
+                  onClick={() => controller.current?.boundary(s.id)}
+                >
+                  {s.short}
+                </button>
+              ))}
+            </div>
+            <div className={styles.playback} role="group" aria-label="Boundary playback">
+              {!state.reduced && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    state.playing ? controller.current?.pause() : controller.current?.play()
+                  }
+                >
+                  {state.playing ? (
+                    <Pause size={13} aria-hidden="true" />
+                  ) : (
+                    <Play size={13} aria-hidden="true" />
+                  )}
+                  {state.playing ? "Pause" : state.completed ? "Play again" : "Play"}
+                </button>
+              )}
+              <button type="button" onClick={() => controller.current?.replay()}>
+                <RotateCcw size={13} aria-hidden="true" />
+                Replay
+              </button>
+              <button
+                type="button"
+                aria-pressed={state.approved}
+                className={styles.permission}
+                onClick={() => controller.current?.approval(!state.approved)}
+              >
+                {state.approved ? "Restore closed threshold" : "Show illustrative approval"}
+              </button>
+            </div>
+          </div>
+        )}
+        <nav className={styles.views} aria-label="Eight inspection views">
           {views.map((v, index) => (
             <button
               key={v.id}
               type="button"
-              aria-pressed={view === v.id}
+              aria-pressed={state.view === v.id}
               onClick={() => inspect(v.id)}
               disabled={status !== "ready"}
             >
@@ -163,6 +296,22 @@ export default function RecoveryLab() {
       </div>
       <footer className={styles.footer}>
         <p>Illustrative operating architecture. Not customer data or results.</p>
+        <label className={styles.quality}>
+          Rendering
+          <select
+            defaultValue="auto"
+            onChange={(event) =>
+              controller.current?.quality(event.target.value as Quality | "auto")
+            }
+            disabled={status !== "ready"}
+            aria-label="Rendering quality"
+          >
+            <option value="auto">Auto</option>
+            <option value="high">High</option>
+            <option value="balanced">Balanced</option>
+            <option value="reduced">Reduced</option>
+          </select>
+        </label>
         <details>
           <summary>Read the intended journey</summary>
           <p>
@@ -171,7 +320,9 @@ export default function RecoveryLab() {
             closed consent lock. Only client approval creates passage into managed follow-up. An
             interested reply returns on a separate lower level. The original inquiry, relevant reply
             history, response context and agreed next step assemble into one packet for your sales
-            team. M0 presents the modeled world only. The guided sequences are not implemented yet.
+            team. M1 shows local readiness and the operating boundaries. The illustrative approval
+            demonstration is reversible. It grants no real permission and moves no record through
+            the system. The complete One Estimate journey remains a later milestone.
           </p>
         </details>
       </footer>
