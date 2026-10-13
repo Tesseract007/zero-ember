@@ -29,8 +29,8 @@ export const views = [
     id: "consent",
     title: "Consent Lock",
     short: "Consent",
-    position: [-7.6, -5.6, 6.2],
-    target: [0.1, 0.9, 2.18],
+    position: [-3.9, -8.5, 6.7],
+    target: [0.4, 0.9, 2.18],
     detail:
       "Pins hold interlocking leaves closed. The bridge is stowed. Client approval must create passage.",
   },

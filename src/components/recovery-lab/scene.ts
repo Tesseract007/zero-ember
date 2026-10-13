@@ -143,7 +143,7 @@ export function createAtelier({
   };
   function setPose(immediate: boolean) {
     freeRange();
-    const toFov = pose.id === "hero" ? 23.5 : 33;
+    const toFov = pose.id === "hero" ? 23.5 : ["archive", "review"].includes(pose.id) ? 36 : 33;
     const to = targetPosition(),
       look = convert(pose.target);
     if (immediate || reduced.matches) {

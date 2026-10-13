@@ -107,12 +107,12 @@
     {
       "id": "consent",
       "position": [
-        -7.6,
-        -5.6,
-        6.2
+        -3.9,
+        -8.5,
+        6.7
       ],
       "target": [
-        0.1,
+        0.4,
         0.9,
         2.18
       ],
@@ -209,11 +209,11 @@
   "published": [
     {
       "file": "/recovery-v3/atelier-core.glb",
-      "bytes": 614600
+      "bytes": 614772
     },
     {
       "file": "/recovery-v3/atelier-detail.glb",
-      "bytes": 26120
+      "bytes": 26104
     }
   ],
   "compression": "EXT_meshopt_compression, canonical blend retained before optimization"

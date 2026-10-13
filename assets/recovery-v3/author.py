@@ -263,6 +263,12 @@ def build():
     poly('ZE_RELAY_EastShelter',[(5.4,1.28),(5.64,1.44),(5.84,2.98),(5.43,3.2)],1.93,1.7,'stone',F,.023)
     roof=[(1.43,.38),(2.72,.52),(3.16,.92),(4.15,1.13),(4.44,.83),(5.57,.98),(5.94,3.02),(5.24,3.79),(1.43,3.79)]
     roofHeight=lambda x,y:3.25+.07*(x-1.43)+.07*(y-.38)
+    # Dress each supporting wall to the same inclined soffit, avoiding roof penetrations.
+    for wallName in ['WestShelter','FirstShield','SecondShield','EastShelter','RearEnclosure']:
+        wall=bpy.data.objects['ZE_RELAY_'+wallName]
+        for vertex in wall.data.vertices:
+            vertex.co.z=min(vertex.co.z,roofHeight(vertex.co.x,vertex.co.y)-.045)
+        wall.data.update()
     incline('ZE_RELAY_ContinuousRoof',roof,roofHeight,.19,'stone',F)
     incline('ZE_RELAY_RecessedSoffit',[(1.62,.58),(2.63,.7),(3.14,1.1),(4.2,1.31),(4.5,1.01),(5.43,1.16),(5.68,3.08),(1.62,3.48)],lambda x,y:roofHeight(x,y)-.038,.038,'green',F)
     # Deep reverse-side rebates break the retaining mass without repetitive fixtures.
@@ -317,7 +323,7 @@ def build():
       ('hero',(-10,-19,10),(-.1,0,1.2),57),
       ('archive',(-9,-5.0,6.5),(-4.1,1.7,1.15),54),
       ('review',(-7,-6.7,4.9),(-2.3,.0,1.6),57),
-      ('consent',(-7.6,-5.6,6.2),(.1,.9,2.18),53),
+      ('consent',(-3.9,-8.5,6.7),(.4,.9,2.18),53),
       ('relay',(9,-5.2,5.8),(3.45,1.6,2.5),52),
       ('return',(8,-8,4.3),(2.5,-.75,1.2),52),
       ('context',(2.5,-9.6,5.7),(-1.45,-2.3,.9),58),
