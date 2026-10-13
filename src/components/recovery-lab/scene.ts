@@ -483,6 +483,7 @@ export function createAtelier({
     },
     play() {
       previousFrame = 0;
+      cameraKey = "";
       model.play();
       request();
     },
@@ -574,7 +575,8 @@ export function createAtelier({
     host.dataset.quality = quality;
     intervals.length = 0;
     profileStart = now;
-    if (automaticQuality && fps < 29) applyQuality(quality === "high" ? "balanced" : "reduced");
+    if (automaticQuality && fps < 29 && quality !== "reduced")
+      applyQuality(quality === "high" ? "balanced" : "reduced");
   }
 
   function projectAnnotations() {
