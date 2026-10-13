@@ -270,7 +270,8 @@ def build():
             vertex.co.z=min(vertex.co.z,roofHeight(vertex.co.x,vertex.co.y)-.045)
         wall.data.update()
     incline('ZE_RELAY_ContinuousRoof',roof,roofHeight,.19,'stone',F)
-    incline('ZE_RELAY_RecessedSoffit',[(1.62,.58),(2.63,.7),(3.14,1.1),(4.2,1.31),(4.5,1.01),(5.43,1.16),(5.68,3.08),(1.62,3.48)],lambda x,y:roofHeight(x,y)-.038,.038,'green',F)
+    soffit=[(3.55+(x-3.55)*.86,2.08+(y-2.08)*.86) for x,y in [(1.62,.58),(2.63,.7),(3.14,1.1),(4.2,1.31),(4.5,1.01),(5.43,1.16),(5.68,3.08),(1.62,3.48)]]
+    incline('ZE_RELAY_RecessedSoffit',soffit,lambda x,y:roofHeight(x,y)-.038,.038,'green',F)
     # Deep reverse-side rebates break the retaining mass without repetitive fixtures.
     for x,y,w in [(2.22,3.756,.73),(3.75,3.756,1.08)]:
         box('ZE_RELAY_BackRebate',(x,y,1.22),(w,.014,.56),'dark',F,.008)
