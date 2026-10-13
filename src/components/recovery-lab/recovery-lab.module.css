@@ -261,6 +261,9 @@
 .annotations span[hidden] {
   display: none;
 }
+.annotations span[data-kind="held"] {
+  margin-top: 6px;
+}
 .boundaryTools {
   position: relative;
   z-index: 2;
