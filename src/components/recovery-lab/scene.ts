@@ -57,9 +57,9 @@ export function createAtelier({
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   controls.enableRotate = !coarse.matches;
   const strategies = {
-    high: { dpr: 1.5, shadow: 2048 },
-    balanced: { dpr: 1.15, shadow: 1024 },
-    reduced: { dpr: 0.85, shadow: 0 },
+    high: { dpr: 1.5, shadow: 2048, fps: 60 },
+    balanced: { dpr: 1.15, shadow: 1024, fps: 45 },
+    reduced: { dpr: 0.85, shadow: 0, fps: 30 },
   };
   let automaticQuality = true;
   let quality: Quality =
@@ -207,6 +207,10 @@ export function createAtelier({
   function render(now: number) {
     raf = 0;
     if (disposed || !visible || document.hidden) return;
+    if (previousFrame && now - previousFrame < 1000 / strategies[quality].fps - 0.8) {
+      request();
+      return;
+    }
     const frameInterval = previousFrame ? now - previousFrame : 0;
     const delta = Math.min(frameInterval / 1000, 0.25);
     previousFrame = now;

@@ -61,8 +61,12 @@ export class AtelierKinetics {
         register(node, "archive", Number(node.name.split("_").at(-2)));
       if (node.name === "ZE_REVIEW_SELECTED") register(node, "review");
       if (node.name === "ZE_CONTEXT_PACKET") register(node, "context");
-      if (/^ZE_CONSENT_PIN_\d+$/.test(node.name))
-        register(node, "pin", node.name.endsWith("166") ? 1 : 0);
+      if (/^ZE_CONSENT_PIN_\d+$/.test(node.name)) {
+        // The collar stays seated; only the pin and its copper witness withdraw.
+        for (const child of node.children)
+          if (!child.name.endsWith("_Graphite"))
+            register(child, "pin", node.name.endsWith("166") ? 1 : 0);
+      }
       if (node.name === "ZE_CONSENT_BRIDGE")
         this.bridges.push({ node, quaternion: node.quaternion.clone() });
       if (["ZE_CONSENT_LEAF_A", "ZE_CONSENT_LEAF_B"].includes(node.name)) {
@@ -121,7 +125,8 @@ export class AtelierKinetics {
       }
     }
     const opening = smooth((permission - 0.15) / 0.6);
-    for (const { pivot, side } of this.leaves) pivot.rotation.y = side * opening * 1.38;
+    // Fold back toward the clear review landing, away from the far abutment ribs.
+    for (const { pivot, side } of this.leaves) pivot.rotation.y = -side * opening * 1.38;
     for (const { node, quaternion } of this.bridges) {
       this.hinge.identity();
       node.quaternion.copy(quaternion).slerp(this.hinge, smooth((permission - 0.55) / 0.45));
