@@ -122,7 +122,8 @@ export function createAtelier({
   let clock = 0,
     previousFrame = 0,
     ambientTime = 0,
-    ambientStrength = 1,
+    kineticTime = 0,
+    kineticPaused = false,
     permission = 0;
   let permissionTween: { from: number; to: number; start: number } | null = null;
   let lastShadow = 0,
@@ -219,21 +220,26 @@ export function createAtelier({
     const state = model.state;
     const ambientActive =
       ready && !state.reduced && state.ambient && (state.mode === "explore" || state.playing);
-    if (ambientActive) ambientTime += delta * (state.mode === "explore" ? 1 : 0.2);
-    const targetStrength = state.reduced ? 0 : state.mode === "explore" ? 1 : 0.12;
-    ambientStrength = THREE.MathUtils.damp(ambientStrength, targetStrength, 4, delta);
-    if (Math.abs(ambientStrength - targetStrength) < 0.001) ambientStrength = targetStrength;
+    if (ambientActive) ambientTime += delta;
+    if (!kineticPaused) kineticTime += delta;
     if (permissionTween) {
       const t = Math.min(1, (clock - permissionTween.start) / 1450);
       const e = t * t * (3 - 2 * t);
       permission = THREE.MathUtils.lerp(permissionTween.from, permissionTween.to, e);
       if (t === 1) permissionTween = null;
-      if (clock - lastShadow > 100 || !permissionTween) {
-        renderer.shadowMap.needsUpdate = true;
-        lastShadow = clock;
-      }
     }
-    kinetics.sample(ambientTime, ambientStrength, permission);
+    const localActive = !kineticPaused && kinetics.needsFrame(kineticTime);
+    // The terrain bake remains static. Articulated contact shadows are refreshed
+    // at a bounded rate, with no extra shadow pass on every rendered frame.
+    if (
+      renderer.shadowMap.enabled &&
+      (ambientActive || localActive || permissionTween) &&
+      clock - lastShadow > (quality === "high" ? 120 : 180)
+    ) {
+      renderer.shadowMap.needsUpdate = true;
+      lastShadow = clock;
+    }
+    kinetics.sample(ambientTime, kineticTime, permission);
     boundaryArchitecture.sample(state, permission);
     if (tween) {
       const t = Math.min(1, (clock - tween.start) / (tween.duration ?? 1150)),
@@ -255,20 +261,14 @@ export function createAtelier({
     host.dataset.triangles = String(renderer.info.render.triangles);
     host.dataset.permission = permission.toFixed(3);
     host.dataset.ambientTime = ambientTime.toFixed(3);
+    host.dataset.kineticTime = kineticTime.toFixed(3);
     host.dataset.boundaryTime = model.time.toFixed(2);
     if (ambientActive || state.playing) measure(now, frameInterval);
     else {
       profileStart = 0;
       intervals.length = 0;
     }
-    if (
-      ambientActive ||
-      state.playing ||
-      tween ||
-      permissionTween ||
-      ambientStrength !== targetStrength ||
-      now < settle
-    )
+    if (ambientActive || state.playing || tween || permissionTween || localActive || now < settle)
       request();
   }
   function request() {
@@ -276,12 +276,14 @@ export function createAtelier({
   }
   const change = () => request();
   const start = () => {
+    kineticPaused = true;
     model.pause();
     tween = null;
     previousFrame = 0;
     settle = performance.now() + 1000;
   };
   const end = () => {
+    kineticPaused = false;
     settle = performance.now() + 1000;
     request();
   };
@@ -331,7 +333,6 @@ export function createAtelier({
     if (reduced.matches) {
       permissionTween = null;
       permission = model.state.approved ? 1 : 0;
-      ambientStrength = 0;
       setPose(true);
     }
   };
@@ -373,13 +374,16 @@ export function createAtelier({
     });
     roots.push(gltf.scene);
     scene.add(gltf.scene);
-    kinetics.bind(gltf.scene);
-    kinetics.sample(ambientTime, reduced.matches ? 0 : ambientStrength, permission);
+    if (!details) {
+      kinetics.bind(gltf.scene);
+      kinetics.select(model.state, kineticTime, true);
+    }
+    kinetics.sample(ambientTime, kineticTime, permission);
     renderer.shadowMap.needsUpdate = true;
     request();
   }
   resize();
-  // The architectural ground bake stays static. Large permission changes update object shadows.
+  // The architectural ground bake stays static; local object shadows remain live.
   new THREE.TextureLoader()
     .loadAsync("/recovery-v3/contact-shadow.webp")
     .then((texture) => {
@@ -439,6 +443,7 @@ export function createAtelier({
   }
   return {
     view(id: ViewId) {
+      kineticPaused = false;
       cameraKey = "";
       model.inspect(id);
     },
@@ -473,34 +478,42 @@ export function createAtelier({
       request();
     },
     mode(mode) {
+      kineticPaused = false;
       previousFrame = 0;
       cameraKey = "";
       if (mode === "explore") model.explore();
       else model.boundaries();
     },
     boundary(id) {
+      kineticPaused = false;
       model.select(id);
     },
     play() {
+      kineticPaused = false;
       previousFrame = 0;
       cameraKey = "";
       model.play();
       request();
     },
     pause() {
+      kineticPaused = true;
       model.pause();
       tween = null;
       clampRange();
       request();
     },
     replay() {
+      kineticPaused = false;
+      kineticTime = 0;
+      ambientTime = 0;
       cameraKey = "";
       previousFrame = 0;
       model.boundaries();
-      ambientTime = 0;
+      kinetics.reset(model.state);
       request();
     },
     approval(approved) {
+      kineticPaused = false;
       model.approval(approved);
     },
     ambient() {
@@ -514,16 +527,20 @@ export function createAtelier({
     },
     reset() {
       ambientTime = 0;
+      kineticTime = 0;
+      kineticPaused = false;
       permissionTween = null;
       permission = 0;
       renderer.shadowMap.needsUpdate = true;
       cameraKey = "";
       model.reset();
+      kinetics.reset(model.state);
     },
     dispose,
   };
 
   function stateChanged(state: M1Snapshot) {
+    kinetics.select(state, kineticTime);
     onState(state);
     const nextCameraKey = `${state.view}:${state.boundary}`;
     if (nextCameraKey !== cameraKey) {
@@ -536,7 +553,7 @@ export function createAtelier({
     }
     const desired = state.approved ? 1 : 0;
     if ((permissionTween?.to ?? permission) !== desired) {
-      if (state.reduced || state.mode === "explore" || state.boundary !== "consent") {
+      if (state.reduced) {
         permission = desired;
         permissionTween = null;
         renderer.shadowMap.needsUpdate = true;

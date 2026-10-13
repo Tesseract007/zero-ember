@@ -1,72 +1,113 @@
 import * as THREE from "three";
 import type { M1Snapshot } from "./m1";
+import { makeInstruments, type InstrumentSet } from "./instruments";
 
 const smooth = (x: number) => {
   const t = THREE.MathUtils.clamp(x, 0, 1);
   return t * t * t * (t * (t * 6 - 15) + 10);
 };
-const phase = (time: number, period: number, offset: number) =>
-  (1 - Math.cos((time / period + offset) * Math.PI * 2)) / 2;
+const cycle = (time: number, period: number, offset: number) => ((time + offset) % period) / period;
+// Absolute-time strokes include actual rests and contacts. Different instruments
+// have different phase structures, rather than a common breathing waveform.
+function stroke(p: number, stops: readonly (readonly [number, number])[]) {
+  for (let i = 1; i < stops.length; i++) {
+    if (p <= stops[i][0]) {
+      const [a, from] = stops[i - 1],
+        [b, to] = stops[i];
+      return THREE.MathUtils.lerp(from, to, smooth((p - a) / (b - a)));
+    }
+  }
+  return stops.at(-1)![1];
+}
+const indexStroke = [
+  [0, 0],
+  [0.08, 0],
+  [0.28, 1],
+  [0.48, 1],
+  [0.64, 0.08],
+  [0.73, 0],
+  [1, 0],
+] as const;
+const indexLift = [
+  [0, 0],
+  [0.07, 0],
+  [0.14, 1],
+  [0.31, 1],
+  [0.38, 0],
+  [0.54, 0],
+  [0.6, 0.65],
+  [0.7, 0],
+  [1, 0],
+] as const;
+const readingStroke = [
+  [0, 0],
+  [0.1, 0],
+  [0.3, 1],
+  [0.62, 1],
+  [0.86, 0],
+  [1, 0],
+] as const;
+const shutterStroke = [
+  [0, 0.08],
+  [0.12, 0.08],
+  [0.3, 1],
+  [0.57, 1],
+  [0.81, 0.08],
+  [1, 0.08],
+] as const;
+const correspondenceStroke = [
+  [0, 0],
+  [0.29, 0],
+  [0.42, 1],
+  [0.55, 1],
+  [0.67, 0],
+  [1, 0],
+] as const;
+const guideStroke = [
+  [0, 0],
+  [0.15, 0],
+  [0.36, 1],
+  [0.62, 1],
+  [0.78, 0],
+  [1, 0],
+] as const;
 
-type Registration = {
-  node: THREE.Object3D;
-  position: THREE.Vector3;
-  quaternion: THREE.Quaternion;
-  kind: "archive" | "review" | "relay" | "context" | "pin";
-  index: number;
-};
+type Weights = [number, number, number, number];
+type Pin = { node: THREE.Object3D; position: THREE.Vector3 };
 
-// Samples absolute time, rather than accumulating rotations or frame-dependent increments.
-// Held and excluded records are deliberately absent from ambient registration.
 export class AtelierKinetics {
-  private registrations: Registration[] = [];
+  private instruments: InstrumentSet | null = null;
+  private pins: Pin[] = [];
   private leaves: { pivot: THREE.Group; side: number }[] = [];
   private bridges: { node: THREE.Object3D; quaternion: THREE.Quaternion }[] = [];
-  private turn = new THREE.Quaternion();
-  private up = new THREE.Vector3(0, 1, 0);
-  private right = new THREE.Vector3(1, 0, 0);
   private hinge = new THREE.Quaternion();
+  private turn = new THREE.Quaternion();
+  private right = new THREE.Vector3(1, 0, 0);
+  private from: Weights = [1, 1, 1, 1];
+  private to: Weights = [1, 1, 1, 1];
+  private weights: Weights = [1, 1, 1, 1];
+  private blendStart = -1;
+  private holdFrom = 0.6;
+  private holdTo = 0.6;
+  private holdAngle = 0.6;
+  private holdStart = -1;
+  private exclusionStart = -10;
+  private terminalAngle = 0;
+  private terminalFrom = 0;
+  private terminalRelease = -10;
+  private key = "";
+  private reduced = false;
 
   bind(root: THREE.Object3D) {
-    const register = (node: THREE.Object3D, kind: Registration["kind"], index = 0) => {
-      this.registrations.push({
-        node,
-        kind,
-        index,
-        position: node.position.clone(),
-        quaternion: node.quaternion.clone(),
-      });
-    };
+    if (!root.getObjectByName("ZE_ARCHIVE")) return;
+    this.instruments = makeInstruments(root);
     const nodes: THREE.Object3D[] = [];
     root.traverse((node) => nodes.push(node));
-    for (let i = 0; i < 3; i++) {
-      const leaf = nodes.find((n) => n.name === `ZE_RELAY_BAY_${i}_Limestone_record`);
-      if (!leaf) continue;
-      const margin = nodes.find((n) => n.name === `ZE_RELAY_BAY_${i}_Graphite`);
-      const registration = new THREE.Group();
-      registration.name = `M1_CorrespondenceRegistration_${i}`;
-      registration.position.copy(leaf.position).add(new THREE.Vector3(0, 0, -0.27));
-      leaf.parent!.add(registration);
-      registration.updateMatrixWorld(true);
-      registration.attach(leaf);
-      if (margin) registration.attach(margin);
-      register(registration, "relay", i);
-    }
     for (const node of nodes) {
-      if (
-        ["ZE_ARCHIVE_Record_0_1", "ZE_ARCHIVE_Record_1_2", "ZE_ARCHIVE_Record_2_0"].includes(
-          node.name,
-        )
-      )
-        register(node, "archive", Number(node.name.split("_").at(-2)));
-      if (node.name === "ZE_REVIEW_SELECTED") register(node, "review");
-      if (node.name === "ZE_CONTEXT_PACKET") register(node, "context");
-      if (/^ZE_CONSENT_PIN_\d+$/.test(node.name)) {
-        // The collar stays seated; only the pin and its copper witness withdraw.
+      if (/^ZE_CONSENT_PIN_\d+$/.test(node.name))
         for (const child of node.children)
           if (!child.name.endsWith("_Graphite"))
-            register(child, "pin", node.name.endsWith("166") ? 1 : 0);
-      }
+            this.pins.push({ node: child, position: child.position.clone() });
       if (node.name === "ZE_CONSENT_BRIDGE")
         this.bridges.push({ node, quaternion: node.quaternion.clone() });
       if (["ZE_CONSENT_LEAF_A", "ZE_CONSENT_LEAF_B"].includes(node.name)) {
@@ -82,50 +123,141 @@ export class AtelierKinetics {
     }
   }
 
-  sample(time: number, strength: number, permission: number) {
-    for (const r of this.registrations) {
-      r.node.position.copy(r.position);
-      r.node.quaternion.copy(r.quaternion);
-      switch (r.kind) {
-        case "archive": {
-          const p = phase(time, 8.8 + r.index * 2.3, r.index * 0.23);
-          r.node.position.x += strength * 0.09 * p;
-          r.node.position.y += strength * 0.016 * p;
-          this.turn.setFromAxisAngle(this.up, strength * 0.035 * p);
-          r.node.quaternion.multiply(this.turn);
-          break;
-        }
-        case "review": {
-          const p = phase(time, 12.7, 0.31);
-          r.node.position.y += strength * 0.055 * p;
-          this.turn.setFromAxisAngle(this.right, strength * 0.12 * p);
-          r.node.quaternion.multiply(this.turn);
-          break;
-        }
-        case "relay": {
-          const p = phase(time, 7.4 + r.index * 2.8, 0.17 + r.index * 0.29);
-          r.node.position.z -= strength * 0.04 * p;
-          r.node.position.y += strength * 0.006 * p;
-          this.turn.setFromAxisAngle(this.right, -strength * 0.16 * p);
-          r.node.quaternion.multiply(this.turn);
-          break;
-        }
-        case "context": {
-          const p = phase(time, 16.9, 0.64);
-          this.turn.setFromAxisAngle(this.up, strength * 0.013 * p);
-          r.node.quaternion.multiply(this.turn);
-          break;
-        }
-        case "pin": {
-          r.node.position.x -= 0.17 * smooth(permission / 0.22);
-          if (permission === 0)
-            r.node.position.x -= strength * 0.003 * phase(time, 6.3, r.index * 0.37);
-          break;
-        }
+  select(state: M1Snapshot, time: number, immediate = false) {
+    const key = `${state.mode}:${state.view}:${state.boundary}:${state.approved}:${state.reduced}`;
+    if (key === this.key && !immediate) return;
+    const wasExcluded = this.key.includes(":excluded:");
+    this.key = key;
+    this.reduced = state.reduced;
+    this.from = [...this.weights];
+    const inspect = state.view !== "hero" && (state.mode === "explore" || state.boundary === null);
+    this.to = state.reduced
+      ? [0, 0, 0, 0]
+      : state.mode === "explore"
+        ? inspect
+          ? [0.65, 0.65, 0.65, 0.65]
+          : [1, 1, 1, 1]
+        : state.approved
+          ? [0.12, 0, 0.16, 0.14]
+          : state.boundary === "relationships"
+            ? [0.5, 0.35, 0.55, 0.65]
+            : [0.28, 0, 0.23, 0.3];
+    if (inspect) {
+      const i = { archive: 0, review: 1, relay: 2, context: 3 }[state.view as string];
+      if (i !== undefined) this.to[i] = 1;
+    }
+    this.blendStart = time;
+    this.holdFrom = this.holdAngle;
+    this.holdTo = state.condition === "held-for-review" ? 1.47 : 0.6;
+    this.holdStart = time;
+    if (state.condition === "excluded") {
+      this.exclusionStart = time;
+      this.terminalFrom = this.terminalAngle;
+    } else if (wasExcluded) {
+      this.terminalFrom = this.terminalAngle;
+      this.terminalRelease = time;
+      this.exclusionStart = -10;
+    }
+    if (state.reduced || immediate) {
+      this.weights = [...this.to];
+      this.from = [...this.to];
+      this.holdAngle = this.holdTo;
+      this.holdFrom = this.holdTo;
+      this.terminalAngle = 0;
+      this.terminalFrom = 0;
+      this.exclusionStart = -10;
+      this.terminalRelease = -10;
+      this.blendStart = this.holdStart = time - 1;
+    }
+  }
+
+  reset(state: M1Snapshot) {
+    this.key = "";
+    this.terminalAngle = this.terminalFrom = 0;
+    this.terminalRelease = this.exclusionStart = -10;
+    this.select(state, 0, true);
+  }
+
+  needsFrame(time: number) {
+    return (
+      !this.reduced &&
+      (time - this.blendStart < 0.65 ||
+        time - this.holdStart < 0.85 ||
+        time - this.exclusionStart < 1.65 ||
+        time - this.terminalRelease < 0.65)
+    );
+  }
+
+  sample(time: number, presentation: number, permission: number) {
+    const blend = smooth((presentation - this.blendStart) / 0.65);
+    this.weights = this.weights.map((_, i) =>
+      THREE.MathUtils.lerp(this.from[i], this.to[i], blend),
+    ) as Weights;
+    this.holdAngle = THREE.MathUtils.lerp(
+      this.holdFrom,
+      this.holdTo,
+      smooth((presentation - this.holdStart) / 0.85),
+    );
+    if (this.exclusionStart >= 0) {
+      const age = Math.min(1, (presentation - this.exclusionStart) / 1.65);
+      this.terminalAngle = stroke(age, [
+        [0, this.terminalFrom],
+        [0.22, 0.65],
+        [0.44, 0.65],
+        [0.9, 0],
+        [1, 0],
+      ]);
+    } else {
+      this.terminalAngle = THREE.MathUtils.lerp(
+        this.terminalFrom,
+        0,
+        smooth((presentation - this.terminalRelease) / 0.65),
+      );
+    }
+    const s = this.instruments;
+    if (s) {
+      for (const { folio, datum, index } of s.archive) {
+        const p = cycle(time, [5.3, 7.1, 8.9][index], [0.2, 2.7, 5.2][index]);
+        const travel = stroke(p, indexStroke) * this.weights[0];
+        const lift = stroke(p, indexLift) * this.weights[0];
+        folio.node.position.copy(folio.position);
+        folio.node.position.z += 0.23 * travel;
+        folio.node.position.y += 0.055 * lift;
+        folio.node.quaternion.copy(folio.quaternion);
+        this.turn.setFromAxisAngle(this.right, 0.17 * lift);
+        folio.node.quaternion.multiply(this.turn);
+        datum.node.position.copy(datum.position);
+        datum.node.position.z += 0.23 * travel;
+        datum.node.position.y += 0.025 * lift;
       }
+      s.reading.rotation.x = 0.49 * stroke(cycle(time, 6.8, 1.7), readingStroke) * this.weights[1];
+      for (const { shutter, leaf, index } of s.relay) {
+        const p = cycle(time, [4.9, 6.7, 8.3][index], [0.5, 3.1, 1.8][index]);
+        const open = stroke(p, shutterStroke) * this.weights[2];
+        shutter.rotation.x = -1.13 * open;
+        const register = stroke(p, correspondenceStroke) * this.weights[2];
+        leaf.node.position.copy(leaf.position);
+        leaf.node.position.z += 0.26 * register;
+        leaf.node.position.y += 0.028 * register;
+      }
+      const p = cycle(time, 7.7, 4.5);
+      const engage = stroke(p, guideStroke) * this.weights[3];
+      s.context.front.node.position.copy(s.context.front.position);
+      s.context.front.node.position.z -= 0.205 * engage;
+      // A second, delayed registration meets the side without opening the folio.
+      s.context.side.position.x =
+        1.13 - 0.19 * stroke(cycle(time, 7.7, 3.85), guideStroke) * this.weights[3];
+      s.context.side.rotation.z = -0.22 * (1 - engage);
+      s.exclusion.rotation.x = this.terminalAngle;
+      s.hold.rotation.x = this.holdAngle;
+    }
+    // Closed Consent has no ambient withdrawal. Pins, leaves and the stowed
+    // bridge change only when the semantic model explicitly grants illustration.
+    for (const pin of this.pins) {
+      pin.node.position.copy(pin.position);
+      pin.node.position.x -= 0.17 * smooth(permission / 0.22);
     }
     const opening = smooth((permission - 0.15) / 0.6);
-    // Fold back toward the clear review landing, away from the far abutment ribs.
     for (const { pivot, side } of this.leaves) pivot.rotation.y = -side * opening * 1.38;
     for (const { node, quaternion } of this.bridges) {
       this.hinge.identity();
