@@ -1,14 +1,14 @@
 {
-  "milestone": "V3-M0.2",
+  "milestone": "V3-M1-kinetic-world",
   "canonical": "assets/recovery-v3/recovery-atelier-m0.blend",
   "recipe": "assets/recovery-v3/author.py",
   "runtime": [
     "atelier-core.glb",
     "atelier-detail.glb"
   ],
-  "coreMeshes": 102,
-  "detailMeshes": 3,
-  "triangles": 40544,
+  "coreMeshes": 132,
+  "detailMeshes": 4,
+  "triangles": 58004,
   "anchors": {
     "ARCHIVE_EXTRACT": [
       -3.64,
@@ -65,14 +65,14 @@
     {
       "id": "hero",
       "position": [
-        -10,
-        -19,
-        10
+        -8.8,
+        -18.5,
+        12.5
       ],
       "target": [
         -0.1,
-        0,
-        1.2
+        0.15,
+        1.5
       ],
       "lens": 57
     },
@@ -205,15 +205,15 @@
       "roughness": 0.7599999904632568
     }
   },
-  "scope": "Still world and inspection only. Ambient, Boundaries and One Estimate await M0 approval.",
+  "scope": "M1 kinetic world and Boundaries. One Estimate remains disabled pending explicit M1 approval.",
   "published": [
     {
       "file": "/recovery-v3/atelier-core.glb",
-      "bytes": 615032
+      "bytes": 855652
     },
     {
       "file": "/recovery-v3/atelier-detail.glb",
-      "bytes": 26104
+      "bytes": 40640
     }
   ],
   "compression": "EXT_meshopt_compression, canonical blend retained before optimization"

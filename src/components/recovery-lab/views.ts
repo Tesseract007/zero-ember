@@ -3,8 +3,8 @@ export const views = [
     id: "hero",
     title: "The complete atelier",
     short: "Overview",
-    position: [-10, -19, 10],
-    target: [-0.1, 0, 1.2],
+    position: [-8.8, -18.5, 12.5],
+    target: [-0.1, 0.15, 1.5],
     detail: "One route out. A separate return. Permission is built into the architecture.",
   },
   {
@@ -12,7 +12,7 @@ export const views = [
     title: "Archive Field",
     short: "Archive",
     position: [-9, -5, 6.5],
-    target: [-4.1, 1.7, 1.15],
+    target: [-4.1, 1.7, 1.45],
     detail:
       "Quiet folios rest on stepped stone terraces. One estimate is set apart for considered review.",
   },
@@ -21,7 +21,7 @@ export const views = [
     title: "Review Works",
     short: "Review",
     position: [-7, -6.7, 4.9],
-    target: [-2.3, 0, 1.6],
+    target: [-2.3, 0.15, 1.85],
     detail:
       "A reading terrace, a held record and a closed exclusion recess. Human judgment determines what can continue.",
   },
@@ -38,8 +38,8 @@ export const views = [
     id: "relay",
     title: "Managed Follow-up Relay",
     short: "Follow-up",
-    position: [9, -5.2, 5.8],
-    target: [3.45, 1.6, 2.5],
+    position: [9.5, -6.1, 7.1],
+    target: [3.45, 1.6, 2.9],
     detail:
       "Three sheltered correspondence spaces share one carved terrace. Managed follow-up begins only beyond client approval.",
   },

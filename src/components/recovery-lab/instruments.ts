@@ -3,16 +3,19 @@ import * as THREE from "three";
 type Pose = { node: THREE.Object3D; position: THREE.Vector3; quaternion: THREE.Quaternion };
 export type InstrumentSet = {
   root: THREE.Group;
+  archiveLeaves: Pose[];
+  reviewWings: Pose[];
+  relayRoofs: { roof: Pose; tip: Pose }[];
   archive: { folio: Pose; datum: Pose; index: number }[];
   reading: THREE.Group;
-  relay: { shutter: THREE.Group; leaf: Pose; index: number }[];
+  relay: { leaf: Pose; index: number }[];
   context: { front: Pose; side: THREE.Group };
   exclusion: THREE.Group;
   hold: THREE.Group;
 };
 
-// Runtime subassemblies sit in the authored terrain. The canonical world and its
-// customer-record destinations remain unchanged; these are local instruments.
+// Large articulated landmarks are authored in Blender. These runtime fittings
+// provide local registration and semantic stopping details within that terrain.
 export function makeInstruments(world: THREE.Object3D): InstrumentSet {
   const root = new THREE.Group();
   root.name = "M1_ArchitecturalInstruments";
@@ -87,11 +90,7 @@ export function makeInstruments(world: THREE.Object3D): InstrumentSet {
     quaternion: node.quaternion.clone(),
   });
   const archive = [] as InstrumentSet["archive"];
-  for (const [i, name] of [
-    "ZE_ARCHIVE_Record_0_1",
-    "ZE_ARCHIVE_Record_1_2",
-    "ZE_ARCHIVE_Record_2_0",
-  ].entries()) {
+  for (const [i, name] of ["ZE_ARCHIVE_Record_0_1"].entries()) {
     const folio = world.getObjectByName(name)!;
     const p = folio.getWorldPosition(new THREE.Vector3());
     // Each stored folio has a short in-place index, ending at a fixed datum.
@@ -106,9 +105,9 @@ export function makeInstruments(world: THREE.Object3D): InstrumentSet {
   // A reading plane opens within Review's existing dark recess. The folio stays
   // on this surface throughout the action, supported by its hinged fold.
   const reading = pivot("M1_ReadingPlane", [-2.67, 1.378, 0.07]);
-  piece(reading, "ReadingMineralPlane", [0.86, 0.037, 0.81], [0, 0, -0.35], green);
-  piece(reading, "ReadingRearDatum", [0.81, 0.063, 0.045], [0, 0.025, -0.748], stone);
-  piece(root, "ReadingHingeRebate", [0.91, 0.048, 0.075], [-2.67, 1.377, 0.07], graphite);
+  piece(reading, "ReadingMineralPlane", [1.12, 0.052, 0.97], [0, 0, -0.4], green);
+  piece(reading, "ReadingRearDatum", [1.06, 0.063, 0.045], [0, 0.025, -0.865], stone);
+  piece(root, "ReadingHingeRebate", [1.18, 0.06, 0.075], [-2.67, 1.377, 0.07], graphite);
   const record = world.getObjectByName("ZE_REVIEW_SELECTED")!;
   reading.updateMatrixWorld(true);
   reading.attach(record);
@@ -117,7 +116,7 @@ export function makeInstruments(world: THREE.Object3D): InstrumentSet {
     reading,
     "FoldedReadingCheek",
     [0.035, 0.18, 0.31],
-    [-0.409, -0.08, -0.29],
+    [-0.51, -0.08, -0.29],
     graphite,
   );
   cheek.rotation.x = 0.34;
@@ -129,37 +128,8 @@ export function makeInstruments(world: THREE.Object3D): InstrumentSet {
     { x: 4.925, front: 1.12, hinge: 3.3, width: 0.73, drop: 0.69 },
   ];
   for (const [i, bay] of bays.entries()) {
-    // A folded soffit shutter opens beneath its own roof. The mineral
-    // leading edge stays exposed beneath the roof, even in the overview.
-    const shutter = pivot(`M1_CorrespondenceFold_${i}`, [bay.x, bay.hinge, -bay.front - 0.08]);
-    piece(
-      shutter,
-      "EvergreenCorrespondenceFold",
-      [bay.width, bay.drop, 0.047],
-      [0, -bay.drop / 2, 0],
-      green,
-    );
-    piece(
-      shutter,
-      "ExposedMineralFold",
-      [bay.width - 0.055, 0.095, 0.075],
-      [0, -bay.drop + 0.05, 0.009],
-      stone,
-    );
-    piece(
-      shutter,
-      "RecessedFoldJoint",
-      [bay.width - 0.09, 0.021, 0.051],
-      [0, -bay.drop + 0.113, -0.025],
-      graphite,
-    );
-    piece(
-      root,
-      "SoffitHingeRebate",
-      [bay.width, 0.036, 0.067],
-      [bay.x, bay.hinge + 0.017, -bay.front - 0.08],
-      graphite,
-    );
+    // The roof is the correspondence shutter. No second upright front panel
+    // competes with its opening or makes the bay read as a desk and screen.
     const leaf = world.getObjectByName(`ZE_RELAY_BAY_${i}_Limestone_record`)!;
     const margin = world.getObjectByName(`ZE_RELAY_BAY_${i}_Graphite`);
     const group = pivot(
@@ -170,7 +140,7 @@ export function makeInstruments(world: THREE.Object3D): InstrumentSet {
     group.attach(leaf);
     if (margin) group.attach(margin);
     piece(group, "RegistrationDatum", [bay.width * 0.7, 0.042, 0.045], [0, -0.008, 0.3], green);
-    relay.push({ shutter, leaf: pose(group), index: i });
+    relay.push({ leaf: pose(group), index: i });
   }
 
   // A terminal cover closes down onto the exclusion recess. The unbroken wall
@@ -207,5 +177,24 @@ export function makeInstruments(world: THREE.Object3D): InstrumentSet {
   piece(side, "ContextWitness", [0.057, 0.048, 0.33], [-0.002, 0.265, 0], copper);
   piece(contextBase, "SideGuideSeat", [0.39, 0.035, 0.57], [1.03, -0.011, 0.05], graphite);
 
-  return { root, archive, reading, relay, context: { front: pose(front), side }, exclusion, hold };
+  const required = (name: string) => {
+    const node = world.getObjectByName(name);
+    if (!node) throw new Error(`Missing authored kinetic landmark: ${name}`);
+    return pose(node);
+  };
+  return {
+    root,
+    archiveLeaves: [1, 2].map((i) => required(`ZE_KINETIC_ARCHIVE_${i}`)),
+    reviewWings: [0, 1].map((i) => required(`ZE_KINETIC_REVIEW_${i}`)),
+    relayRoofs: [0, 1, 2].map((i) => ({
+      roof: required(`ZE_KINETIC_RELAY_${i}`),
+      tip: required(`ZE_KINETIC_RELAY_TIP_${i}`),
+    })),
+    archive,
+    reading,
+    relay,
+    context: { front: pose(front), side },
+    exclusion,
+    hold,
+  };
 }

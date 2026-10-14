@@ -146,6 +146,8 @@ def studies():
         for o in list(g.children):bpy.data.objects.remove(o,do_unlink=True)
         bpy.data.objects.remove(g,do_unlink=True);bpy.data.objects.remove(c,do_unlink=True)
 
+exec(compile((SOURCE / 'kinetic_world.py').read_text(encoding='utf-8-sig'), str(SOURCE / 'kinetic_world.py'), 'exec'))
+
 def build():
     # A: terraced atelier. Structural cuts are directional, with no enclosing loop or perimeter track.
     root=group('ZE_ATELIER')
@@ -187,10 +189,10 @@ def build():
     carriage=group('ZE_REVIEW_SELECTED',(-2.67,.3,1.4),R)
     box('ReadingFolio',(0,0,0),(.56,.69,.055),'ivory',carriage,.012)
     box('ReadingSpine',(-.266,0,.03),(.018,.65,.018),'copper',carriage,.003)
-    poly('ZE_REVIEW_ConsiderationWall',[(-4.08,.92),(-4.08,1.88),(-1.58,1.88),(-1.58,1.64),(-3.77,1.64),(-3.77,.92)],1.2,.81,'green',R,.02)
-    poly('ZE_REVIEW_FoldedCoping',[(-4.12,.88),(-4.12,1.94),(-1.55,1.94),(-1.55,1.56),(-3.7,1.56),(-3.7,.88)],2.01,.13,'stone',R,.018)
+    poly('ZE_REVIEW_ConsiderationWall',[(-4.08,.92),(-4.08,1.88),(-1.58,1.88),(-1.58,1.64),(-3.77,1.64),(-3.77,.92)],1.2,.43,'green',R,.02)
+    poly('ZE_REVIEW_FoldedCoping',[(-4.12,.88),(-4.12,1.94),(-1.55,1.94),(-1.55,1.56),(-3.7,1.56),(-3.7,.88)],1.63,.10,'stone',R,.018)
     poly('ZE_REVIEW_ReadingLedge',[(-2.1,.96),(-1.05,.96),(-.93,.75),(-1.08,-.26),(-1.43,-.26),(-1.55,.55),(-2.1,.55)],1.29,.23,'stone',R)
-    box('ZE_REVIEW_WallJoint',(-2.96,1.632,1.6),(.019,.018,.69),'dark',R,.003)
+    box('ZE_REVIEW_WallJoint',(-2.96,1.632,1.42),(.019,.018,.38),'dark',R,.003)
     # A visibly capped exclusion receiver, not a route that silently rejoins.
     exclusion=group('ZE_REVIEW_EXCLUSION',(-3.5,-.83,1.16),R)
     box('BlindRecessFloor',(0,-.3,0),(.9,.87,.16),'stone',exclusion,.025)
@@ -246,7 +248,7 @@ def build():
     for y in [.15,1.57]:
         box('ZE_CONSENT_BridgePocket',(1.43,y,1.47),(.22,.18,1.03),'green',C,.02)
     # The correspondence spaces are carved into a single irregular terrace.
-    # Setbacks, width and shielding differ, but a continuous stone roof binds them.
+    # Setbacks and shielding differ; a shared spine supports the kinetic roof folds.
     poly('ZE_RELAY_RearEnclosure',[(1.46,2.94),(2.75,2.94),(2.75,3.24),(4.14,3.24),(4.14,2.83),(5.77,2.83),(5.22,3.75),(1.46,3.75)],1.91,1.72,'stone',F,.024)
     bays=[(1.75,1.04,.82,2.94,2.07),(3.05,1.12,1.48,3.24,2.2),(4.42,.99,1.12,2.83,2.11)]
     for i,(x,w,front,back,z) in enumerate(bays):
@@ -269,9 +271,7 @@ def build():
         for vertex in wall.data.vertices:
             vertex.co.z=min(vertex.co.z,roofHeight(vertex.co.x,vertex.co.y)-.045)
         wall.data.update()
-    incline('ZE_RELAY_ContinuousRoof',roof,roofHeight,.19,'stone',F)
-    soffit=[(3.55+(x-3.55)*.86,2.08+(y-2.08)*.86) for x,y in [(1.62,.58),(2.63,.7),(3.14,1.1),(4.2,1.31),(4.5,1.01),(5.43,1.16),(5.68,3.08),(1.62,3.48)]]
-    incline('ZE_RELAY_RecessedSoffit',soffit,lambda x,y:roofHeight(x,y)-.038,.038,'green',F)
+    kinetic_world(A,R,F,bays)
     # Deep reverse-side rebates break the retaining mass without repetitive fixtures.
     for x,y,w in [(2.22,3.756,.73),(3.75,3.756,1.08)]:
         box('ZE_RELAY_BackRebate',(x,y,1.22),(w,.014,.56),'dark',F,.008)
@@ -321,7 +321,7 @@ def build():
     anchors={'ARCHIVE_EXTRACT':(-3.64,.66,.82),'REVIEW_REGISTER':(-2.65,.35,1.76),'REVIEW_EXCLUDED':(-3.5,-1.1,1.42),'REVIEW_HUMAN':(-1.6,-1.16,1.2),'CONSENT_STOP':(-.84,.85,2.11),'CONSENT_TRIGGER':(0,.85,2.65),'RELAY_APPROVED':(2,1.2,2.34),'RETURN_REPLY':(4.8,-.1,.9),'CONTEXT_ASSEMBLY':(-2.7,-2.62,1.0),'DOCK_HANDOFF':(-3.35,-2.7,1.0)}
     for name,pos in anchors.items():group('ZE_ANCHOR_'+name,pos,root)
     views=[
-      ('hero',(-10,-19,10),(-.1,0,1.2),57),
+      ('hero',(-8.8,-18.5,12.5),(-.1,.15,1.50),57),
       ('archive',(-9,-5.0,6.5),(-4.1,1.7,1.15),54),
       ('review',(-7,-6.7,4.9),(-2.3,.0,1.6),57),
       ('consent',(-3.9,-8.5,6.7),(.4,.9,2.18),53),
@@ -395,7 +395,7 @@ def build():
     export('atelier-detail.raw.glb',details)
     triangles=sum(len(o.data.loop_triangles) for o in core+details)
     for o in core+details:o.data.calc_loop_triangles()
-    manifest={'milestone':'V3-M0.2','canonical':'assets/recovery-v3/recovery-atelier-m0.blend','recipe':'assets/recovery-v3/author.py','runtime':['atelier-core.glb','atelier-detail.glb'],'coreMeshes':len(core),'detailMeshes':len(details),'triangles':sum(len(o.data.loop_triangles) for o in core+details),'anchors':anchors,'views':[{'id':n,'position':list(p),'target':list(t),'lens':l} for n,p,t,l in views],'materials':{k:{'name':v.name,'roughness':v.node_tree.nodes.get('Principled BSDF').inputs['Roughness'].default_value} for k,v in M.items() if k!='floor'},'scope':'Still world and inspection only. Ambient, Boundaries and One Estimate await M0 approval.'}
+    manifest={'milestone':'V3-M1-kinetic-world','canonical':'assets/recovery-v3/recovery-atelier-m0.blend','recipe':'assets/recovery-v3/author.py','runtime':['atelier-core.glb','atelier-detail.glb'],'coreMeshes':len(core),'detailMeshes':len(details),'triangles':sum(len(o.data.loop_triangles) for o in core+details),'anchors':anchors,'views':[{'id':n,'position':list(p),'target':list(t),'lens':l} for n,p,t,l in views],'materials':{k:{'name':v.name,'roughness':v.node_tree.nodes.get('Principled BSDF').inputs['Roughness'].default_value} for k,v in M.items() if k!='floor'},'scope':'M1 kinetic world and Boundaries. One Estimate remains disabled pending explicit M1 approval.'}
     (SOURCE/'asset-manifest.json').write_text(json.dumps(manifest,indent=2))
     render(WORK/'hero-blender.png',bpy.data.objects['ZE_CAMERA_hero'])
     # Static M0 ground contact comes from the same authored area-light rig.
@@ -409,7 +409,12 @@ def build():
     floor.location.z=-.18
     floor.is_shadow_catcher=True
     for o in root.children_recursive:
-        if o.type=='MESH':o.visible_camera=False
+        if o.type=='MESH':
+            o.visible_camera=False
+            ancestor=o.parent
+            while ancestor:
+                if ancestor.name.startswith('ZE_KINETIC_'):o.visible_shadow=False;break
+                ancestor=ancestor.parent
     shadowCamera=camera('M0 contact bake',(0,0,20),(0,0,0))
     shadowCamera.data.type='ORTHO';shadowCamera.data.ortho_scale=18
     render(WORK/'contact-shadow.png',shadowCamera,1024,1024)

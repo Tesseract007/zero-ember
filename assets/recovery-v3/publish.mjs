@@ -56,7 +56,7 @@ if (process.env.ZE_M0_WORK) {
       exif: {
         IFD0: {
           ImageDescription:
-            "Zero Ember V3 M0. Original authored Blender scene rendered by assets/recovery-v3/author.py. Source: recovery-atelier-m0.blend. No external image or generated image used.",
+            "Zero Ember V3 M1 kinetic world. Original authored Blender scene rendered by assets/recovery-v3/author.py. Source: recovery-atelier-m0.blend. No external image or generated image used.",
         },
       },
     })
@@ -66,7 +66,7 @@ if (process.env.ZE_M0_WORK) {
     JSON.stringify(
       {
         prompt:
-          "Origin: Original Zero Ember V3 M0 scene authored in Blender by assets/recovery-v3/author.py, rendered from recovery-atelier-m0.blend. No external imagery or image-generation model used.",
+          "Origin: Original Zero Ember V3 M1 kinetic world authored in Blender by assets/recovery-v3/author.py, rendered from recovery-atelier-m0.blend. No external imagery or image-generation model used.",
       },
       null,
       2,

@@ -65,7 +65,7 @@ export function createAtelier({
   let quality: Quality =
     coarse.matches || (navigator.hardwareConcurrency || 8) <= 4 ? "balanced" : "high";
 
-  scene.add(new THREE.HemisphereLight("#f4efdc", "#667668", 0.45));
+  scene.add(new THREE.HemisphereLight("#f4efdc", "#667668", 0.38));
   const key = new THREE.DirectionalLight("#fff5df", 2.1);
   key.position.set(-6, 12, 6);
   key.castShadow = true;
@@ -81,7 +81,7 @@ export function createAtelier({
   key.shadow.bias = -0.00015;
   key.shadow.normalBias = 0.045;
   scene.add(key);
-  const edge = new THREE.DirectionalLight("#f3f7ec", 0.7);
+  const edge = new THREE.DirectionalLight("#f3f7ec", 0.92);
   edge.position.set(5, 7, -7);
   scene.add(edge);
   const fill = new THREE.DirectionalLight("#b6c8bd", 0.3);
@@ -106,6 +106,18 @@ export function createAtelier({
   ground.position.y = -0.08;
   ground.visible = false;
   scene.add(ground);
+  // Only permanent terrain is present in the ground bake. This inexpensive
+  // receiver lets articulated roof and index silhouettes cast changing shadows.
+  const movingShadowMaterial = new THREE.ShadowMaterial({
+    opacity: 0.16,
+    color: "#243a30",
+    depthWrite: false,
+  });
+  const movingShadow = new THREE.Mesh(groundGeometry, movingShadowMaterial);
+  movingShadow.rotation.x = -Math.PI / 2;
+  movingShadow.position.y = -0.075;
+  movingShadow.receiveShadow = true;
+  scene.add(movingShadow);
 
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const kinetics = new AtelierKinetics();
@@ -435,6 +447,7 @@ export function createAtelier({
     groundGeometry.dispose();
     groundMaterial.map?.dispose();
     groundMaterial.dispose();
+    movingShadowMaterial.dispose();
     key.shadow.dispose();
     environment.dispose();
     renderer.dispose();

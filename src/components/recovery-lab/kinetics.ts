@@ -9,12 +9,23 @@ const smooth = (x: number) => {
 const cycle = (time: number, period: number, offset: number) => ((time + offset) % period) / period;
 // Absolute-time strokes include actual rests and contacts. Different instruments
 // have different phase structures, rather than a common breathing waveform.
-function stroke(p: number, stops: readonly (readonly [number, number])[]) {
+function stroke(
+  p: number,
+  stops: readonly (readonly [number, number])[],
+  character: "weighted" | "indexed" | "glide" = "weighted",
+) {
   for (let i = 1; i < stops.length; i++) {
     if (p <= stops[i][0]) {
       const [a, from] = stops[i - 1],
         [b, to] = stops[i];
-      return THREE.MathUtils.lerp(from, to, smooth((p - a) / (b - a)));
+      const t = THREE.MathUtils.clamp((p - a) / (b - a), 0, 1);
+      const ease =
+        character === "indexed"
+          ? 1 - Math.pow(1 - t * t, 3)
+          : character === "glide"
+            ? t * t * (3 - 2 * t)
+            : smooth(t);
+      return THREE.MathUtils.lerp(from, to, ease);
     }
   }
   return stops.at(-1)![1];
@@ -39,22 +50,6 @@ const indexLift = [
   [0.7, 0],
   [1, 0],
 ] as const;
-const readingStroke = [
-  [0, 0],
-  [0.1, 0],
-  [0.3, 1],
-  [0.62, 1],
-  [0.86, 0],
-  [1, 0],
-] as const;
-const shutterStroke = [
-  [0, 0.08],
-  [0.12, 0.08],
-  [0.3, 1],
-  [0.57, 1],
-  [0.81, 0.08],
-  [1, 0.08],
-] as const;
 const correspondenceStroke = [
   [0, 0],
   [0.29, 0],
@@ -72,6 +67,77 @@ const guideStroke = [
   [1, 0],
 ] as const;
 
+// Large actions have their own scores. Index leaves expose history, reading
+// wings make room for consideration, and correspondence roofs unfold overhead.
+const archiveScores = [
+  [
+    [0, 0],
+    [0.06, 0],
+    [0.23, 0.76],
+    [0.36, 0.76],
+    [0.43, 1],
+    [0.56, 1],
+    [0.8, 0],
+    [1, 0],
+  ],
+  [
+    [0, 0],
+    [0.17, 0],
+    [0.42, 1],
+    [0.62, 1],
+    [0.71, 0.42],
+    [0.77, 0.42],
+    [0.93, 0],
+    [1, 0],
+  ],
+] as const;
+const wingScore = [
+  [0, 0],
+  [0.08, 0],
+  [0.31, 1],
+  [0.65, 1],
+  [0.91, 0],
+  [1, 0],
+] as const;
+const readingScore = [
+  [0, 0],
+  [0.26, 0],
+  [0.43, 1],
+  [0.59, 1],
+  [0.73, 0],
+  [1, 0],
+] as const;
+const roofScores = [
+  [
+    [0, 0.06],
+    [0.09, 0.06],
+    [0.3, 1],
+    [0.52, 1],
+    [0.82, 0.06],
+    [1, 0.06],
+  ],
+  [
+    [0, 0.12],
+    [0.18, 0.12],
+    [0.37, 0.7],
+    [0.51, 0.7],
+    [0.59, 1],
+    [0.7, 1],
+    [0.93, 0.12],
+    [1, 0.12],
+  ],
+  [
+    [0, 0.08],
+    [0.05, 0.08],
+    [0.23, 1],
+    [0.43, 1],
+    [0.65, 0.36],
+    [0.78, 0.36],
+    [0.94, 0.08],
+    [1, 0.08],
+  ],
+] as const;
+
 type Weights = [number, number, number, number];
 type Pin = { node: THREE.Object3D; position: THREE.Vector3 };
 
@@ -83,6 +149,10 @@ export class AtelierKinetics {
   private hinge = new THREE.Quaternion();
   private turn = new THREE.Quaternion();
   private right = new THREE.Vector3(1, 0, 0);
+  private up = new THREE.Vector3(0, 1, 0);
+  private inspection = 0;
+  private inspectionFrom = 0;
+  private inspectionTo = 0;
   private from: Weights = [1, 1, 1, 1];
   private to: Weights = [1, 1, 1, 1];
   private weights: Weights = [1, 1, 1, 1];
@@ -142,11 +212,13 @@ export class AtelierKinetics {
           : state.boundary === "relationships"
             ? [0.5, 0.35, 0.55, 0.65]
             : [0.28, 0, 0.23, 0.3];
-    if (inspect) {
+    if (inspect && !state.reduced) {
       const i = { archive: 0, review: 1, relay: 2, context: 3 }[state.view as string];
       if (i !== undefined) this.to[i] = 1;
     }
     this.blendStart = time;
+    this.inspectionFrom = this.inspection;
+    this.inspectionTo = ["excluded", "held-for-review"].includes(state.condition) ? 1 : 0;
     this.holdFrom = this.holdAngle;
     this.holdTo = state.condition === "held-for-review" ? 1.47 : 0.6;
     this.holdStart = time;
@@ -160,6 +232,7 @@ export class AtelierKinetics {
     }
     if (state.reduced || immediate) {
       this.weights = [...this.to];
+      this.inspection = this.inspectionFrom = this.inspectionTo;
       this.from = [...this.to];
       this.holdAngle = this.holdTo;
       this.holdFrom = this.holdTo;
@@ -190,9 +263,9 @@ export class AtelierKinetics {
 
   sample(time: number, presentation: number, permission: number) {
     const blend = smooth((presentation - this.blendStart) / 0.65);
-    this.weights = this.weights.map((_, i) =>
-      THREE.MathUtils.lerp(this.from[i], this.to[i], blend),
-    ) as Weights;
+    for (let i = 0; i < 4; i++)
+      this.weights[i] = THREE.MathUtils.lerp(this.from[i], this.to[i], blend);
+    this.inspection = THREE.MathUtils.lerp(this.inspectionFrom, this.inspectionTo, blend);
     this.holdAngle = THREE.MathUtils.lerp(
       this.holdFrom,
       this.holdTo,
@@ -216,6 +289,27 @@ export class AtelierKinetics {
     }
     const s = this.instruments;
     if (s) {
+      for (let i = 0; i < s.archiveLeaves.length; i++) {
+        const leaf = s.archiveLeaves[i];
+        const p = cycle(time, i ? 12.7 : 8.6, i ? 5.1 : 0.6);
+        const amount = stroke(p, archiveScores[i], i ? "weighted" : "indexed") * this.weights[0];
+        leaf.node.quaternion.copy(leaf.quaternion);
+        this.turn.setFromAxisAngle(this.right, amount * (i ? 0.57 : 0.75));
+        leaf.node.quaternion.multiply(this.turn);
+      }
+      const reviewPhase = cycle(time, 9.8, 2.1);
+
+      for (let i = 0; i < s.reviewWings.length; i++) {
+        const wing = s.reviewWings[i];
+        const reveal = Math.max(
+          this.inspection,
+          stroke(cycle(time, 9.8, i ? 1.64 : 2.1), wingScore, i ? "glide" : "weighted") *
+            this.weights[1],
+        );
+        wing.node.quaternion.copy(wing.quaternion);
+        this.turn.setFromAxisAngle(this.up, (i ? -1 : 1) * reveal * (i ? 0.94 : 1.13));
+        wing.node.quaternion.multiply(this.turn);
+      }
       for (const { folio, datum, index } of s.archive) {
         const p = cycle(time, [5.3, 7.1, 8.9][index], [0.2, 2.7, 5.2][index]);
         const travel = stroke(p, indexStroke) * this.weights[0];
@@ -230,11 +324,20 @@ export class AtelierKinetics {
         datum.node.position.z += 0.23 * travel;
         datum.node.position.y += 0.025 * lift;
       }
-      s.reading.rotation.x = 0.49 * stroke(cycle(time, 6.8, 1.7), readingStroke) * this.weights[1];
-      for (const { shutter, leaf, index } of s.relay) {
-        const p = cycle(time, [4.9, 6.7, 8.3][index], [0.5, 3.1, 1.8][index]);
-        const open = stroke(p, shutterStroke) * this.weights[2];
-        shutter.rotation.x = -1.13 * open;
+      s.reading.rotation.x = 0.66 * stroke(reviewPhase, readingScore, "glide") * this.weights[1];
+      for (const { leaf, index } of s.relay) {
+        const p = cycle(time, [7.3, 11.2, 9.1][index], [1.4, 5.7, 3.2][index]);
+        const open =
+          stroke(p, roofScores[index], index === 2 ? "glide" : "weighted") * this.weights[2];
+        const roof = s.relayRoofs[index];
+        roof.roof.node.quaternion.copy(roof.roof.quaternion);
+        this.turn.setFromAxisAngle(this.right, -open * [0.88, 0.72, 0.98][index]);
+        roof.roof.node.quaternion.multiply(this.turn);
+        // The distal fold is a second real joint. It folds back as its parent
+        // rises, exposing the layered soffit while retaining architectural weight.
+        roof.tip.node.quaternion.copy(roof.tip.quaternion);
+        this.turn.setFromAxisAngle(this.right, smooth(Math.max(0, open - 0.18) / 0.82) * 0.24);
+        roof.tip.node.quaternion.multiply(this.turn);
         const register = stroke(p, correspondenceStroke) * this.weights[2];
         leaf.node.position.copy(leaf.position);
         leaf.node.position.z += 0.26 * register;
