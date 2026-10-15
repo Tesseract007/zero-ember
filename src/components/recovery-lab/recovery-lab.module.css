@@ -144,6 +144,82 @@
   height: calc(100svh - 410px);
   min-height: 450px;
 }
+.lab[data-mode="estimate"] .stage {
+  height: calc(100svh - 425px);
+  min-height: 440px;
+}
+.journeyPlayer {
+  position: relative;
+  z-index: 2;
+  margin: 0 40px;
+  padding-bottom: 14px;
+}
+.journeyProgress {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.journeyProgress progress {
+  appearance: none;
+  width: 150px;
+  height: 2px;
+  border: 0;
+  background: #9eac9b;
+}
+.journeyProgress progress::-webkit-progress-bar {
+  background: #9eac9b;
+}
+.journeyProgress progress::-webkit-progress-value {
+  background: #7e482f;
+}
+.journeyProgress progress::-moz-progress-bar {
+  background: #7e482f;
+}
+.journeyActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px 18px;
+  margin-top: 10px;
+}
+.journeyActions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #244031;
+  background: transparent;
+  border: 0;
+  padding: 7px 0;
+  font-size: 12px;
+}
+.journeyActions label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 12px;
+}
+.journeyActions select {
+  font: inherit;
+  color: #244031;
+  border: 1px solid #7e907b;
+  background: #d4d9ce;
+  padding: 5px 8px;
+  border-radius: 2px;
+}
+.journeyActions .simulate {
+  margin-left: auto;
+  padding: 9px 14px;
+  color: #f2ecdf;
+  background: #173c30;
+  border-radius: 2px;
+}
+.journeyDisclaimer {
+  font-size: 11px;
+  color: #405947;
+  margin: 7px 0 0;
+}
 .canvas {
   position: absolute;
   inset: -160px 0 -160px;
@@ -463,6 +539,16 @@
   .lab[data-mode="boundaries"] .stage {
     height: 370px;
     min-height: 0;
+  }
+  .lab[data-mode="estimate"] .stage {
+    height: 370px;
+    min-height: 0;
+  }
+  .journeyPlayer {
+    margin: 0 20px;
+  }
+  .journeyActions .simulate {
+    margin-left: 0;
   }
   .boundaryTools {
     margin: 0 20px;

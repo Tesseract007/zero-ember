@@ -1,5 +1,5 @@
 {
-  "milestone": "V3-M1-kinetic-world",
+  "milestone": "V3-M2-one-estimate",
   "canonical": "assets/recovery-v3/recovery-atelier-m0.blend",
   "recipe": "assets/recovery-v3/author.py",
   "runtime": [
@@ -8,7 +8,7 @@
   ],
   "coreMeshes": 132,
   "detailMeshes": 4,
-  "triangles": 58004,
+  "triangles": 58400,
   "anchors": {
     "ARCHIVE_EXTRACT": [
       -3.64,
@@ -205,11 +205,11 @@
       "roughness": 0.7599999904632568
     }
   },
-  "scope": "M1 kinetic world and Boundaries. One Estimate remains disabled pending explicit M1 approval.",
+  "scope": "M2 One Estimate. Isolated narrative prototype with explicit illustrative approval.",
   "published": [
     {
       "file": "/recovery-v3/atelier-core.glb",
-      "bytes": 855652
+      "bytes": 861572
     },
     {
       "file": "/recovery-v3/atelier-detail.glb",

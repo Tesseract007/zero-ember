@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import type { M1Snapshot } from "./m1";
 import { makeInstruments, type InstrumentSet } from "./instruments";
+import { beat, windowBeat } from "./m2";
 
 const smooth = (x: number) => {
   const t = THREE.MathUtils.clamp(x, 0, 1);
@@ -249,6 +250,47 @@ export class AtelierKinetics {
     this.terminalAngle = this.terminalFrom = 0;
     this.terminalRelease = this.exclusionStart = -10;
     this.select(state, 0, true);
+  }
+
+  // Sampled after ambient presentation. Narrative time owns every active joint;
+  // paused and manually stepped states therefore resolve to identical poses.
+  sampleJourney(time: number) {
+    const s = this.instruments;
+    if (!s) return;
+    const wing = windowBeat(time, 2.4, 4.5, 8.3, 9.8);
+    s.reviewWings.forEach((pose, i) => {
+      pose.node.quaternion.copy(pose.quaternion);
+      this.turn.setFromAxisAngle(this.up, (i ? -0.94 : 1.13) * wing);
+      pose.node.quaternion.multiply(this.turn);
+    });
+    s.reading.rotation.x = 0.43 * windowBeat(time, 5, 6.2, 7.1, 8);
+    s.archiveLeaves.forEach((pose, i) => {
+      const preparation = windowBeat(time, 0.25 + i * 0.35, 1.8 + i * 0.3, 3.8, 5.7);
+      pose.node.quaternion.copy(pose.quaternion);
+      this.turn.setFromAxisAngle(this.right, preparation * (i ? 0.55 : 0.7));
+      pose.node.quaternion.multiply(this.turn);
+    });
+    s.relayRoofs.forEach(({ roof, tip }, i) => {
+      const open = windowBeat(time, 18.8 + i * 1.2, 21 + i * 1.2, 23 + i * 1.1, 25.8 + i * 0.8);
+      roof.node.quaternion.copy(roof.quaternion);
+      this.turn.setFromAxisAngle(this.right, -open * [0.88, 0.72, 0.98][i]);
+      roof.node.quaternion.multiply(this.turn);
+      tip.node.quaternion.copy(tip.quaternion);
+      this.turn.setFromAxisAngle(this.right, beat(open, 0.18, 1) * 0.24);
+      tip.node.quaternion.multiply(this.turn);
+      const leaf = s.relay[i].leaf;
+      leaf.node.position.copy(leaf.position);
+      leaf.node.position.z +=
+        0.26 * windowBeat(time, 21 + i * 0.95, 21.8 + i * 0.95, 23 + i, 24 + i);
+    });
+    // The alternative outcomes remain physically held, never silently released.
+    s.hold.rotation.x = 1.47;
+    s.exclusion.rotation.x = 0;
+    const register = windowBeat(time, 31.2, 33.1, 35.8, 36.7);
+    s.context.front.node.position.copy(s.context.front.position);
+    s.context.front.node.position.z -= 0.205 * register;
+    s.context.side.position.x = 1.13 - 0.19 * register;
+    s.context.side.rotation.z = -0.22 * (1 - register);
   }
 
   needsFrame(time: number) {

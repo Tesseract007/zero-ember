@@ -5,6 +5,8 @@ import { ArrowUpRight, RotateCcw, Move, Pause, Play, Plus, Minus } from "lucide-
 import { views, type ViewId } from "./views";
 import { boundarySteps, type M1Controller, type M1Snapshot, type Quality } from "./m1";
 import styles from "./recovery-lab.module.css";
+import { journeyStages, type JourneySnapshot } from "./m2";
+import { JourneyPlayer } from "./journey-player";
 
 export default function RecoveryLab() {
   const host = useRef<HTMLDivElement>(null),
@@ -23,6 +25,17 @@ export default function RecoveryLab() {
     ambient: true,
   });
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
+  const [journey, setJourney] = useState<JourneySnapshot>({
+    time: 0,
+    stage: "archive",
+    playing: false,
+    approved: false,
+    waiting: false,
+    completed: false,
+    reduced: false,
+  });
+  const inJourney = state.mode === "estimate";
+  const journeyChapter = journeyStages.find((s) => s.id === journey.stage)!;
   const [detail, setDetail] = useState<"loading" | "ready" | "failed">("loading");
   const [attempt, setAttempt] = useState(0);
   const selected = views.find((v) => v.id === state.view) ?? views[0];
@@ -46,6 +59,9 @@ export default function RecoveryLab() {
             annotations: labels,
             onState: (next) => {
               if (!cancelled) setState(next);
+            },
+            onJourney: (next) => {
+              if (!cancelled) setJourney(next);
             },
             onReady: () => {
               if (!cancelled) setStatus("ready");
@@ -84,7 +100,7 @@ export default function RecoveryLab() {
     <main
       className={styles.lab}
       id="main"
-      data-milestone="v3-m1"
+      data-milestone="v3-m2"
       data-ready={status === "ready"}
       data-view={state.view}
       data-mode={state.mode}
@@ -98,7 +114,7 @@ export default function RecoveryLab() {
         </Link>
         <span>Recovery System Lab</span>
         <span className={styles.private}>
-          V3 / M1 <span>Private kinetic study</span>
+          V3 / M2 <span>Private narrative study</span>
         </span>
       </header>
       <div className={styles.experience}>
@@ -127,15 +143,22 @@ export default function RecoveryLab() {
             >
               Boundaries
             </button>
-            <button type="button" disabled title="Available after M1 approval">
+            <button
+              type="button"
+              disabled={status !== "ready"}
+              aria-pressed={inJourney}
+              onClick={() => controller.current?.mode("estimate")}
+            >
               One Estimate <small>M2</small>
             </button>
             <span>
               {state.reduced
                 ? "Reduced motion. Inspect each condition at your own pace."
-                : state.mode === "explore"
-                  ? "Local readiness. The permission threshold stays closed."
-                  : "A 20-second discovery. Pause or inspect any condition."}
+                : inJourney
+                  ? "42 seconds of authored motion. Client approval is never automatic."
+                  : state.mode === "explore"
+                    ? "Local readiness. The permission threshold stays closed."
+                    : "A 20-second discovery. Pause or inspect any condition."}
             </span>
           </div>
         </div>
@@ -182,12 +205,16 @@ export default function RecoveryLab() {
           {status === "ready" && (
             <div className={styles.sceneControls}>
               <span>
-                <Move size={14} aria-hidden="true" /> Drag gently to inspect
+                <Move size={14} aria-hidden="true" />{" "}
+                {inJourney
+                  ? "Authored camera. Return to Explore to orbit."
+                  : "Drag gently to inspect"}
               </span>
               <button
                 type="button"
                 aria-label="Zoom in"
                 title="Zoom in"
+                disabled={inJourney}
                 onClick={(event) => controller.current?.zoom(-1, event.detail === 0)}
               >
                 <Plus size={14} aria-hidden="true" />
@@ -196,6 +223,7 @@ export default function RecoveryLab() {
                 type="button"
                 aria-label="Zoom out"
                 title="Zoom out"
+                disabled={inJourney}
                 onClick={(event) => controller.current?.zoom(1, event.detail === 0)}
               >
                 <Minus size={14} aria-hidden="true" />
@@ -211,7 +239,8 @@ export default function RecoveryLab() {
                 </button>
               )}
               <button type="button" onClick={() => controller.current?.reset()}>
-                <RotateCcw size={14} aria-hidden="true" /> Reset view
+                <RotateCcw size={14} aria-hidden="true" />{" "}
+                {inJourney ? "Reset journey" : "Reset view"}
               </button>
             </div>
           )}
@@ -224,16 +253,25 @@ export default function RecoveryLab() {
         </section>
         <div className={styles.viewNote} aria-live="polite">
           <h2>
-            {state.approved ? "Passage, by permission." : chapter ? chapter.title : selected.title}
+            {inJourney
+              ? journeyChapter.title
+              : state.approved
+                ? "Passage, by permission."
+                : chapter
+                  ? chapter.title
+                  : selected.title}
           </h2>
           <p>
-            {state.approved
-              ? "Illustrative client approval opens the leaves and connects the gap. No record moves and no real outreach is authorized."
-              : chapter
-                ? chapter.detail
-                : selected.detail}
+            {inJourney
+              ? journeyChapter.detail
+              : state.approved
+                ? "Illustrative client approval opens the leaves and connects the gap. No record moves and no real outreach is authorized."
+                : chapter
+                  ? chapter.detail
+                  : selected.detail}
           </p>
         </div>
+        {inJourney && <JourneyPlayer state={journey} controller={controller} />}
         {state.mode === "boundaries" && (
           <div className={styles.boundaryTools}>
             <div className={styles.conditions} role="group" aria-label="Boundary conditions">
@@ -279,20 +317,22 @@ export default function RecoveryLab() {
             </div>
           </div>
         )}
-        <nav className={styles.views} aria-label="Eight inspection views">
-          {views.map((v, index) => (
-            <button
-              key={v.id}
-              type="button"
-              aria-pressed={state.view === v.id}
-              onClick={() => inspect(v.id)}
-              disabled={status !== "ready"}
-            >
-              <span>{String(index + 1).padStart(2, "0")}</span>
-              {v.short}
-            </button>
-          ))}
-        </nav>
+        {!inJourney && (
+          <nav className={styles.views} aria-label="Eight inspection views">
+            {views.map((v, index) => (
+              <button
+                key={v.id}
+                type="button"
+                aria-pressed={state.view === v.id}
+                onClick={() => inspect(v.id)}
+                disabled={status !== "ready"}
+              >
+                <span>{String(index + 1).padStart(2, "0")}</span>
+                {v.short}
+              </button>
+            ))}
+          </nav>
+        )}
       </div>
       <footer className={styles.footer}>
         <p>Illustrative operating architecture. Not customer data or results.</p>
@@ -320,9 +360,10 @@ export default function RecoveryLab() {
             closed consent lock. Only client approval creates passage into managed follow-up. An
             interested reply returns on a separate lower level. The original inquiry, relevant reply
             history, response context and agreed next step assemble into one packet for your sales
-            team. M1 shows local readiness and the operating boundaries. The illustrative approval
-            demonstration is reversible. It grants no real permission and moves no record through
-            the system. The complete One Estimate journey remains a later milestone.
+            team. One Estimate follows a hypothetical eligible case, with an explicit simulated
+            approval stop and a conditional interested reply. Replay, Reset and leaving the mode
+            restore the closed threshold. No real permission is granted and no customer operation
+            occurs.
           </p>
         </details>
       </footer>

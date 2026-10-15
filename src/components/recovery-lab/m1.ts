@@ -1,6 +1,6 @@
 import type { ViewId } from "./views";
 
-export type AtelierMode = "explore" | "boundaries";
+export type AtelierMode = "explore" | "boundaries" | "estimate";
 export type BoundaryId = "overview" | "excluded" | "held" | "consent" | "relationships";
 export type Quality = "high" | "balanced" | "reduced";
 export type Condition =
@@ -132,6 +132,19 @@ export class M1Model {
     });
   }
 
+  estimate() {
+    this.time = 0;
+    this.update({
+      mode: "estimate",
+      view: "archive",
+      boundary: null,
+      condition: "inspecting",
+      playing: false,
+      completed: false,
+      approved: false,
+    });
+  }
+
   inspect(view: ViewId) {
     this.update({
       view,
@@ -247,5 +260,11 @@ export type M1Controller = {
   ambient(): void;
   quality(quality: Quality | "auto"): void;
   reset(): void;
+  journeyPlay(): void;
+  journeyPause(): void;
+  journeyReplay(): void;
+  journeySeek(time: number): void;
+  journeyNext(): void;
+  journeyApprove(): void;
   dispose(): void;
 };

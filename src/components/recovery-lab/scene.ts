@@ -6,6 +6,9 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { views, type ViewId } from "./views";
 import { M1Model, type M1Controller, type M1Snapshot, type Quality } from "./m1";
 import { AtelierKinetics, makeBoundaryArchitecture } from "./kinetics";
+import { JourneyModel, journeyPermission, type JourneySnapshot } from "./m2";
+import { makeJourneyArt } from "./journey-art";
+import { sampleJourneyCamera } from "./journey-camera";
 
 type Options = {
   host: HTMLDivElement;
@@ -15,6 +18,7 @@ type Options = {
   onDetail: (success: boolean) => void;
   onFailure: () => void;
   onState: (state: M1Snapshot) => void;
+  onJourney: (state: JourneySnapshot) => void;
 };
 
 export function createAtelier({
@@ -25,6 +29,7 @@ export function createAtelier({
   onDetail,
   onFailure,
   onState,
+  onJourney,
 }: Options): M1Controller {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color("#bfc6bc");
@@ -143,6 +148,11 @@ export function createAtelier({
     profileStart = 0;
   const intervals: number[] = [];
   const model = new M1Model(reduced.matches, stateChanged);
+  let journeyArt: ReturnType<typeof makeJourneyArt> | null = null;
+  const journey = new JourneyModel(reduced.matches, (state) => {
+    onJourney(state);
+    request();
+  });
   const boundaryPoses: Record<string, Pose> = {
     excluded: { id: "review", position: [-7.8, -6.6, 6.7], target: [-3.32, -0.8, 1.35], fov: 34 },
     held: { id: "review", position: [-4.7, -6.3, 5.7], target: [-1.75, -1.0, 1.22], fov: 35 },
@@ -230,11 +240,16 @@ export function createAtelier({
     clock += delta * 1000;
     model.advance(delta);
     const state = model.state;
+    const inJourney = state.mode === "estimate";
+    if (inJourney && ready) journey.advance(delta);
     const ambientActive =
       ready && !state.reduced && state.ambient && (state.mode === "explore" || state.playing);
     if (ambientActive) ambientTime += delta;
     if (!kineticPaused) kineticTime += delta;
-    if (permissionTween) {
+    if (inJourney) {
+      permissionTween = null;
+      permission = journeyPermission(journey.time, journey.approved);
+    } else if (permissionTween) {
       const t = Math.min(1, (clock - permissionTween.start) / 1450);
       const e = t * t * (3 - 2 * t);
       permission = THREE.MathUtils.lerp(permissionTween.from, permissionTween.to, e);
@@ -245,15 +260,27 @@ export function createAtelier({
     // at a bounded rate, with no extra shadow pass on every rendered frame.
     if (
       renderer.shadowMap.enabled &&
-      (ambientActive || localActive || permissionTween) &&
+      (ambientActive || localActive || permissionTween || (inJourney && journey.playing)) &&
       clock - lastShadow > (quality === "high" ? 120 : 180)
     ) {
       renderer.shadowMap.needsUpdate = true;
       lastShadow = clock;
     }
-    kinetics.sample(ambientTime, kineticTime, permission);
+    kinetics.sample(
+      inJourney ? (state.reduced ? 0 : journey.time * 0.45) : ambientTime,
+      kineticTime,
+      permission,
+    );
+    if (inJourney) {
+      kinetics.sampleJourney(journey.time);
+      journeyArt?.sample(journey.time, permission);
+    }
     boundaryArchitecture.sample(state, permission);
-    if (tween) {
+    if (inJourney) boundaryArchitecture.root.visible = false;
+    if (inJourney) {
+      tween = null;
+      sampleJourneyCamera(journey.time, camera, controls.target);
+    } else if (tween) {
       const t = Math.min(1, (clock - tween.start) / (tween.duration ?? 1150)),
         e = t * t * t * (t * (t * 6 - 15) + 10);
       camera.position.lerpVectors(tween.from, tween.to, e);
@@ -266,7 +293,7 @@ export function createAtelier({
         clampRange();
       }
     }
-    controls.update();
+    if (!inJourney) controls.update();
     renderer.render(scene, camera);
     projectAnnotations();
     host.dataset.drawCalls = String(renderer.info.render.calls);
@@ -275,12 +302,24 @@ export function createAtelier({
     host.dataset.ambientTime = ambientTime.toFixed(3);
     host.dataset.kineticTime = kineticTime.toFixed(3);
     host.dataset.boundaryTime = model.time.toFixed(2);
-    if (ambientActive || state.playing) measure(now, frameInterval);
+    host.dataset.journeyTime = journey.time.toFixed(3);
+    host.dataset.journeyApproved = String(journey.approved);
+    host.dataset.journeyWaiting = String(journey.state.waiting);
+    if (ambientActive || state.playing || (inJourney && journey.playing))
+      measure(now, frameInterval);
     else {
       profileStart = 0;
       intervals.length = 0;
     }
-    if (ambientActive || state.playing || tween || permissionTween || localActive || now < settle)
+    if (
+      ambientActive ||
+      state.playing ||
+      (inJourney && journey.playing) ||
+      tween ||
+      permissionTween ||
+      localActive ||
+      now < settle
+    )
       request();
   }
   function request() {
@@ -306,7 +345,9 @@ export function createAtelier({
     const renderBounds = host.getBoundingClientRect();
     const frame = interaction.getBoundingClientRect();
     const { width, height } = renderBounds;
-    if (!width || !height || !frame.height) return;
+    // Ignore transient collapsed containers while the browser changes presentation.
+    // A tiny intermediate projection must not send a paused camera into the distance.
+    if (width < 200 || height < 150 || frame.height < 150) return;
     renderer.setPixelRatio(Math.min(devicePixelRatio, width < 700 ? 1 : strategies[quality].dpr));
     renderer.setSize(width, height, false);
     // Overscan extends the projection behind the editorial overlays while the
@@ -340,8 +381,9 @@ export function createAtelier({
     }
   };
   const preference = () => {
-    controls.enableRotate = !coarse.matches;
+    controls.enableRotate = !coarse.matches && model.state.mode !== "estimate";
     model.preference(reduced.matches);
+    journey.preference(reduced.matches);
     if (reduced.matches) {
       permissionTween = null;
       permission = model.state.approved ? 1 : 0;
@@ -388,6 +430,7 @@ export function createAtelier({
     scene.add(gltf.scene);
     if (!details) {
       kinetics.bind(gltf.scene);
+      journeyArt = makeJourneyArt(gltf.scene);
       kinetics.select(model.state, kineticTime, true);
     }
     kinetics.sample(ambientTime, kineticTime, permission);
@@ -456,11 +499,13 @@ export function createAtelier({
   }
   return {
     view(id: ViewId) {
+      if (model.state.mode === "estimate") leaveJourney();
       kineticPaused = false;
       cameraKey = "";
       model.inspect(id);
     },
     zoom(direction, immediate = false) {
+      if (model.state.mode === "estimate") return;
       model.pause();
       tween = null;
       previousFrame = 0;
@@ -491,11 +536,21 @@ export function createAtelier({
       request();
     },
     mode(mode) {
+      if (model.state.mode === "estimate") leaveJourney();
       kineticPaused = false;
       previousFrame = 0;
       cameraKey = "";
       if (mode === "explore") model.explore();
-      else model.boundaries();
+      else if (mode === "boundaries") model.boundaries();
+      else {
+        model.estimate();
+        journeyArt?.setActive(true);
+        journey.reset(true);
+        permission = 0;
+        permissionTween = null;
+        controls.enabled = false;
+        freeRange();
+      }
     },
     boundary(id) {
       kineticPaused = false;
@@ -539,6 +594,14 @@ export function createAtelier({
       applyQuality(tier === "auto" ? (coarse.matches ? "balanced" : "high") : tier);
     },
     reset() {
+      if (model.state.mode === "estimate") {
+        journey.reset();
+        permission = 0;
+        permissionTween = null;
+        renderer.shadowMap.needsUpdate = true;
+        request();
+        return;
+      }
       ambientTime = 0;
       kineticTime = 0;
       kineticPaused = false;
@@ -549,12 +612,70 @@ export function createAtelier({
       model.reset();
       kinetics.reset(model.state);
     },
+    journeyPlay() {
+      if (model.state.mode === "estimate") {
+        previousFrame = 0;
+        journey.play();
+        request();
+      }
+    },
+    journeyPause() {
+      journey.pause();
+      request();
+    },
+    journeyReplay() {
+      if (model.state.mode === "estimate") {
+        journey.reset(true);
+        renderer.shadowMap.needsUpdate = true;
+        previousFrame = 0;
+        request();
+      }
+    },
+    journeySeek(time) {
+      if (model.state.mode === "estimate") {
+        journey.seek(time);
+        renderer.shadowMap.needsUpdate = true;
+        request();
+      }
+    },
+    journeyNext() {
+      if (model.state.mode === "estimate") {
+        journey.next();
+        renderer.shadowMap.needsUpdate = true;
+        request();
+      }
+    },
+    journeyApprove() {
+      if (model.state.mode === "estimate") {
+        journey.approve();
+        renderer.shadowMap.needsUpdate = true;
+        previousFrame = 0;
+        request();
+      }
+    },
     dispose,
   };
+
+  function leaveJourney() {
+    journey.reset();
+    journeyArt?.setActive(false);
+    permission = 0;
+    permissionTween = null;
+    controls.enabled = true;
+    controls.enableRotate = !coarse.matches;
+    model.explore();
+    kinetics.reset(model.state);
+    kinetics.sample(ambientTime, kineticTime, 0);
+    renderer.shadowMap.needsUpdate = true;
+  }
 
   function stateChanged(state: M1Snapshot) {
     kinetics.select(state, kineticTime);
     onState(state);
+    if (state.mode === "estimate") {
+      request();
+      return;
+    }
     const nextCameraKey = `${state.view}:${state.boundary}`;
     if (nextCameraKey !== cameraKey) {
       cameraKey = nextCameraKey;

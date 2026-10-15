@@ -272,6 +272,16 @@ def build():
             vertex.co.z=min(vertex.co.z,roofHeight(vertex.co.x,vertex.co.y)-.045)
         wall.data.update()
     kinetic_world(A,R,F,bays)
+    # M2: a real side passage connects the approved bridge to correspondence.
+    # The outer shelter and roof retain their silhouette above this local opening.
+    shelter=bpy.data.objects['ZE_RELAY_WestShelter']
+    cutter=box('M2_PassageTool',(1.65,.88,2.47),(1.0,1.20,.90),'dark',F,0)
+    bpy.context.view_layer.objects.active=shelter
+    cut=shelter.modifiers.new('ApprovedCorrespondencePassage','BOOLEAN')
+    cut.operation='DIFFERENCE';cut.solver='EXACT';cut.object=cutter
+    bpy.ops.object.modifier_apply(modifier=cut.name)
+    bpy.data.objects.remove(cutter,do_unlink=True)
+    poly('ZE_M2_CorrespondenceLanding',[(1.30,.30),(2.78,.28),(3.50,.58),(5.30,.67),(5.73,.95),(5.70,1.17),(3.35,1.17),(2.50,.90),(1.30,1.20)],1.99,.095,'stone',F,.018)
     # Deep reverse-side rebates break the retaining mass without repetitive fixtures.
     for x,y,w in [(2.22,3.756,.73),(3.75,3.756,1.08)]:
         box('ZE_RELAY_BackRebate',(x,y,1.22),(w,.014,.56),'dark',F,.008)
@@ -395,7 +405,7 @@ def build():
     export('atelier-detail.raw.glb',details)
     triangles=sum(len(o.data.loop_triangles) for o in core+details)
     for o in core+details:o.data.calc_loop_triangles()
-    manifest={'milestone':'V3-M1-kinetic-world','canonical':'assets/recovery-v3/recovery-atelier-m0.blend','recipe':'assets/recovery-v3/author.py','runtime':['atelier-core.glb','atelier-detail.glb'],'coreMeshes':len(core),'detailMeshes':len(details),'triangles':sum(len(o.data.loop_triangles) for o in core+details),'anchors':anchors,'views':[{'id':n,'position':list(p),'target':list(t),'lens':l} for n,p,t,l in views],'materials':{k:{'name':v.name,'roughness':v.node_tree.nodes.get('Principled BSDF').inputs['Roughness'].default_value} for k,v in M.items() if k!='floor'},'scope':'M1 kinetic world and Boundaries. One Estimate remains disabled pending explicit M1 approval.'}
+    manifest={'milestone':'V3-M2-one-estimate','canonical':'assets/recovery-v3/recovery-atelier-m0.blend','recipe':'assets/recovery-v3/author.py','runtime':['atelier-core.glb','atelier-detail.glb'],'coreMeshes':len(core),'detailMeshes':len(details),'triangles':sum(len(o.data.loop_triangles) for o in core+details),'anchors':anchors,'views':[{'id':n,'position':list(p),'target':list(t),'lens':l} for n,p,t,l in views],'materials':{k:{'name':v.name,'roughness':v.node_tree.nodes.get('Principled BSDF').inputs['Roughness'].default_value} for k,v in M.items() if k!='floor'},'scope':'M2 One Estimate. Isolated narrative prototype with explicit illustrative approval.'}
     (SOURCE/'asset-manifest.json').write_text(json.dumps(manifest,indent=2))
     render(WORK/'hero-blender.png',bpy.data.objects['ZE_CAMERA_hero'])
     # Static M0 ground contact comes from the same authored area-light rig.
