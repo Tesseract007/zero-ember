@@ -699,7 +699,23 @@ export function createAtelier({
 
   function applyQuality(tier: Quality) {
     quality = tier;
-    renderer.shadowMap.enabled = strategies[tier].shadow > 0;
+    const shadowsEnabled = strategies[tier].shadow > 0;
+    const shadowModeChanged = renderer.shadowMap.enabled !== shadowsEnabled;
+    renderer.shadowMap.enabled = shadowsEnabled;
+    movingShadow.visible = shadowsEnabled;
+    if (shadowModeChanged) {
+      // Shadow defines are compiled into material programs. Refresh both ways
+      // so Reduced never samples a disposed shadow map or retains stale shaders.
+      const materials = new Set<THREE.Material>();
+      scene.traverse((node) => {
+        if (!(node instanceof THREE.Mesh)) return;
+        for (const material of Array.isArray(node.material) ? node.material : [node.material])
+          materials.add(material);
+      });
+      materials.forEach((material) => {
+        material.needsUpdate = true;
+      });
+    }
     if (strategies[tier].shadow)
       key.shadow.mapSize.set(strategies[tier].shadow, strategies[tier].shadow);
     key.shadow.map?.dispose();
