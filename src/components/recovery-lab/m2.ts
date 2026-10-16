@@ -1,11 +1,11 @@
-export const journeyDuration = 42;
-export const approvalGate = 16.5;
+export const journeyDuration = 64;
+export const approvalGate = 20;
 
 export const journeyStages = [
   {
     id: "archive",
     at: 0,
-    inspect: 2.8,
+    inspect: 4,
     label: "Archive",
     title: "One possibility, brought forward.",
     detail:
@@ -13,8 +13,8 @@ export const journeyStages = [
   },
   {
     id: "review",
-    at: 3.5,
-    inspect: 6.8,
+    at: 5,
+    inspect: 8,
     label: "Review",
     title: "Considered before it continues.",
     detail:
@@ -22,8 +22,8 @@ export const journeyStages = [
   },
   {
     id: "approach",
-    at: 8.5,
-    inspect: 11.8,
+    at: 11,
+    inspect: 15.5,
     label: "Threshold",
     title: "Eligibility reaches a limit.",
     detail:
@@ -31,8 +31,8 @@ export const journeyStages = [
   },
   {
     id: "consent",
-    at: 12,
-    inspect: 16.5,
+    at: 16,
+    inspect: approvalGate,
     label: "Consent",
     title: "Eligible is not permission.",
     detail:
@@ -40,8 +40,8 @@ export const journeyStages = [
   },
   {
     id: "permission",
-    at: 16.5,
-    inspect: 19.3,
+    at: approvalGate,
+    inspect: 25.7,
     label: "Passage",
     title: "Permission changes what is possible.",
     detail:
@@ -49,8 +49,8 @@ export const journeyStages = [
   },
   {
     id: "followup",
-    at: 20.5,
-    inspect: 23.4,
+    at: 26,
+    inspect: 30.5,
     label: "Follow-up",
     title: "One conversation, carefully managed.",
     detail:
@@ -58,8 +58,8 @@ export const journeyStages = [
   },
   {
     id: "reply",
-    at: 26,
-    inspect: 29.3,
+    at: 34,
+    inspect: 39,
     label: "Reply",
     title: "If interest returns.",
     detail:
@@ -67,8 +67,8 @@ export const journeyStages = [
   },
   {
     id: "context",
-    at: 30.5,
-    inspect: 34.2,
+    at: 42,
+    inspect: 50,
     label: "Context",
     title: "A reply becomes a complete handoff.",
     detail:
@@ -76,8 +76,8 @@ export const journeyStages = [
   },
   {
     id: "handoff",
-    at: 36.5,
-    inspect: 39.3,
+    at: 55,
+    inspect: 59,
     label: "Handoff",
     title: "Returned to your sales team.",
     detail:
@@ -85,8 +85,8 @@ export const journeyStages = [
   },
   {
     id: "complete",
-    at: 41.5,
-    inspect: 42,
+    at: 61,
+    inspect: journeyDuration,
     label: "Resolved",
     title: "Context intact. Ready for people.",
     detail:
@@ -173,7 +173,7 @@ export class JourneyModel {
     this.approved = true;
     this.playing = !this.reduced;
     // Static viewing shows the completed permission transformation, not a half-open gate.
-    if (this.reduced) this.time = 19.3;
+    if (this.reduced) this.time = 25.7;
     this.emit(true);
   }
   seek(time: number) {
@@ -204,4 +204,14 @@ export const beat = (time: number, start: number, end: number) =>
 export const windowBeat = (time: number, a: number, b: number, c: number, d: number) =>
   beat(time, a, b) * (1 - beat(time, c, d));
 export const journeyPermission = (time: number, approved: boolean) =>
-  approved ? beat(time, 16.5, 19.1) : 0;
+  approved ? beat(time, approvalGate, 25.5) : 0;
+
+// Concise descriptions follow the physical assembly without creating extra controls.
+export function contextDetail(time: number) {
+  if (time < 45.5)
+    return "Original inquiry retained. The returned response opens to receive its history.";
+  if (time < 48.5) return "Relevant reply history folds into place beside the original inquiry.";
+  if (time < 50.5) return "Relevant response context closes over the preserved history.";
+  if (time < 53) return "The agreed next step becomes the protective final layer.";
+  return "Four distinct parts, registered and bound. One complete context package is ready to return.";
+}

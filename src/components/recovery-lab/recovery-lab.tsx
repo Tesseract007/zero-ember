@@ -5,7 +5,7 @@ import { ArrowUpRight, RotateCcw, Move, Pause, Play, Plus, Minus } from "lucide-
 import { views, type ViewId } from "./views";
 import { boundarySteps, type M1Controller, type M1Snapshot, type Quality } from "./m1";
 import styles from "./recovery-lab.module.css";
-import { journeyStages, type JourneySnapshot } from "./m2";
+import { contextDetail, journeyDuration, journeyStages, type JourneySnapshot } from "./m2";
 import { JourneyPlayer } from "./journey-player";
 
 export default function RecoveryLab() {
@@ -155,7 +155,7 @@ export default function RecoveryLab() {
               {state.reduced
                 ? "Reduced motion. Inspect each condition at your own pace."
                 : inJourney
-                  ? "42 seconds of authored motion. Client approval is never automatic."
+                  ? `${journeyDuration} seconds of authored motion. Client approval is never automatic.`
                   : state.mode === "explore"
                     ? "Local readiness. The permission threshold stays closed."
                     : "A 20-second discovery. Pause or inspect any condition."}
@@ -263,7 +263,9 @@ export default function RecoveryLab() {
           </h2>
           <p>
             {inJourney
-              ? journeyChapter.detail
+              ? journey.stage === "context"
+                ? contextDetail(journey.time)
+                : journeyChapter.detail
               : state.approved
                 ? "Illustrative client approval opens the leaves and connects the gap. No record moves and no real outreach is authorized."
                 : chapter

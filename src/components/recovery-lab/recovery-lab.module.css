@@ -610,3 +610,65 @@
     left: 20px;
   }
 }
+
+/* Narrative framing has its own safe aperture. Explore keeps its approved overscan. */
+.lab[data-mode="estimate"] .canvas {
+  inset: 0;
+}
+.lab[data-mode="estimate"] .intro::before,
+.lab[data-mode="estimate"] .viewNote::before {
+  display: none;
+}
+.lab[data-mode="estimate"] .stage {
+  height: calc(100svh - 425px);
+  min-height: 440px;
+  max-height: 1190px;
+}
+.lab[data-mode="estimate"] .viewNote {
+  align-items: center;
+  padding: 14px 0 12px;
+  min-height: 78px;
+}
+.lab[data-mode="estimate"] .viewNote h2 {
+  flex-basis: 330px;
+  font-size: 21px;
+}
+.lab[data-mode="estimate"] .viewNote p {
+  font-size: 14px;
+  max-width: 78ch;
+  line-height: 1.6;
+}
+.lab[data-mode="estimate"] .sceneControls {
+  top: 10px;
+}
+.journeyProgress,
+.journeyDisclaimer {
+  font-size: 12px;
+}
+.journeyActions button,
+.journeyActions label {
+  font-size: 13px;
+}
+@media (min-width: 1800px) {
+  .lab[data-mode="estimate"] .viewNote h2 {
+    flex-basis: 440px;
+    font-size: 26px;
+  }
+  .lab[data-mode="estimate"] .viewNote p {
+    font-size: 16px;
+  }
+}
+@media (max-width: 700px) {
+  .lab[data-mode="estimate"] .stage {
+    height: 380px;
+    min-height: 0;
+  }
+  .lab[data-mode="estimate"] .viewNote h2 {
+    font-size: 19px;
+  }
+}
+
+.lab[data-mode="estimate"] .heading {
+  padding-top: 18px;
+  padding-bottom: 14px;
+}

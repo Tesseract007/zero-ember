@@ -1,6 +1,6 @@
 import type { RefObject } from "react";
 import { Pause, Play, RotateCcw, ArrowRight } from "lucide-react";
-import { journeyStages, journeyDuration, type JourneySnapshot } from "./m2";
+import { journeyStages, journeyDuration, approvalGate, type JourneySnapshot } from "./m2";
 import type { M1Controller } from "./m1";
 import styles from "./recovery-lab.module.css";
 
@@ -20,7 +20,7 @@ export function JourneyPlayer({
           value={state.time}
         />
         <span>
-          {String(Math.floor(state.time)).padStart(2, "0")} / 42s
+          {String(Math.floor(state.time)).padStart(2, "0")} / {journeyDuration}s
           {state.waiting ? " · Waiting for your decision" : state.completed ? " · Complete" : ""}
         </span>
       </div>
@@ -56,7 +56,7 @@ export function JourneyPlayer({
             }}
           >
             {journeyStages.map((s) => (
-              <option key={s.id} value={s.id} disabled={!state.approved && s.at >= 16.5}>
+              <option key={s.id} value={s.id} disabled={!state.approved && s.at >= approvalGate}>
                 {s.label}
               </option>
             ))}

@@ -257,21 +257,21 @@ export class AtelierKinetics {
   sampleJourney(time: number) {
     const s = this.instruments;
     if (!s) return;
-    const wing = windowBeat(time, 2.4, 4.5, 8.3, 9.8);
+    const wing = windowBeat(time, 3, 5.5, 10.5, 12);
     s.reviewWings.forEach((pose, i) => {
       pose.node.quaternion.copy(pose.quaternion);
       this.turn.setFromAxisAngle(this.up, (i ? -0.94 : 1.13) * wing);
       pose.node.quaternion.multiply(this.turn);
     });
-    s.reading.rotation.x = 0.43 * windowBeat(time, 5, 6.2, 7.1, 8);
+    s.reading.rotation.x = 0.43 * windowBeat(time, 6.3, 7.5, 9, 10.5);
     s.archiveLeaves.forEach((pose, i) => {
-      const preparation = windowBeat(time, 0.25 + i * 0.35, 1.8 + i * 0.3, 3.8, 5.7);
+      const preparation = windowBeat(time, 0.25 + i * 0.35, 1.8 + i * 0.3, 4.3, 6);
       pose.node.quaternion.copy(pose.quaternion);
       this.turn.setFromAxisAngle(this.right, preparation * (i ? 0.55 : 0.7));
       pose.node.quaternion.multiply(this.turn);
     });
     s.relayRoofs.forEach(({ roof, tip }, i) => {
-      const open = windowBeat(time, 18.8 + i * 1.2, 21 + i * 1.2, 23 + i * 1.1, 25.8 + i * 0.8);
+      const open = windowBeat(time, 25 + i * 1.7, 27 + i * 1.7, 30 + i * 1.3, 34 + i * 0.8);
       roof.node.quaternion.copy(roof.quaternion);
       this.turn.setFromAxisAngle(this.right, -open * [0.88, 0.72, 0.98][i]);
       roof.node.quaternion.multiply(this.turn);
@@ -281,12 +281,24 @@ export class AtelierKinetics {
       const leaf = s.relay[i].leaf;
       leaf.node.position.copy(leaf.position);
       leaf.node.position.z +=
-        0.26 * windowBeat(time, 21 + i * 0.95, 21.8 + i * 0.95, 23 + i, 24 + i);
+        0.26 * windowBeat(time, 27 + i * 1.6, 28 + i * 1.6, 29.2 + i * 1.6, 31 + i * 1.6);
     });
+    // M2 permission choreography has causal phases. The gate cannot move
+    // until the retaining pins clear; the span follows the fully open leaves.
+    for (const pin of this.pins) {
+      pin.node.position.copy(pin.position);
+      pin.node.position.x -= 0.17 * beat(time, 20, 21.1);
+    }
+    for (const { pivot, side } of this.leaves)
+      pivot.rotation.y = -side * 1.38 * beat(time, 21.2, 23.3);
+    for (const { node, quaternion } of this.bridges) {
+      this.hinge.identity();
+      node.quaternion.copy(quaternion).slerp(this.hinge, beat(time, 23.4, 25.4));
+    }
     // The alternative outcomes remain physically held, never silently released.
     s.hold.rotation.x = 1.47;
     s.exclusion.rotation.x = 0;
-    const register = windowBeat(time, 31.2, 33.1, 35.8, 36.7);
+    const register = windowBeat(time, 42, 44, 53, 55);
     s.context.front.node.position.copy(s.context.front.position);
     s.context.front.node.position.z -= 0.205 * register;
     s.context.side.position.x = 1.13 - 0.19 * register;
