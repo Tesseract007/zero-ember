@@ -1,4 +1,4 @@
-export const journeyDuration = 64;
+export const journeyDuration = 78;
 export const approvalGate = 20;
 
 export const journeyStages = [
@@ -59,7 +59,7 @@ export const journeyStages = [
   {
     id: "reply",
     at: 34,
-    inspect: 39,
+    inspect: 42,
     label: "Reply",
     title: "If interest returns.",
     detail:
@@ -67,8 +67,8 @@ export const journeyStages = [
   },
   {
     id: "context",
-    at: 42,
-    inspect: 50,
+    at: 46,
+    inspect: 55,
     label: "Context",
     title: "A reply becomes a complete handoff.",
     detail:
@@ -76,8 +76,8 @@ export const journeyStages = [
   },
   {
     id: "handoff",
-    at: 55,
-    inspect: 59,
+    at: 66,
+    inspect: 71,
     label: "Handoff",
     title: "Returned to your sales team.",
     detail:
@@ -85,7 +85,7 @@ export const journeyStages = [
   },
   {
     id: "complete",
-    at: 61,
+    at: 73,
     inspect: journeyDuration,
     label: "Resolved",
     title: "Context intact. Ready for people.",
@@ -186,7 +186,7 @@ export class JourneyModel {
   next() {
     if (this.state.waiting || this.state.completed) return;
     const next = journeyStages.find((s) => s.inspect > this.time + 0.01);
-    this.seek(next?.inspect ?? journeyDuration);
+    this.seek(this.reduced && next?.id === "context" ? 65.5 : (next?.inspect ?? journeyDuration));
   }
   preference(reduced: boolean) {
     this.reduced = reduced;
@@ -208,10 +208,15 @@ export const journeyPermission = (time: number, approved: boolean) =>
 
 // Concise descriptions follow the physical assembly without creating extra controls.
 export function contextDetail(time: number) {
-  if (time < 45.5)
-    return "Original inquiry retained. The returned response opens to receive its history.";
-  if (time < 48.5) return "Relevant reply history folds into place beside the original inquiry.";
-  if (time < 50.5) return "Relevant response context closes over the preserved history.";
-  if (time < 53) return "The agreed next step becomes the protective final layer.";
-  return "Four distinct parts, registered and bound. One complete context package is ready to return.";
+  if (time < 49)
+    return "Original inquiry: the same ivory folio registers in the bed. The returned response opens behind it.";
+  if (time < 53)
+    return "Relevant reply history: a linked, pleated ribbon folds over the original inquiry.";
+  if (time < 57)
+    return "Relevant response context: the faceted reply returns to the centre, preserving the new information.";
+  if (time < 61)
+    return "Agreed next step: an open shoulder and single index close over the preserved context.";
+  if (time < 64.5)
+    return "The copper spine rises, embraces the four contributions and closes its two retaining folds.";
+  return "One complete context package. Bound, registered and ready for your sales team.";
 }

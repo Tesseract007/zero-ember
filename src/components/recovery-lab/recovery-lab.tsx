@@ -263,7 +263,7 @@ export default function RecoveryLab() {
           </h2>
           <p>
             {inJourney
-              ? journey.stage === "context"
+              ? journey.stage === "context" && !journey.reduced
                 ? contextDetail(journey.time)
                 : journeyChapter.detail
               : state.approved

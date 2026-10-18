@@ -298,7 +298,7 @@ export class AtelierKinetics {
     // The alternative outcomes remain physically held, never silently released.
     s.hold.rotation.x = 1.47;
     s.exclusion.rotation.x = 0;
-    const register = windowBeat(time, 42, 44, 53, 55);
+    const register = windowBeat(time, 46, 48, 64.5, 66);
     s.context.front.node.position.copy(s.context.front.position);
     s.context.front.node.position.z -= 0.205 * register;
     s.context.side.position.x = 1.13 - 0.19 * register;
