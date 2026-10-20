@@ -49,6 +49,7 @@ skills-lock.json
 
 # Canonical lab authoring assets are versioned, not deployed.
 assets/recovery-v3/
+assets/recovery-blender-hero/
 
 # Local visual-review captures are evidence, not deployment assets.
 .impeccable/review/

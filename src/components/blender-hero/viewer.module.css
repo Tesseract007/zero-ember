@@ -1,0 +1,396 @@
+.lab {
+  background: #e8e8de;
+  color: #243e34;
+  min-height: 100svh;
+  font-family: var(--font-sans);
+}
+.header {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 1fr;
+  align-items: center;
+  gap: 28px;
+  padding: 28px 3.5% 24px;
+}
+.brand {
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: none;
+  letter-spacing: 0.03em;
+}
+.brand span {
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0;
+  margin-top: 9px;
+  color: #596b60;
+}
+.header h1 {
+  font-size: clamp(28px, 2.7vw, 43px);
+  font-weight: 450;
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+  margin: 5px 0 0;
+  text-align: center;
+}
+.eyebrow {
+  font-size: 11px;
+  text-align: center;
+  color: #607164;
+  margin: 0;
+}
+.scope {
+  text-align: right;
+  font-size: 12px;
+  line-height: 1.7;
+  color: #53665a;
+  margin: 0;
+}
+.experience {
+  padding: 0 1.5%;
+}
+.stage {
+  position: relative;
+  height: calc(100svh - 310px);
+  min-height: 510px;
+  max-height: 1100px;
+  overflow: hidden;
+  background: #8c9990;
+}
+.canvas {
+  position: absolute;
+  inset: 0;
+}
+.canvas canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.sceneLabel {
+  position: absolute;
+  top: 28px;
+  left: 32px;
+  pointer-events: none;
+  color: #253c32;
+}
+.sceneLabel span {
+  font-size: 11px;
+}
+.sceneLabel p {
+  font-size: 17px;
+  line-height: 1.5;
+  margin: 12px 0;
+  letter-spacing: -0.02em;
+}
+.status {
+  position: absolute;
+  bottom: 28px;
+  left: 32px;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 15px;
+  color: #20382d;
+}
+.status small {
+  font-size: 11px;
+}
+.camera {
+  position: absolute;
+  right: 25px;
+  bottom: 25px;
+  display: flex;
+  gap: 5px;
+}
+.lab button {
+  font: inherit;
+  border: 1px solid #35503c38;
+  padding: 10px 14px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+  font-size: 12px;
+}
+.lab button:hover:not(:disabled) {
+  background: #d9ded1;
+  border-color: #35503c77;
+}
+.lab button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.lab button:focus-visible,
+.lab select:focus-visible,
+.lab a:focus-visible,
+.lab summary:focus-visible {
+  outline: 2px solid #914f31;
+  outline-offset: 4px;
+}
+.camera button {
+  background: #e6e8dcdf;
+  min-width: 38px;
+}
+.drag {
+  position: absolute;
+  right: 26px;
+  top: 28px;
+  color: #394d40;
+  font-size: 11px;
+  pointer-events: none;
+}
+.views {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 15px 0 8px;
+  flex-wrap: wrap;
+}
+.views button {
+  border: 0;
+  border-bottom: 1px solid transparent;
+  padding: 9px 12px;
+  color: #5a6c61;
+}
+.views button[aria-pressed="true"] {
+  color: #203e30;
+  border-color: #a36748;
+}
+.actionRow {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  justify-content: space-between;
+  padding: 12px 24px 14px;
+}
+.actionRow > p {
+  max-width: 580px;
+  font-size: 13px;
+  line-height: 1.65;
+  margin: 0;
+}
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.actions .primary {
+  background: #294b3c;
+  color: #f5efdf;
+  border-color: #294b3c;
+}
+.actions .primary:hover:not(:disabled) {
+  background: #385b49;
+}
+.actions button[aria-pressed="true"] {
+  border-color: #9a6245;
+}
+.detailRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 24px 18px;
+  gap: 15px;
+  border-bottom: 1px solid #34583c24;
+  font-size: 11px;
+}
+.poses {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.poses > span {
+  color: #68766b;
+}
+.poses button {
+  font-size: 11px;
+  padding: 5px 9px;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: #9baf9a;
+}
+.lab select {
+  background: transparent;
+  padding: 7px;
+  color: inherit;
+  border: 0;
+  font: inherit;
+}
+.explanation {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 10%;
+  padding: 74px 9% 50px;
+}
+.explanation h2 {
+  font-size: clamp(25px, 2.3vw, 36px);
+  line-height: 1.25;
+  font-weight: 450;
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+.explanation p {
+  font-size: 14px;
+  line-height: 1.8;
+  margin: 0 0 16px;
+}
+.explanation .disclaimer {
+  font-size: 12px;
+  color: #68776b;
+}
+.metrics {
+  margin: 0 9%;
+  padding-bottom: 40px;
+  font-size: 12px;
+  color: #627568;
+}
+.metrics summary {
+  cursor: pointer;
+}
+.metrics pre {
+  white-space: pre-wrap;
+  font-size: 11px;
+  padding: 16px 0;
+}
+.loading,
+.fallback {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  max-width: 600px;
+  width: 85%;
+}
+.loading {
+  font-size: 14px;
+}
+.fallback {
+  background: #e6e8db;
+  padding: 28px;
+  line-height: 1.65;
+}
+.notice {
+  font-size: 13px;
+  margin: 15px 24px;
+}
+@media (min-width: 1700px) {
+  .stage {
+    height: calc(100svh - 280px);
+  }
+}
+@media (max-width: 1100px) {
+  .header {
+    padding: 23px 3%;
+  }
+  .scope {
+    font-size: 11px;
+  }
+  .actionRow {
+    align-items: flex-start;
+    gap: 18px;
+    padding: 12px;
+  }
+  .actionRow > p {
+    max-width: 370px;
+  }
+  .actions {
+    gap: 5px;
+  }
+  .actions button {
+    padding: 10px;
+  }
+  .views {
+    gap: 0;
+  }
+  .views button {
+    font-size: 11px;
+    padding: 9px;
+  }
+}
+@media (max-width: 700px) {
+  .header {
+    grid-template-columns: 1fr auto;
+    padding: 22px 5%;
+    gap: 16px;
+  }
+  .header h1 {
+    text-align: right;
+    font-size: 25px;
+  }
+  .eyebrow,
+  .scope {
+    display: none;
+  }
+  .brand {
+    font-size: 12px;
+  }
+  .brand span {
+    font-size: 10px;
+    max-width: 125px;
+    line-height: 1.5;
+  }
+  .stage {
+    height: 54svh;
+    min-height: 380px;
+  }
+  .sceneLabel {
+    top: 20px;
+    left: 18px;
+  }
+  .sceneLabel p {
+    font-size: 14px;
+  }
+  .drag {
+    display: none;
+  }
+  .status {
+    left: 18px;
+    bottom: 70px;
+    font-size: 12px;
+  }
+  .camera {
+    right: 15px;
+    bottom: 16px;
+  }
+  .views {
+    justify-content: flex-start;
+  }
+  .actionRow {
+    flex-direction: column;
+    padding: 16px;
+  }
+  .actions {
+    flex-wrap: wrap;
+  }
+  .detailRow {
+    padding: 0 16px 16px;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .poses {
+    gap: 3px;
+    flex-wrap: wrap;
+  }
+  .poses > span {
+    width: 100%;
+  }
+  .explanation {
+    grid-template-columns: 1fr;
+    gap: 25px;
+    padding: 45px 7%;
+  }
+  .metrics {
+    margin: 0 7%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lab button {
+    transition: none;
+  }
+}
