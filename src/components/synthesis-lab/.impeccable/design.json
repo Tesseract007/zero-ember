@@ -1,0 +1,233 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-19T20:48:29Z",
+  "title": "Design System: Recovery Synthesis Lab",
+  "extensions": {
+    "colorMeta": {
+      "stone": {
+        "role": "neutral",
+        "displayName": "Honed warm mineral"
+      },
+      "chalk": {
+        "role": "neutral",
+        "displayName": "Honed light mineral"
+      },
+      "evergreen": {
+        "role": "primary",
+        "displayName": "Blackened evergreen"
+      },
+      "enamel": {
+        "role": "primary",
+        "displayName": "Deep enamel"
+      },
+      "peacock": {
+        "role": "secondary",
+        "displayName": "Peacock enamel"
+      },
+      "graphite": {
+        "role": "neutral",
+        "displayName": "Graphite articulation"
+      },
+      "nickel": {
+        "role": "neutral",
+        "displayName": "Brushed nickel"
+      },
+      "copper": {
+        "role": "tertiary",
+        "displayName": "Copper registration"
+      },
+      "bronze": {
+        "role": "tertiary",
+        "displayName": "Dark bronze"
+      },
+      "ivory": {
+        "role": "neutral",
+        "displayName": "Ivory folio"
+      },
+      "sage-folio": {
+        "role": "neutral",
+        "displayName": "Sage folio"
+      },
+      "smoked-glass": {
+        "role": "neutral",
+        "displayName": "Smoked glass"
+      },
+      "ui-page": {
+        "role": "neutral",
+        "displayName": "Editorial ground"
+      },
+      "ui-ink": {
+        "role": "neutral",
+        "displayName": "Editorial ink"
+      },
+      "ui-primary": {
+        "role": "primary",
+        "displayName": "Approval control"
+      },
+      "ui-on-primary": {
+        "role": "neutral",
+        "displayName": "Approval label"
+      },
+      "ui-open": {
+        "role": "tertiary",
+        "displayName": "Open Consent state"
+      },
+      "ui-secondary": {
+        "role": "primary",
+        "displayName": "Secondary action ink"
+      },
+      "ui-line": {
+        "role": "neutral",
+        "displayName": "Control line"
+      },
+      "ui-focus": {
+        "role": "tertiary",
+        "displayName": "Visible focus"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Study title",
+        "purpose": "The Register Court title in the shallow header."
+      },
+      "headline": {
+        "displayName": "Explanatory headline",
+        "purpose": "The lower description heading."
+      },
+      "body": {
+        "displayName": "Explanatory body",
+        "purpose": "The lower description paragraph."
+      },
+      "label": {
+        "displayName": "Control label",
+        "purpose": "Desktop action, inspection and quality labels."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "local-mechanism-pulse",
+        "value": "smootherstep(p, 0.12, 0.34) * (1 - smootherstep(p, 0.61, 0.88))",
+        "purpose": "Local readiness and registration motion from geometry.ts; never permission."
+      },
+      {
+        "name": "camera-approach",
+        "value": "1 - exp(-delta * 4.1)",
+        "purpose": "Camera interpolation from scene.ts; reduced motion applies the destination immediately."
+      },
+      {
+        "name": "permission-approach",
+        "value": "damp(approval, approvalTarget, 2.5, delta)",
+        "purpose": "Reversible explicit Consent input; independent of ambient time and immediate under reduced motion."
+      },
+      {
+        "name": "consent-sequence",
+        "value": "unlock [0, 0.26]; leaves [0.22, 0.74]; span [0.66, 1]",
+        "purpose": "Smootherstep phases in world.ts withdraw pins, open leaves and deploy the span."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "mobile-max",
+        "value": "700px"
+      },
+      {
+        "name": "compact-max",
+        "value": "1100px"
+      },
+      {
+        "name": "wide-min",
+        "value": "1900px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Illustrative approval",
+      "kind": "button",
+      "refersTo": "button-approval",
+      "description": "Closed-state visual specimen. The application controller owns the model-only permission change.",
+      "html": "<button class=\"ds-approval\" aria-pressed=\"false\">Illustrative approval</button>",
+      "css": ".ds-approval{display:flex;align-items:center;gap:6px;border:1px solid transparent;border-radius:0;background:#294b3c;color:#f4efdf;padding:10px 12px;font-family:var(--font-sans,\"Manrope Variable\",\"Segoe UI\",Arial,sans-serif);font-size:12px;font-weight:400;line-height:1.6;cursor:pointer;white-space:nowrap}.ds-approval[aria-pressed=\"true\"]{background:#79533e}.ds-approval:hover:not(:disabled){filter:brightness(.93)}.ds-approval:focus-visible{outline:2px solid #9b5a3d;outline-offset:4px}.ds-approval:disabled{opacity:.45;cursor:default}"
+    },
+    {
+      "name": "Close Consent",
+      "kind": "button",
+      "refersTo": "button-approval-open",
+      "description": "Pressed approval state. Closing Consent restores the model stop.",
+      "html": "<button class=\"ds-approval\" aria-pressed=\"true\">Close Consent</button>",
+      "css": ".ds-approval{display:flex;align-items:center;gap:6px;border:1px solid transparent;border-radius:0;background:#294b3c;color:#f4efdf;padding:10px 12px;font-family:var(--font-sans,\"Manrope Variable\",\"Segoe UI\",Arial,sans-serif);font-size:12px;font-weight:400;line-height:1.6;cursor:pointer;white-space:nowrap}.ds-approval[aria-pressed=\"true\"]{background:#79533e}.ds-approval:hover:not(:disabled){filter:brightness(.93)}.ds-approval:focus-visible{outline:2px solid #9b5a3d;outline-offset:4px}.ds-approval:disabled{opacity:.45;cursor:default}"
+    },
+    {
+      "name": "Pause ambient motion",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Secondary control for ambient mechanism time.",
+      "html": "<button class=\"ds-secondary\" aria-pressed=\"false\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"14\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/><rect x=\"5\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/></svg><span>Pause</span></button>",
+      "css": ".ds-secondary{display:flex;align-items:center;gap:6px;border:1px solid #39584555;border-radius:0;background:none;color:#244d39;padding:10px 12px;font-family:var(--font-sans,\"Manrope Variable\",\"Segoe UI\",Arial,sans-serif);font-size:12px;font-weight:400;line-height:1.6;cursor:pointer;white-space:nowrap}.ds-secondary:hover:not(:disabled){filter:brightness(.93)}.ds-secondary:focus-visible{outline:2px solid #9b5a3d;outline-offset:4px}.ds-secondary:disabled{opacity:.45;cursor:default}"
+    },
+    {
+      "name": "Camera control",
+      "kind": "button",
+      "refersTo": "button-camera",
+      "description": "The compact move-closer camera button.",
+      "html": "<button class=\"ds-camera\" aria-label=\"Move closer\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg></button>",
+      "css": ".ds-camera{height:38px;width:38px;display:grid;place-items:center;background:#e7e7dcdf;color:#294a3d;border:1px solid #405d4e45;border-radius:0;cursor:pointer}.ds-camera:hover:not(:disabled){filter:brightness(.93)}.ds-camera:focus-visible{outline:2px solid #9b5a3d;outline-offset:4px}.ds-camera:disabled{opacity:.45;cursor:default}"
+    },
+    {
+      "name": "Inspection navigation",
+      "kind": "nav",
+      "refersTo": "inspection-tab",
+      "description": "A selected overview and unselected Consent view show the inspection hierarchy.",
+      "html": "<nav class=\"ds-inspection\" aria-label=\"Inspect the architecture\"><button aria-pressed=\"true\">Whole atelier</button><button aria-pressed=\"false\">Consent</button></nav>",
+      "css": ".ds-inspection{display:flex;flex-wrap:wrap;justify-content:center;gap:1px;padding:13px 0 4px}.ds-inspection button{background:none;color:#52665b;border:0;border-bottom:2px solid transparent;border-radius:0;font-family:var(--font-sans,\"Manrope Variable\",\"Segoe UI\",Arial,sans-serif);font-size:12px;font-weight:400;line-height:1.6;padding:9px 13px;cursor:pointer;white-space:nowrap}.ds-inspection button[aria-pressed=\"true\"]{border-color:#9e6042;color:#203e31}.ds-inspection button:hover:not(:disabled){filter:brightness(.93)}.ds-inspection button:focus-visible{outline:2px solid #9b5a3d;outline-offset:4px}.ds-inspection button:disabled{opacity:.45;cursor:default}"
+    },
+    {
+      "name": "Rendering quality",
+      "kind": "input",
+      "refersTo": "quality-select",
+      "description": "Native quality selection with Balanced as the initial value.",
+      "html": "<label class=\"ds-quality\">Quality<select aria-label=\"Rendering quality\"><option>High</option><option selected>Balanced</option><option>Reduced</option></select></label>",
+      "css": ".ds-quality{font-family:var(--font-sans,\"Manrope Variable\",\"Segoe UI\",Arial,sans-serif);font-size:12px;font-weight:400;line-height:1.6;font-size:11px;color:#536858;display:flex;align-items:center;gap:6px;margin-left:8px}.ds-quality select{background:transparent;color:#254532;border:1px solid #39584555;border-radius:0;padding:9px 5px;font-family:var(--font-sans,\"Manrope Variable\",\"Segoe UI\",Arial,sans-serif);font-size:12px;font-weight:400;line-height:1.6;}.ds-quality select:hover:not(:disabled){filter:brightness(.93)}.ds-quality select:focus-visible{outline:2px solid #9b5a3d;outline-offset:4px}.ds-quality select:disabled{opacity:.45;cursor:default}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Register Court",
+    "overview": "Warm mineral anchors, blackened evergreen structure, peacock enamel interiors, graphite articulation, brushed copper registration and ivory information leaves form an open architectural study. Exposed supports and deliberate gaps make judgment, permission and returned context legible.\n\nThis document governs only the synthesis-lab components and /recovery-synthesis-lab. It records a separate experimental world. The root DESIGN.md remains the production design authority; this document does not authorize changes to the homepage, black hole, A/B/C or functional M2 checkpoint.\n\nApproval is a reversible illustrative input that changes this model only. The study contains no customer data, live sending, results or complete One Estimate journey. Production promotion still requires separate explicit approval.",
+    "keyCharacteristics": [
+      "Open terrain and a clear central void.",
+      "Material contrast with visible bearings, joints and registration.",
+      "A shallow editorial frame around the architecture.",
+      "Local mechanical motion with an explicit permission stop."
+    ],
+    "rules": [
+      {
+        "name": "The Local Authority Rule",
+        "body": "Apply this system only inside the synthesis lab. Do not promote its palette, geometry or surface composition into the production design system.",
+        "section": "colors"
+      },
+      {
+        "name": "The Permission Rule",
+        "body": "Ambient motion cannot open Consent. Only the explicit illustrative approval input changes its state; closing Consent or resetting the view restores the stop.",
+        "section": "components"
+      },
+      {
+        "name": "The Terminal Route Rule",
+        "body": "The lower return enters Context and ends at the human receiving court. It does not reconnect to Archive or imply a promised sale.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "Do preserve the physical gap, visible mechanism supports and separate inbound route.",
+      "Do keep permission state independent of ambient motion and rendering quality.",
+      "Do retain keyboard inspection controls, page scrolling, reduced motion and the text fallback.",
+      "Do treat materials and embossed information marks as procedural illustrations."
+    ],
+    "donts": [
+      "Don't replace the open terrain with a common tabletop base or enclosing overhead arch.",
+      "Don't imply live operations, real customer records, approval outside the model or guaranteed outcomes.",
+      "Don't present the local information-leaf motion as the complete One Estimate journey.",
+      "Don't apply this experimental world to production without separate explicit approval."
+    ]
+  }
+}
